@@ -451,6 +451,7 @@
       }
     }
 
+    /* کانتینر هیرو هم‌عرض کانتینر نوبار است تا لبه‌های بلوک متن و راهنمای اسکرول با لبه‌های نوبار هم‌تراز شوند */
     .hero__inner {
       position: relative;
       z-index: 2;
@@ -458,7 +459,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 24px;
-      width: min(1320px, 84%);
+      width: min(1320px, calc(100% - 40px));
       height: 100%;
       margin-inline: auto;
       padding-block: 96px 52px;
@@ -466,23 +467,6 @@
 
     .hero__copy {
       max-width: 570px;
-    }
-
-    .hero__eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      margin-bottom: 14px;
-      color: #ddd3b9;
-      font-size: 0.85rem;
-      letter-spacing: 0.02em;
-    }
-
-    .hero__eyebrow-line {
-      width: 34px;
-      height: 1px;
-      background: var(--gold);
-      box-shadow: 0 0 12px rgba(232, 202, 130, 0.5);
     }
 
     .hero__title {
@@ -845,7 +829,7 @@
         align-items: stretch;
         justify-content: flex-end;
         gap: 20px;
-        width: min(700px, 84%);
+        width: min(1320px, calc(100% - 24px));
         height: auto;
         min-height: 100%;
         margin-inline: auto;
@@ -924,14 +908,9 @@
       }
 
       .hero__inner {
-        width: 84%;
+        width: calc(100% - 24px);
         margin-inline: auto;
         padding-block: 132px 96px;
-      }
-
-      .hero__eyebrow {
-        margin-bottom: 16px;
-        font-size: 0.78rem;
       }
 
       .hero__title {
@@ -1229,11 +1208,6 @@
 
       <div class="hero__inner">
         <div class="hero__copy">
-          <div class="hero__eyebrow">
-            <span class="hero__eyebrow-line"></span>
-            <span>به دنیای جادو خوش آمدی</span>
-          </div>
-
           <h1 class="hero__title">
             به هاگوارتز<br />
             <span>خوش اومدی</span>
