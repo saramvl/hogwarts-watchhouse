@@ -73,6 +73,17 @@
       inset-inline: 0;
       top: 14px;
       padding-inline: 20px;
+      transition:
+        opacity 0.35s ease,
+        transform 0.35s ease,
+        visibility 0.35s ease;
+    }
+
+    .site-header.nav-hidden {
+      opacity: 0;
+      transform: translateY(calc(-100% - 24px));
+      pointer-events: none;
+      visibility: hidden;
     }
 
     .nav-shell {
@@ -95,8 +106,8 @@
       box-shadow:
         0 12px 36px rgba(0, 0, 0, 0.24),
         inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(150%);
     }
 
     /* خط باریک و نور زرد چرخان */
@@ -443,9 +454,13 @@
     .hero__inner {
       position: relative;
       z-index: 2;
-      width: min(1320px, 80%);
-      margin-inline-start: 15%;
-      margin-inline-end: 5%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      width: min(1320px, 84%);
+      height: 100%;
+      margin-inline: auto;
       padding-block: 96px 52px;
     }
 
@@ -550,11 +565,8 @@
     }
 
     .hero__scroll {
-      position: absolute;
-      z-index: 2;
-      left: 5%;
-      bottom: 26px;
       display: flex;
+      flex: 0 0 auto;
       align-items: center;
       gap: 9px;
       color: rgba(226, 231, 239, 0.64);
@@ -829,9 +841,22 @@
       }
 
       .hero__inner {
-        width: min(700px, 80%);
-        margin-inline-start: 15%;
-        margin-inline-end: 5%;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+        gap: 20px;
+        width: min(700px, 84%);
+        height: auto;
+        min-height: 100%;
+        margin-inline: auto;
+      }
+
+      .hero__copy {
+        align-self: flex-start;
+      }
+
+      .hero__scroll {
+        align-self: flex-end;
       }
 
       .hero__copy {
@@ -899,9 +924,8 @@
       }
 
       .hero__inner {
-        width: 80%;
-        margin-inline-start: 15%;
-        margin-inline-end: 5%;
+        width: 84%;
+        margin-inline: auto;
         padding-block: 132px 96px;
       }
 
@@ -1239,20 +1263,20 @@
             </a>
           </div>
         </div>
-      </div>
 
-      <a class="hero__scroll" href="#world">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="m6 9 6 6 6-6"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <span>ماجرا پایین‌تر ادامه دارد</span>
-      </a>
+        <a class="hero__scroll" href="#world">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="m6 9 6 6 6-6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>ماجرا پایین‌تر ادامه دارد</span>
+        </a>
+      </div>
     </section>
 
     <section class="world-preview" id="world" aria-labelledby="world-title">
@@ -1301,6 +1325,7 @@
 
   <script>
     const navGlass = document.querySelector("#nav-glass");
+    const siteHeader = document.querySelector(".site-header");
     const menuToggle = document.querySelector(".menu-toggle");
     const menuLinks = document.querySelectorAll("#primary-nav a");
 
@@ -1312,11 +1337,42 @@
     menuToggle.addEventListener("click", () => {
       const isOpen = navGlass.classList.toggle("is-open");
       menuToggle.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) siteHeader.classList.remove("nav-hidden");
     });
 
     menuLinks.forEach((link) => {
       link.addEventListener("click", closeMenu);
     });
+
+    /* نوبار هنگام اسکرول به پایین نرم محو و مخفی می‌شود و هنگام اسکرول به بالا برمی‌گردد */
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    function updateNavbarVisibility() {
+      const currentScrollY = window.scrollY;
+
+      if (navGlass.classList.contains("is-open")) {
+        siteHeader.classList.remove("nav-hidden");
+      } else if (currentScrollY > lastScrollY + 5 && currentScrollY > 140) {
+        siteHeader.classList.add("nav-hidden");
+      } else if (currentScrollY < lastScrollY - 5 || currentScrollY <= 140) {
+        siteHeader.classList.remove("nav-hidden");
+      }
+
+      lastScrollY = currentScrollY;
+      scrollTicking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollTicking) {
+          window.requestAnimationFrame(updateNavbarVisibility);
+          scrollTicking = true;
+        }
+      },
+      { passive: true },
+    );
 
     /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
     const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
