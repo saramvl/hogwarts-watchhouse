@@ -443,8 +443,9 @@
     .hero__inner {
       position: relative;
       z-index: 2;
-      width: min(1320px, calc(100% - 72px));
-      margin-inline: auto;
+      width: min(1320px, 80%);
+      margin-inline-start: 15%;
+      margin-inline-end: 5%;
       padding-block: 96px 52px;
     }
 
@@ -548,24 +549,10 @@
       background: rgba(7, 11, 19, 0.45);
     }
 
-    .hero__side-note {
-      position: absolute;
-      z-index: 2;
-      left: clamp(28px, 5vw, 72px);
-      bottom: 17%;
-      color: rgba(222, 226, 235, 0.48);
-      direction: ltr;
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 0.58rem;
-      letter-spacing: 0.2em;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-    }
-
     .hero__scroll {
       position: absolute;
       z-index: 2;
-      left: clamp(24px, 5vw, 72px);
+      left: 5%;
       bottom: 26px;
       display: flex;
       align-items: center;
@@ -842,16 +829,15 @@
       }
 
       .hero__inner {
-        width: min(100% - 48px, 700px);
+        width: min(700px, 80%);
+        margin-inline-start: 15%;
+        margin-inline-end: 5%;
       }
 
       .hero__copy {
         max-width: 520px;
       }
 
-      .hero__side-note {
-        display: none;
-      }
     }
 
     @media (max-width: 620px) {
@@ -913,7 +899,9 @@
       }
 
       .hero__inner {
-        width: calc(100% - 40px);
+        width: 80%;
+        margin-inline-start: 15%;
+        margin-inline-end: 5%;
         padding-block: 132px 96px;
       }
 
@@ -979,6 +967,30 @@
         min-height: 230px;
         padding: 18px;
         border-radius: 18px;
+      }
+    }
+
+    /* پنجره‌های کوتاه و لنداسکیپ: هیرو فشرده‌تر می‌شود تا متن و دکمه‌ها بیرون نزنند */
+    @media (max-height: 560px) and (min-width: 621px) {
+      .hero__inner {
+        padding-block: 92px 40px;
+      }
+
+      .hero__title {
+        font-size: clamp(2.4rem, 10vh, 3.8rem);
+        line-height: 1.08;
+      }
+
+      .hero__description {
+        line-height: 1.8;
+      }
+
+      .hero__actions {
+        margin-top: 18px;
+      }
+
+      .hero__scroll {
+        bottom: 16px;
       }
     }
 
@@ -1227,10 +1239,6 @@
             </a>
           </div>
         </div>
-      </div>
-
-      <div class="hero__side-note" aria-hidden="true">
-        SCHOOL OF WITCHCRAFT &amp; WIZARDRY
       </div>
 
       <a class="hero__scroll" href="#world">
