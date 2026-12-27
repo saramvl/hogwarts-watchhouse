@@ -46,7 +46,14 @@
       margin: 0;
       min-width: 320px;
       overflow-x: hidden;
-      background: var(--night);
+      background-color: #04060b;
+      background-image:
+        radial-gradient(
+          1100px 620px at 82% -6%,
+          rgba(33, 50, 76, 0.32),
+          transparent 62%
+        ),
+        linear-gradient(180deg, #060a13 0%, #04060b 52%, #020408 100%);
       color: var(--silver);
       font-family: "Vazirmatn", system-ui, sans-serif;
     }
@@ -342,7 +349,7 @@
       min-height: 430px;
       align-items: center;
       overflow: hidden;
-      background: #080d17;
+      background: #050810;
     }
 
     .hero__media {
@@ -390,6 +397,53 @@
           rgba(5, 8, 16, 0) 28%,
           rgba(5, 8, 16, 0.32) 100%
         );
+    }
+
+    /* مه‌ی مشکی غلیظ پایین هیرو در دسکتاپ/ویندوز؛ هیرو را نرم به بدنه‌ی سایت وصل می‌کند */
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      right: -3%;
+      bottom: -2%;
+      left: -3%;
+      height: 46%;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 55% 95% at 16% 102%,
+          rgba(2, 4, 8, 0.92) 0%,
+          rgba(2, 4, 8, 0.5) 46%,
+          transparent 76%
+        ),
+        radial-gradient(
+          ellipse 62% 105% at 55% 112%,
+          rgba(3, 5, 10, 0.95) 0%,
+          rgba(3, 5, 10, 0.52) 50%,
+          transparent 80%
+        ),
+        radial-gradient(
+          ellipse 52% 90% at 88% 102%,
+          rgba(2, 4, 8, 0.9) 0%,
+          transparent 72%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(2, 4, 8, 0.97) 0%,
+          rgba(2, 4, 8, 0.62) 36%,
+          transparent 80%
+        );
+      filter: blur(7px);
+      animation: hero-fog-drift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes hero-fog-drift {
+      from {
+        transform: translateX(-1.4%);
+      }
+      to {
+        transform: translateX(1.4%);
+      }
     }
 
     .hero__inner {
@@ -570,11 +624,11 @@
       position: relative;
       overflow: hidden;
       padding: 94px 0 106px;
-      background-color: #070a12;
+      background-color: #04060b;
       background-image:
         linear-gradient(
           180deg,
-          rgba(6, 9, 17, 0.88),
+          rgba(4, 6, 11, 0.94),
           rgba(6, 9, 17, 0.94)
         ),
         url("./assets/wizarding-wallpaper.jpg");
@@ -820,6 +874,10 @@
         min-height: 560px;
       }
 
+      .hero::after {
+        display: none;
+      }
+
       .hero__inner {
         width: min(100% - 48px, 700px);
       }
@@ -862,12 +920,12 @@
       }
 
       .hero {
-        min-height: max(680px, 92svh);
+        min-height: max(660px, 90svh);
         align-items: flex-end;
       }
 
       .hero__image {
-        object-position: 30% 36%;
+        object-position: 50% 30%;
       }
 
       .hero::before {
@@ -893,7 +951,7 @@
 
       .hero__inner {
         width: calc(100% - 40px);
-        padding-block: 145px 108px;
+        padding-block: 132px 96px;
       }
 
       .hero__eyebrow {
@@ -1147,8 +1205,9 @@
           media="(max-width: 620px)"
           type="image/webp"
           srcset="
-            ./assets/hero-window-portrait-640.webp 640w,
-            ./assets/hero-window-portrait-900.webp 900w
+            ./assets/hero-phone-640.webp 640w,
+            ./assets/hero-phone-900.webp 900w,
+            ./assets/hero-phone-1054.webp 1054w
           "
           sizes="100vw"
         />
