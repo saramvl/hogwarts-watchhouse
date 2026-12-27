@@ -742,6 +742,7 @@
         min-height: 60px;
         padding-inline: 12px;
         border-radius: 999px;
+        background: rgba(7, 11, 20, 0.42);
       }
 
       .nav-links,
@@ -794,10 +795,10 @@
         padding: 10px;
         border: 1px solid rgba(225, 232, 243, 0.14);
         border-radius: 17px;
-        background: rgba(8, 13, 23, 0.93);
+        background: rgba(8, 13, 23, 0.62);
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
-        -webkit-backdrop-filter: blur(22px);
-        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(12px) saturate(150%);
+        backdrop-filter: blur(12px) saturate(150%);
       }
 
       .nav-glass.is-open .nav-links a {
@@ -812,7 +813,13 @@
       }
 
       .nav-glass.is-open .nav-links .nav-crescent {
-        display: none;
+        visibility: hidden;
+      }
+
+      .nav-glass.is-open .nav-links a.is-active .nav-crescent,
+      .nav-glass.is-open .nav-links a.crescent-go .nav-crescent,
+      .nav-glass.is-open .nav-links a:focus-visible .nav-crescent {
+        visibility: visible;
       }
 
       .nav-glass.is-open .nav-links .mobile-cta {
