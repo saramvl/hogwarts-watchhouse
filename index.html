@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070a12" />
+  <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
+  <link rel="apple-touch-icon" href="./assets/hogwarts-crest.png" />
   <title>هاگوارتز | دروازه‌ی دنیای جادو</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,7 +39,7 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: 110px;
+      scroll-padding-top: 92px;
     }
 
     body {
@@ -68,8 +70,8 @@
       position: fixed;
       z-index: 20;
       inset-inline: 0;
-      top: 22px;
-      padding-inline: 28px;
+      top: 14px;
+      padding-inline: 20px;
     }
 
     .nav-shell {
@@ -83,17 +85,17 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      min-height: 76px;
-      padding: 0 20px;
-      border: 1px solid rgba(225, 232, 243, 0.15);
-      border-radius: 20px;
-      background: rgba(7, 12, 22, 0.58);
+      gap: 18px;
+      min-height: 62px;
+      padding: 0 14px;
+      border: 1px solid rgba(225, 232, 243, 0.1);
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.52);
       box-shadow:
-        0 18px 50px rgba(0, 0, 0, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      -webkit-backdrop-filter: blur(22px) saturate(150%);
-      backdrop-filter: blur(22px) saturate(150%);
+        0 12px 36px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      backdrop-filter: blur(20px) saturate(150%);
     }
 
     /* خط باریک و نور زرد چرخان */
@@ -108,8 +110,8 @@
       background: conic-gradient(
         from var(--orbit-angle),
         transparent 0deg 344deg,
-        rgba(255, 214, 126, 0.08) 350deg,
-        rgba(255, 214, 126, 0.62) 356deg,
+        rgba(255, 214, 126, 0.05) 350deg,
+        rgba(255, 214, 126, 0.45) 356deg,
         var(--gold-bright) 359deg,
         transparent 360deg
       );
@@ -121,7 +123,7 @@
         linear-gradient(#fff 0 0) content-box,
         linear-gradient(#fff 0 0);
       mask-composite: exclude;
-      filter: drop-shadow(0 0 4px rgba(255, 213, 115, 0.75));
+      filter: drop-shadow(0 0 3px rgba(255, 213, 115, 0.55));
       animation:
         border-orbit 7s linear infinite,
         border-twinkle 1.8s ease-in-out infinite;
@@ -136,7 +138,7 @@
     @keyframes border-twinkle {
       0%,
       100% {
-        opacity: 0.72;
+        opacity: 0.52;
       }
       50% {
         opacity: 1;
@@ -152,15 +154,15 @@
       display: inline-flex;
       flex: 0 0 auto;
       align-items: center;
-      gap: 11px;
-      min-width: 190px;
+      gap: 9px;
+      min-width: 164px;
     }
 
     .brand__mark {
       position: relative;
       display: grid;
-      width: 45px;
-      height: 48px;
+      width: 36px;
+      height: 39px;
       flex: 0 0 auto;
       place-items: center;
     }
@@ -187,15 +189,15 @@
       direction: ltr;
       color: #f2ead6;
       font-family: "Cinzel", Georgia, serif;
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.15em;
       line-height: 1;
     }
 
     .brand__subtitle {
       color: #aeb6c5;
-      font-size: 0.67rem;
+      font-size: 0.62rem;
       letter-spacing: 0.02em;
     }
 
@@ -203,26 +205,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(18px, 2.7vw, 38px);
+      gap: clamp(20px, 2.4vw, 34px);
     }
 
-    .nav-links a {
+    .nav-links a:not(.mobile-cta) {
       position: relative;
-      padding-block: 9px;
-      color: rgba(229, 232, 239, 0.78);
-      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding-block: 4px;
+      color: rgba(229, 232, 239, 0.74);
+      font-size: 0.83rem;
       transition: color 180ms ease;
     }
 
-    .nav-links a:not(.mobile-cta)::after {
-      content: "";
-      position: absolute;
-      right: 0;
-      bottom: 2px;
-      width: 0;
-      height: 1px;
-      background: var(--gold);
-      transition: width 220ms ease;
+    .nav-links a.mobile-cta {
+      display: none;
     }
 
     .nav-links a:not(.mobile-cta):hover,
@@ -230,24 +229,88 @@
       color: #fff;
     }
 
-    .nav-links a:not(.mobile-cta):hover::after,
-    .nav-links a.is-active::after {
-      width: 100%;
+    .nav-links a:not(.mobile-cta):focus-visible {
+      border-radius: 999px;
+      outline: 1px solid rgba(232, 202, 130, 0.6);
+      outline-offset: 5px;
+    }
+
+    /* هلال باریک زیر نام بخش‌ها؛ نور روی آن از چپ به راست یا برعکس حرکت می‌کند */
+    .nav-crescent {
+      display: block;
+      width: 40px;
+      height: 10px;
+      overflow: visible;
+      opacity: 0.5;
+      transform: scaleX(0.92);
+      transition:
+        opacity 220ms ease,
+        transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .nav-links a:not(.mobile-cta):hover .nav-crescent,
+    .nav-links a:not(.mobile-cta):focus-visible .nav-crescent,
+    .nav-links a.is-active .nav-crescent {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .nav-crescent__base {
+      fill: none;
+      stroke: rgba(232, 202, 130, 0.34);
+      stroke-width: 1.3;
+      stroke-linecap: round;
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: rgba(232, 202, 130, 0.55);
+    }
+
+    .nav-crescent__light {
+      fill: none;
+      stroke: #ffe9a8;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-dasharray: 16 84;
+      stroke-dashoffset: 16;
+      opacity: 0;
+      filter:
+        drop-shadow(0 0 3px rgba(255, 214, 126, 0.95))
+        drop-shadow(0 0 7px rgba(255, 190, 90, 0.45));
+    }
+
+    .nav-links a.crescent-go .nav-crescent__light {
+      opacity: 1;
+      animation: crescent-travel 0.75s cubic-bezier(0.45, 0, 0.25, 1) backwards;
+    }
+
+    .nav-links a.crescent-go.crescent-reverse .nav-crescent__light {
+      animation-direction: reverse;
+    }
+
+    @keyframes crescent-travel {
+      from {
+        stroke-dashoffset: 16;
+      }
+      to {
+        stroke-dashoffset: -84;
+      }
     }
 
     .nav-cta {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       flex: 0 0 auto;
-      min-height: 44px;
-      padding: 0 17px;
-      border: 1px solid rgba(232, 202, 130, 0.45);
+      min-height: 38px;
+      padding: 0 15px;
+      border: 1px solid rgba(232, 202, 130, 0.38);
       border-radius: 999px;
-      background: rgba(232, 202, 130, 0.09);
+      background: rgba(232, 202, 130, 0.07);
       color: #f2e4bf;
-      font-size: 0.82rem;
+      font-size: 0.79rem;
       transition:
         background 180ms ease,
         border-color 180ms ease,
@@ -281,17 +344,22 @@
       background: #080d17;
     }
 
-    .hero__backdrop {
+    .hero__media {
       position: absolute;
       z-index: 0;
-      inset: -1%;
+      inset: 0;
+      overflow: hidden;
       background-color: #0c1421;
-      background-image: url("./assets/hogwarts-castle.jpg");
-      background-position: center 48%;
-      background-repeat: no-repeat;
-      background-size: cover;
-      filter: saturate(0.78) contrast(1.06);
-      transform: scale(1.02);
+    }
+
+    .hero__image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* فوکوس روی قلعه و ماه؛ فضای خالیِ سمت چپِ تصویر قربانیِ کراپ می‌شود، نه سوژه */
+      object-position: 72% 42%;
+      filter: saturate(0.84) contrast(1.07);
     }
 
     /* مرکز روشن‌تر و اطراف تیره‌تر؛ قلعه نقطه‌ی توجه می‌ماند */
@@ -656,14 +724,14 @@
 
     @media (max-width: 920px) {
       .site-header {
-        top: 14px;
-        padding-inline: 16px;
+        top: 10px;
+        padding-inline: 12px;
       }
 
       .nav-glass {
-        min-height: 68px;
-        padding-inline: 14px;
-        border-radius: 17px;
+        min-height: 60px;
+        padding-inline: 12px;
+        border-radius: 999px;
       }
 
       .nav-links,
@@ -723,6 +791,8 @@
       }
 
       .nav-glass.is-open .nav-links a {
+        align-items: flex-start;
+        gap: 0;
         padding: 12px 13px;
         border-radius: 10px;
       }
@@ -731,7 +801,7 @@
         background: rgba(255, 255, 255, 0.05);
       }
 
-      .nav-glass.is-open .nav-links a::after {
+      .nav-glass.is-open .nav-links .nav-crescent {
         display: none;
       }
 
@@ -763,8 +833,8 @@
       }
 
       .nav-glass {
-        min-height: 64px;
-        padding-inline: 11px;
+        min-height: 56px;
+        padding-inline: 10px;
       }
 
       .brand {
@@ -773,8 +843,8 @@
       }
 
       .brand__mark {
-        width: 39px;
-        height: 42px;
+        width: 33px;
+        height: 36px;
       }
 
       .brand__name {
@@ -790,9 +860,8 @@
         align-items: flex-end;
       }
 
-      .hero__backdrop {
-        background-position: 53% center;
-        transform: scale(1.07);
+      .hero__image {
+        object-position: 62% 36%;
       }
 
       .hero::before {
@@ -936,6 +1005,9 @@
             <img
               class="brand__image"
               src="./assets/hogwarts-crest.png"
+              width="192"
+              height="192"
+              decoding="async"
               alt=""
               onerror="this.remove()"
             />
@@ -948,10 +1020,90 @@
         </a>
 
         <nav class="nav-links" id="primary-nav" aria-label="منوی اصلی">
-          <a class="is-active" href="#home">خانه</a>
-          <a href="#world">دنیای جادو</a>
-          <a href="#houses">دانشکده‌ها</a>
-          <a href="#library">کتابخانه</a>
+          <a class="has-crescent is-active" href="#home">
+            خانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="#world">
+            دنیای جادو
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="#houses">
+            دانشکده‌ها
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="#library">
+            کتابخانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
           <a class="mobile-cta" href="#world">ماجراجویی را آغاز کن</a>
         </nav>
 
@@ -984,7 +1136,38 @@
 
   <main>
     <section class="hero" id="home" aria-label="معرفی هاگوارتز">
-      <div class="hero__backdrop" aria-hidden="true"></div>
+      <picture class="hero__media">
+        <source
+          media="(max-width: 620px)"
+          type="image/webp"
+          srcset="
+            ./assets/hero-castle-portrait-640.webp 640w,
+            ./assets/hero-castle-portrait-900.webp 900w
+          "
+          sizes="100vw"
+        />
+        <source
+          type="image/webp"
+          srcset="
+            ./assets/hero-castle-768.webp 768w,
+            ./assets/hero-castle-1198.webp 1198w,
+            ./assets/hero-castle-1920.webp 1920w
+          "
+          sizes="100vw"
+        />
+        <img
+          class="hero__image"
+          src="./assets/hogwarts-castle.jpg"
+          srcset="
+            ./assets/hero-castle-768.jpg 768w,
+            ./assets/hogwarts-castle.jpg 1198w
+          "
+          sizes="100vw"
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
 
       <div class="hero__inner">
         <div class="hero__copy">
@@ -1108,6 +1291,46 @@
 
     menuLinks.forEach((link) => {
       link.addEventListener("click", closeMenu);
+    });
+
+    /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
+    const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
+    const finePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    function playCrescentLight(link, force = false) {
+      if (reducedMotion) return;
+      if (link.classList.contains("crescent-go") && !force) return;
+
+      link.classList.remove("crescent-go", "crescent-reverse");
+      void link.offsetWidth; // راه‌اندازی دوباره‌ی انیمیشن
+      link.classList.toggle("crescent-reverse", Math.random() < 0.5);
+      link.classList.add("crescent-go");
+    }
+
+    crescentLinks.forEach((link) => {
+      const lightPath = link.querySelector(".nav-crescent__light");
+
+      lightPath?.addEventListener("animationend", () => {
+        link.classList.remove("crescent-go", "crescent-reverse");
+      });
+
+      link.addEventListener("click", () => {
+        playCrescentLight(link, true);
+        crescentLinks.forEach((item) => {
+          item.classList.toggle("is-active", item === link);
+        });
+      });
+
+      link.addEventListener("focus", () => playCrescentLight(link));
+
+      if (finePointer) {
+        link.addEventListener("mouseenter", () => playCrescentLight(link));
+      }
     });
 
     document.addEventListener("keydown", (event) => {
