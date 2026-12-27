@@ -72,7 +72,7 @@
       z-index: 20;
       inset-inline: 0;
       top: 14px;
-      padding-inline: 20px;
+      padding-inline: 0;
       transition:
         opacity 0.35s ease,
         transform 0.35s ease,
@@ -87,7 +87,7 @@
     }
 
     .nav-shell {
-      width: min(1320px, 100%);
+      width: min(1320px, 84%);
       margin-inline: auto;
     }
 
@@ -460,7 +460,7 @@
       align-items: stretch;
       justify-content: space-between;
       gap: 20px;
-      width: min(1320px, calc(100% - 40px));
+      width: min(1320px, 84%);
       height: 100%;
       margin-inline: auto;
       padding-block: 96px 52px;
@@ -731,7 +731,11 @@
     @media (max-width: 920px) {
       .site-header {
         top: 10px;
-        padding-inline: 12px;
+        padding-inline: 0;
+      }
+
+      .nav-shell {
+        width: min(1320px, 88%);
       }
 
       .nav-glass {
@@ -834,7 +838,7 @@
         align-items: stretch;
         justify-content: flex-end;
         gap: 20px;
-        width: min(1320px, calc(100% - 24px));
+        width: min(1320px, 88%);
         height: auto;
         min-height: 100%;
         margin-inline: auto;
@@ -857,7 +861,11 @@
 
     @media (max-width: 620px) {
       .site-header {
-        padding-inline: 12px;
+        padding-inline: 0;
+      }
+
+      .nav-shell {
+        width: 92%;
       }
 
       .nav-glass {
@@ -914,7 +922,7 @@
       }
 
       .hero__inner {
-        width: calc(100% - 24px);
+        width: 92%;
         margin-inline: auto;
         padding-block: 132px 96px;
       }
