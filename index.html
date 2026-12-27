@@ -338,7 +338,8 @@
       position: relative;
       isolation: isolate;
       display: flex;
-      min-height: clamp(600px, 68svh, 700px);
+      aspect-ratio: 33 / 10;
+      min-height: 430px;
       align-items: center;
       overflow: hidden;
       background: #080d17;
@@ -357,8 +358,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      /* کراپ از سمت راست انجام می‌شود تا قلعه‌ی سمت چپ قاب همیشه در کادر بماند */
-      object-position: 16% 48%;
+      /* دسکتاپ: تقریباً کل عرض پانوراما دیده می‌شود و فقط کراپ کوچکی از لبه‌ی راست می‌خورد؛ قلعه در جای طبیعیِ سمت چپ قاب می‌ماند */
+      object-position: 0% 50%;
       filter: saturate(0.84) contrast(1.07);
     }
 
@@ -396,7 +397,7 @@
       z-index: 2;
       width: min(1320px, calc(100% - 72px));
       margin-inline: auto;
-      padding-block: 118px 84px;
+      padding-block: 96px 52px;
     }
 
     .hero__copy {
@@ -407,7 +408,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      margin-bottom: 21px;
+      margin-bottom: 14px;
       color: #ddd3b9;
       font-size: 0.85rem;
       letter-spacing: 0.02em;
@@ -424,7 +425,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       color: #d9c795;
       font-family: "Cinzel", Georgia, serif;
       font-size: 0.71rem;
@@ -444,10 +445,10 @@
     .hero__title {
       margin: 0;
       color: #f3f2ee;
-      font-size: clamp(3.5rem, 7.2vw, 6.3rem);
+      font-size: clamp(3rem, 5.2vw, 4.6rem);
       font-weight: 600;
       letter-spacing: -0.045em;
-      line-height: 1.2;
+      line-height: 1.12;
       text-shadow: 0 4px 36px rgba(0, 0, 0, 0.3);
     }
 
@@ -458,7 +459,7 @@
 
     .hero__description {
       max-width: 500px;
-      margin: 22px 0 0;
+      margin: 16px 0 0;
       color: rgba(226, 231, 239, 0.78);
       font-size: 1rem;
       font-weight: 300;
@@ -470,7 +471,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 13px;
-      margin-top: 31px;
+      margin-top: 24px;
     }
 
     .button-primary,
@@ -812,6 +813,11 @@
         color: #17150f;
         text-align: center;
         font-weight: 600;
+      }
+
+      .hero {
+        aspect-ratio: auto;
+        min-height: 560px;
       }
 
       .hero__inner {
