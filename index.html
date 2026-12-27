@@ -456,9 +456,10 @@
       position: relative;
       z-index: 2;
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
       width: min(1320px, calc(100% - 40px));
       height: 100%;
       margin-inline: auto;
@@ -466,7 +467,9 @@
     }
 
     .hero__copy {
-      max-width: 570px;
+      align-self: center;
+      width: clamp(340px, 30%, 560px);
+      text-align: center;
     }
 
     .hero__title {
@@ -486,7 +489,7 @@
 
     .hero__description {
       max-width: 500px;
-      margin: 16px 0 0;
+      margin: 16px auto 0;
       color: rgba(226, 231, 239, 0.78);
       font-size: 1rem;
       font-weight: 300;
@@ -496,6 +499,7 @@
     .hero__actions {
       display: flex;
       align-items: center;
+      justify-content: center;
       flex-wrap: wrap;
       gap: 13px;
       margin-top: 24px;
@@ -551,6 +555,7 @@
     .hero__scroll {
       display: flex;
       flex: 0 0 auto;
+      align-self: flex-end;
       align-items: center;
       gap: 9px;
       color: rgba(226, 231, 239, 0.64);
@@ -836,7 +841,8 @@
       }
 
       .hero__copy {
-        align-self: flex-start;
+        align-self: center;
+        width: min(560px, 88%);
       }
 
       .hero__scroll {
@@ -911,6 +917,11 @@
         width: calc(100% - 24px);
         margin-inline: auto;
         padding-block: 132px 96px;
+      }
+
+      .hero__copy {
+        align-self: center;
+        width: 100%;
       }
 
       .hero__title {
