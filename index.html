@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a12" />
+  <title>هاگوارتز | دروازه‌ی دنیای جادو</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #070a12;
+      --navy: #101a2b;
+      --silver: #e5e8ef;
+      --muted: #aeb7c7;
+      --gold: #e8ca82;
+      --gold-bright: #fff0b5;
+      --line: rgba(225, 232, 243, 0.14);
+    }
+
+    @property --orbit-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 110px;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background: var(--night);
+      color: var(--silver);
+      font-family: "Vazirmatn", system-ui, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    ::selection {
+      background: rgba(232, 202, 130, 0.3);
+      color: #fff;
+    }
+
+    /* نوبار شیشه‌ای */
+    .site-header {
+      position: fixed;
+      z-index: 20;
+      inset-inline: 0;
+      top: 22px;
+      padding-inline: 28px;
+    }
+
+    .nav-shell {
+      width: min(1320px, 100%);
+      margin-inline: auto;
+    }
+
+    .nav-glass {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 76px;
+      padding: 0 20px;
+      border: 1px solid rgba(225, 232, 243, 0.15);
+      border-radius: 20px;
+      background: rgba(7, 12, 22, 0.58);
+      box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      backdrop-filter: blur(22px) saturate(150%);
+    }
+
+    /* خط باریک و نور زرد چرخان */
+    .nav-glass::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      inset: -1px;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--orbit-angle),
+        transparent 0deg 344deg,
+        rgba(255, 214, 126, 0.08) 350deg,
+        rgba(255, 214, 126, 0.62) 356deg,
+        var(--gold-bright) 359deg,
+        transparent 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 4px rgba(255, 213, 115, 0.75));
+      animation:
+        border-orbit 7s linear infinite,
+        border-twinkle 1.8s ease-in-out infinite;
+    }
+
+    @keyframes border-orbit {
+      to {
+        --orbit-angle: 360deg;
+      }
+    }
+
+    @keyframes border-twinkle {
+      0%,
+      100% {
+        opacity: 0.72;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .nav-glass > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 11px;
+      min-width: 190px;
+    }
+
+    .brand__mark {
+      position: relative;
+      display: grid;
+      width: 45px;
+      height: 48px;
+      flex: 0 0 auto;
+      place-items: center;
+    }
+
+    .brand__fallback,
+    .brand__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand__image {
+      filter: drop-shadow(0 2px 9px rgba(232, 202, 130, 0.18));
+    }
+
+    .brand__copy {
+      display: grid;
+      gap: 3px;
+    }
+
+    .brand__name {
+      direction: ltr;
+      color: #f2ead6;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1;
+    }
+
+    .brand__subtitle {
+      color: #aeb6c5;
+      font-size: 0.67rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 2.7vw, 38px);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-block: 9px;
+      color: rgba(229, 232, 239, 0.78);
+      font-size: 0.86rem;
+      transition: color 180ms ease;
+    }
+
+    .nav-links a:not(.mobile-cta)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 2px;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 220ms ease;
+    }
+
+    .nav-links a:not(.mobile-cta):hover,
+    .nav-links a.is-active {
+      color: #fff;
+    }
+
+    .nav-links a:not(.mobile-cta):hover::after,
+    .nav-links a.is-active::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 17px;
+      border: 1px solid rgba(232, 202, 130, 0.45);
+      border-radius: 999px;
+      background: rgba(232, 202, 130, 0.09);
+      color: #f2e4bf;
+      font-size: 0.82rem;
+      transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 225, 153, 0.8);
+      background: rgba(232, 202, 130, 0.16);
+    }
+
+    .nav-cta svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .menu-toggle,
+    .mobile-cta {
+      display: none;
+    }
+
+    /* هیرو */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      min-height: 100svh;
+      align-items: center;
+      overflow: hidden;
+      background: #080d17;
+    }
+
+    .hero__backdrop {
+      position: absolute;
+      z-index: 0;
+      inset: -1%;
+      background-color: #0c1421;
+      background-image: url("./assets/hogwarts-castle.jpg");
+      background-position: center 48%;
+      background-repeat: no-repeat;
+      background-size: cover;
+      filter: saturate(0.78) contrast(1.06);
+      transform: scale(1.02);
+    }
+
+    /* مرکز روشن‌تر و اطراف تیره‌تر؛ قلعه نقطه‌ی توجه می‌ماند */
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 56% 72% at 52% 46%,
+          rgba(5, 8, 16, 0.02) 0%,
+          rgba(5, 8, 16, 0.12) 35%,
+          rgba(5, 8, 16, 0.58) 73%,
+          rgba(3, 6, 12, 0.97) 100%
+        ),
+        linear-gradient(
+          270deg,
+          rgba(4, 7, 14, 0.82) 0%,
+          rgba(4, 7, 14, 0.48) 27%,
+          transparent 65%
+        ),
+        linear-gradient(
+          0deg,
+          #050810 0%,
+          rgba(5, 8, 16, 0) 28%,
+          rgba(5, 8, 16, 0.32) 100%
+        );
+    }
+
+    .hero__inner {
+      position: relative;
+      z-index: 2;
+      width: min(1320px, calc(100% - 72px));
+      margin-inline: auto;
+      padding-block: 140px 100px;
+    }
+
+    .hero__copy {
+      max-width: 570px;
+    }
+
+    .hero__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 21px;
+      color: #ddd3b9;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero__eyebrow-line {
+      width: 34px;
+      height: 1px;
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(232, 202, 130, 0.5);
+    }
+
+    .hero__school {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: #d9c795;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.71rem;
+      letter-spacing: 0.19em;
+    }
+
+    .hero__school span {
+      direction: ltr;
+    }
+
+    .hero__school-year {
+      color: rgba(229, 232, 239, 0.66);
+      font-size: 0.63rem;
+      letter-spacing: 0.14em;
+    }
+
+    .hero__title {
+      margin: 0;
+      color: #f3f2ee;
+      font-size: clamp(3.5rem, 7.2vw, 6.3rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.2;
+      text-shadow: 0 4px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero__title span {
+      color: var(--gold);
+      text-shadow: 0 0 32px rgba(232, 202, 130, 0.16);
+    }
+
+    .hero__description {
+      max-width: 500px;
+      margin: 22px 0 0;
+      color: rgba(226, 231, 239, 0.78);
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 2.05;
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 31px;
+    }
+
+    .button-primary,
+    .button-secondary {
+      display: inline-flex;
+      min-height: 51px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition:
+        transform 180ms ease,
+        background 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .button-primary {
+      padding: 0 22px;
+      background: linear-gradient(135deg, #f0d995, #cbaa61);
+      box-shadow: 0 8px 28px rgba(185, 145, 64, 0.16);
+      color: #17150f;
+      font-weight: 600;
+    }
+
+    .button-primary:hover,
+    .button-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .button-secondary {
+      padding: 0 17px;
+      border: 1px solid rgba(223, 230, 240, 0.18);
+      background: rgba(7, 11, 19, 0.22);
+      color: #e2e5eb;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .button-secondary:hover {
+      border-color: rgba(232, 202, 130, 0.5);
+      background: rgba(7, 11, 19, 0.45);
+    }
+
+    .hero__side-note {
+      position: absolute;
+      z-index: 2;
+      left: clamp(28px, 5vw, 72px);
+      bottom: 17%;
+      color: rgba(222, 226, 235, 0.48);
+      direction: ltr;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .hero__scroll {
+      position: absolute;
+      z-index: 2;
+      right: 50%;
+      bottom: 26px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: rgba(226, 231, 239, 0.64);
+      font-size: 0.75rem;
+      transform: translateX(50%);
+    }
+
+    .hero__scroll svg {
+      width: 16px;
+      height: 16px;
+      color: var(--gold);
+      animation: scroll-hint 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scroll-hint {
+      0%,
+      100% {
+        transform: translateY(-2px);
+      }
+      50% {
+        transform: translateY(4px);
+      }
+    }
+
+    /* پیش‌نمایش ساده‌ی بخش‌هایی که بعداً توسعه پیدا می‌کنند */
+    .world-preview {
+      position: relative;
+      overflow: hidden;
+      padding: 94px 0 106px;
+      background-color: #070a12;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(6, 9, 17, 0.88),
+          rgba(6, 9, 17, 0.94)
+        ),
+        url("./assets/wizarding-wallpaper.jpg");
+      background-position: center;
+      background-size: cover;
+    }
+
+    .world-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(232, 202, 130, 0.38),
+        transparent
+      );
+    }
+
+    .world-preview__inner {
+      position: relative;
+      width: min(1200px, calc(100% - 56px));
+      margin-inline: auto;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 29px;
+    }
+
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 0.79rem;
+    }
+
+    .section-kicker::before {
+      content: "";
+      width: 23px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: #f0f1f4;
+      font-size: clamp(1.65rem, 3vw, 2.4rem);
+      font-weight: 500;
+    }
+
+    .section-heading p {
+      max-width: 430px;
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.9;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .preview-card {
+      position: relative;
+      display: flex;
+      min-height: 270px;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid rgba(225, 232, 243, 0.14);
+      border-radius: 22px;
+      background-color: #111827;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(5, 8, 15, 0.11) 0%,
+          rgba(5, 8, 15, 0.23) 37%,
+          rgba(5, 8, 15, 0.91) 100%
+        ),
+        var(--card-image);
+      background-position: center;
+      background-size: cover;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.2);
+      transition:
+        transform 250ms ease,
+        border-color 250ms ease;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232, 202, 130, 0.42);
+    }
+
+    .preview-card__status {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid rgba(235, 239, 245, 0.16);
+      border-radius: 999px;
+      background: rgba(5, 8, 15, 0.48);
+      color: #e8e9ed;
+      font-size: 0.72rem;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .preview-card__status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(232, 202, 130, 0.8);
+    }
+
+    .preview-card__content span {
+      color: #e1cf9e;
+      direction: ltr;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+    }
+
+    .preview-card__content h3 {
+      margin: 7px 0 4px;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+
+    .preview-card__content p {
+      margin: 0;
+      color: rgba(232, 235, 241, 0.77);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 920px) {
+      .site-header {
+        top: 14px;
+        padding-inline: 16px;
+      }
+
+      .nav-glass {
+        min-height: 68px;
+        padding-inline: 14px;
+        border-radius: 17px;
+      }
+
+      .nav-links,
+      .nav-cta {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-content: center;
+        gap: 5px;
+        border: 1px solid rgba(225, 232, 243, 0.14);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .menu-toggle span {
+        display: block;
+        width: 17px;
+        height: 1px;
+        background: #e6d5a6;
+        transition:
+          transform 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .nav-glass.is-open .menu-toggle span:first-child {
+        transform: translateY(3px) rotate(45deg);
+      }
+
+      .nav-glass.is-open .menu-toggle span:last-child {
+        transform: translateY(-3px) rotate(-45deg);
+      }
+
+      .nav-glass.is-open .nav-links {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 11px);
+        right: 0;
+        left: 0;
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 3px;
+        padding: 10px;
+        border: 1px solid rgba(225, 232, 243, 0.14);
+        border-radius: 17px;
+        background: rgba(8, 13, 23, 0.93);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+        -webkit-backdrop-filter: blur(22px);
+        backdrop-filter: blur(22px);
+      }
+
+      .nav-glass.is-open .nav-links a {
+        padding: 12px 13px;
+        border-radius: 10px;
+      }
+
+      .nav-glass.is-open .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .nav-glass.is-open .nav-links a::after {
+        display: none;
+      }
+
+      .nav-glass.is-open .nav-links .mobile-cta {
+        display: block;
+        margin-top: 5px;
+        background: linear-gradient(135deg, #f0d995, #cbaa61);
+        color: #17150f;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .hero__inner {
+        width: min(100% - 48px, 700px);
+      }
+
+      .hero__copy {
+        max-width: 520px;
+      }
+
+      .hero__side-note {
+        display: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .site-header {
+        padding-inline: 12px;
+      }
+
+      .nav-glass {
+        min-height: 64px;
+        padding-inline: 11px;
+      }
+
+      .brand {
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand__mark {
+        width: 39px;
+        height: 42px;
+      }
+
+      .brand__name {
+        font-size: 0.82rem;
+      }
+
+      .brand__subtitle {
+        font-size: 0.61rem;
+      }
+
+      .hero {
+        min-height: max(740px, 100svh);
+        align-items: flex-end;
+      }
+
+      .hero__backdrop {
+        background-position: 53% center;
+        transform: scale(1.07);
+      }
+
+      .hero::before {
+        background:
+          radial-gradient(
+            ellipse 82% 52% at 52% 33%,
+            rgba(5, 8, 16, 0.02) 0%,
+            rgba(5, 8, 16, 0.2) 48%,
+            rgba(5, 8, 16, 0.67) 100%
+          ),
+          linear-gradient(
+            0deg,
+            rgba(4, 7, 14, 0.98) 0%,
+            rgba(4, 7, 14, 0.7) 36%,
+            rgba(4, 7, 14, 0.06) 78%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(4, 7, 14, 0.46) 0%,
+            transparent 24%
+          );
+      }
+
+      .hero__inner {
+        width: calc(100% - 40px);
+        padding-block: 145px 108px;
+      }
+
+      .hero__eyebrow {
+        margin-bottom: 16px;
+        font-size: 0.78rem;
+      }
+
+      .hero__school {
+        margin-bottom: 11px;
+        font-size: 0.61rem;
+        letter-spacing: 0.13em;
+      }
+
+      .hero__title {
+        font-size: clamp(3rem, 13.5vw, 4.5rem);
+        line-height: 1.22;
+      }
+
+      .hero__description {
+        margin-top: 16px;
+        font-size: 0.9rem;
+        line-height: 1.95;
+      }
+
+      .hero__actions {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 23px;
+      }
+
+      .button-primary,
+      .button-secondary {
+        width: 100%;
+        min-height: 49px;
+      }
+
+      .hero__scroll {
+        bottom: 20px;
+        font-size: 0.69rem;
+      }
+
+      .world-preview {
+        padding: 72px 0 78px;
+      }
+
+      .world-preview__inner {
+        width: calc(100% - 36px);
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 11px;
+        margin-bottom: 21px;
+      }
+
+      .section-heading p {
+        font-size: 0.84rem;
+      }
+
+      .preview-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .preview-card {
+        min-height: 230px;
+        padding: 18px;
+        border-radius: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="nav-shell">
+      <div class="nav-glass" id="nav-glass">
+        <a class="brand" href="#home" aria-label="هاگوارتز، صفحه‌ی اصلی">
+          <span class="brand__mark" aria-hidden="true">
+            <!-- نشان ساده‌ی جایگزین، اگر فایل لوگو بارگذاری نشود -->
+            <svg class="brand__fallback" viewBox="0 0 64 72" fill="none">
+              <defs>
+                <clipPath id="crest-shield">
+                  <path d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#crest-shield)">
+                <rect x="7" y="4" width="25" height="30" fill="#672431" />
+                <rect x="32" y="4" width="25" height="30" fill="#173e32" />
+                <rect x="7" y="34" width="25" height="34" fill="#242a34" />
+                <rect x="32" y="34" width="25" height="34" fill="#17304b" />
+              </g>
+              <path
+                d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z"
+                stroke="#d8bc77"
+                stroke-width="2"
+              />
+              <path d="M32 8v57M10 34h44" stroke="#d8bc77" stroke-width="1.2" />
+              <path d="M24 23v25m16-25v25M24 35.5h16" stroke="#f2dfad" stroke-width="3" />
+            </svg>
+
+            <img
+              class="brand__image"
+              src="./assets/hogwarts-crest.png"
+              alt=""
+              onerror="this.remove()"
+            />
+          </span>
+
+          <span class="brand__copy">
+            <span class="brand__name">HOGWARTS</span>
+            <span class="brand__subtitle">آکادمی علوم جادویی</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" id="primary-nav" aria-label="منوی اصلی">
+          <a class="is-active" href="#home">خانه</a>
+          <a href="#world">دنیای جادو</a>
+          <a href="#houses">دانشکده‌ها</a>
+          <a href="#library">کتابخانه</a>
+          <a class="mobile-cta" href="#world">ماجراجویی را آغاز کن</a>
+        </nav>
+
+        <a class="nav-cta" href="#world">
+          <span>شروع ماجراجویی</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M19 12H5m6-6-6 6 6 6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="باز و بسته کردن منو"
+          aria-controls="primary-nav"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" aria-label="معرفی هاگوارتز">
+      <div class="hero__backdrop" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <div class="hero__eyebrow">
+            <span class="hero__eyebrow-line"></span>
+            <span>به دنیای جادو خوش آمدی</span>
+          </div>
+
+          <div class="hero__school">
+            <span>HOGWARTS</span>
+            <span class="hero__school-year">· EST. 990</span>
+          </div>
+
+          <h1 class="hero__title">
+            دروازه‌ی<br />
+            <span>دنیای جادو</span>
+          </h1>
+
+          <p class="hero__description">
+            میان مه‌های اسکاتلند، جایی برای کشف رازهای کهن، دوستی‌های ماندگار
+            و ماجراهایی که هنوز نوشته نشده‌اند.
+          </p>
+
+          <div class="hero__actions">
+            <a class="button-primary" href="#world">
+              <span>ورود به هاگوارتز</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M19 12H5m6-6-6 6 6 6"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+
+            <a class="button-secondary" href="#world">
+              بیشتر کشف کن
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__side-note" aria-hidden="true">
+        SCHOOL OF WITCHCRAFT &amp; WIZARDRY
+      </div>
+
+      <a class="hero__scroll" href="#world">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="m6 9 6 6 6-6"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>ماجرا پایین‌تر ادامه دارد</span>
+      </a>
+    </section>
+
+    <section class="world-preview" id="world" aria-labelledby="world-title">
+      <div class="world-preview__inner">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">فصل‌های بعدی</div>
+            <h2 id="world-title">قصه تازه آغاز شده...</h2>
+          </div>
+          <p>
+            بخش‌های تازه‌ی این جهان جادویی در حال آماده‌سازی‌اند؛
+            فعلاً نگاهی کوتاه به مسیر پیش رو بینداز.
+          </p>
+        </div>
+
+        <div class="preview-grid">
+          <article
+            class="preview-card"
+            id="houses"
+            style="--card-image: url('./assets/hogwarts-collage.jpg')"
+          >
+            <div class="preview-card__status">در حال طراحی</div>
+            <div class="preview-card__content">
+              <span>01 / THE HOUSES</span>
+              <h3>چهار دانشکده</h3>
+              <p>هر دانشکده، داستان و افتخار خودش را دارد.</p>
+            </div>
+          </article>
+
+          <article
+            class="preview-card"
+            id="library"
+            style="--card-image: url('./assets/wizarding-wallpaper.jpg')"
+          >
+            <div class="preview-card__status">به‌زودی</div>
+            <div class="preview-card__content">
+              <span>02 / THE LIBRARY</span>
+              <h3>کتابخانه‌ی اسرارآمیز</h3>
+              <p>ردی از افسون‌ها، نقشه‌ها و قصه‌های فراموش‌شده.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const navGlass = document.querySelector("#nav-glass");
+    const menuToggle = document.querySelector(".menu-toggle");
+    const menuLinks = document.querySelectorAll("#primary-nav a");
+
+    function closeMenu() {
+      navGlass.classList.remove("is-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navGlass.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    menuLinks.forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 920) closeMenu();
+    });
+  </script>
+</body>
+</html>
