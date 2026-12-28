@@ -2046,6 +2046,45 @@
       }
     }
 
+    /* ============ صفحه‌ی تاریخچه: پس‌زمینه‌ی گروهی مطابق گروهبندی ============ */
+    :root {
+      --house-pattern: none;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-pattern: url("./assets/gryffindor/house-gryffindor-pattern.webp");
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-pattern: url("./assets/hufflepuff/house-hufflepuff-pattern.webp");
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-pattern: url("./assets/ravenclaw/house-ravenclaw-pattern.webp");
+    }
+
+    html[data-house="slytherin"] {
+      --house-pattern: url("./assets/slytherin/house-slytherin-pattern.webp");
+    }
+
+    .history-main {
+      min-height: 100svh;
+      background-color: #070a12;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.55), rgba(4, 6, 11, 0.74)),
+        var(--house-pattern);
+      background-size: 100% 100%, 540px auto;
+      background-position: 0 0, center top;
+      background-repeat: repeat;
+    }
+
+    /* پیش از انتخاب گروه: طیف آبی/تیره به‌جای pattern */
+    :root:not([data-house]) .history-main {
+      background-image:
+        linear-gradient(135deg, rgba(18, 29, 56, 0.9), rgba(6, 6, 6, 0.95) 75%),
+        var(--house-pattern);
+    }
+
     </style>
   <script>
     /* تم گروه: اول از پارامتر لینک داشبورد، و در صورت عدم موجودیت از گروه ذخیره‌شده به‌صورت محلی */
@@ -2222,6 +2261,11 @@
       </div>
     </div>
   </header>
+
+  <main class="history-main">
+    <!-- بخش تاریخچه؛ محتوای آن در آینده در همین‌جا ساخته می‌شود -->
+  </main>
+
   <div class="house-flash" id="houseFlash" aria-hidden="true"></div>
 
   <script>
