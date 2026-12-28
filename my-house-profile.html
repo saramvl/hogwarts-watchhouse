@@ -1491,6 +1491,7 @@
         var(--house-pattern);
       background-size: 100% 100%, 100% 100%, 320px auto;
       background-repeat: repeat;
+      background-position: 0 14px, 0 0, 0 0;
       box-shadow:
         inset 0 0 0 1px rgba(60, 45, 20, 0.12),
         inset 0 -18px 30px rgba(90, 70, 30, 0.1),
@@ -1513,6 +1514,7 @@
       width: 100%;
       min-height: 272px;
       padding: 0;
+      padding-top: 14px;
       padding-inline-start: 34px;
       border: 0;
       background: transparent;
@@ -1531,45 +1533,6 @@
 
     .notebook__page textarea::placeholder {
       color: color-mix(in srgb, var(--house-ink) 55%, transparent);
-    }
-
-    .notebook__reminder {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 18px;
-      align-items: end;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px dashed color-mix(in srgb, var(--house-ink) 35%, transparent);
-      color: var(--house-ink);
-      font-size: 0.85rem;
-    }
-
-    .notebook__reminder label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-weight: 600;
-    }
-
-    .notebook__reminder input {
-      min-height: 38px;
-      padding: 4px 8px;
-      border: 0;
-      border-bottom: 1px dashed color-mix(in srgb, var(--house-ink) 45%, transparent);
-      background: transparent;
-      color: var(--house-ink);
-      font: inherit;
-      unicode-bidi: plaintext;
-    }
-
-    .notebook__reminder input:focus {
-      outline: none;
-      border-bottom-color: var(--form-main);
-    }
-
-    .notebook__reminder-text {
-      flex: 1 1 220px;
     }
 
     .notebook__nav {
@@ -2061,7 +2024,7 @@
 
       <section class="profile-card" aria-labelledby="notebookTitle">
         <div class="profile-card__head">
-          <h2 id="notebookTitle">دفترچه‌ی یادداشت و یادآوری شخصی</h2>
+          <h2 id="notebookTitle">دفترچه‌ی یادداشت</h2>
           <span class="badge badge--optional">اختیاری</span>
         </div>
 
@@ -2088,21 +2051,6 @@
                 placeholder="یادداشت این صفحه را اینجا بنویسید…"
               ></textarea>
 
-              <div class="notebook__reminder">
-                <label class="notebook__reminder-text">
-                  یادآوری
-                  <input
-                    id="reminderText"
-                    type="text"
-                    dir="auto"
-                    placeholder="مثلاً: تمرین طلسم، ساعت ۹ شب"
-                  />
-                </label>
-                <label>
-                  زمان یادآوری
-                  <input id="reminderTime" type="datetime-local" dir="ltr" />
-                </label>
-              </div>
             </div>
 
             <button
@@ -2456,40 +2404,29 @@
         showStatus("personalStatus", "اطلاعات شخصی ذخیره شد.");
       });
 
-      /* ---------- دفترچه‌ی یادداشت و یادآوری ---------- */
+      /* ---------- دفترچه‌ی یادداشت ---------- */
       var notebook = $("notebook");
       var notebookPage = $("notebookPage");
       var noteText = $("noteText");
-      var reminderText = $("reminderText");
-      var reminderTime = $("reminderTime");
       var noteCount = $("noteCount");
       var noteStatus = $("noteStatus");
       var pageIndicator = $("pageIndicator");
       var toggleBtn = $("notebookToggleBtn");
       attachPasteCleaner(noteText);
-      attachPasteCleaner(reminderText);
 
       var pages = storeGetJSON(PAGES_KEY, []);
       if (!Array.isArray(pages) || pages.length === 0) {
-        pages = [{ text: "", reminder: "", time: "" }];
+        pages = [{ text: "" }];
       }
       pages = pages.map(function (page) {
-        return {
-          text: (page && page.text) || "",
-          reminder: (page && page.reminder) || "",
-          time: (page && page.time) || "",
-        };
+        return { text: (page && page.text) || "" };
       });
       var currentPage = 0;
       var notebookOpen = false;
       var saveTimer = null;
 
       function persistCurrent() {
-        pages[currentPage] = {
-          text: noteText.value,
-          reminder: reminderText.value,
-          time: reminderTime.value,
-        };
+        pages[currentPage] = { text: noteText.value };
       }
       function savePages(withStatus) {
         storeSetJSON(PAGES_KEY, pages);
@@ -2516,8 +2453,6 @@
       function renderPage() {
         var page = pages[currentPage];
         noteText.value = page.text;
-        reminderText.value = page.reminder;
-        reminderTime.value = page.time;
         pageIndicator.textContent =
           "صفحهٔ " + faNum(currentPage + 1) + " از " + faNum(pages.length);
         $("notePrevBtn").disabled = currentPage <= 0;
@@ -2557,7 +2492,7 @@
           return;
         }
         persistCurrent();
-        pages.push({ text: "", reminder: "", time: "" });
+        pages.push({ text: "" });
         savePages(false);
         var target = pages.length - 1;
         notebookPage.classList.add("is-next-out");
@@ -2588,8 +2523,6 @@
         updateNoteCount();
         scheduleAutosave();
       });
-      reminderText.addEventListener("input", scheduleAutosave);
-      reminderTime.addEventListener("change", scheduleAutosave);
 
       toggleBtn.addEventListener("click", function () {
         if (!notebookOpen) {
