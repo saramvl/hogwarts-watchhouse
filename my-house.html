@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=UnifrakturMaguntia:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -1695,39 +1695,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* شعار گروه: رنگ گروه و فونت گوتیک ساده برای متن انگلیسی */
-    .house-slogan {
-      grid-column: 1 / -1;
-      text-align: center;
-    }
-
-    .house-slogan__label {
-      display: block;
-      color: var(--muted);
-      font-size: 0.72rem;
-      letter-spacing: 0.2em;
-    }
-
-    .house-slogan__text {
-      display: block;
-      margin: 8px 0 0;
-      color: var(--house-main);
-      font-family: "UnifrakturMaguntia", "Cinzel", Georgia, serif;
-      font-size: clamp(1.15rem, 3.2vw, 1.9rem);
-      font-weight: 700;
-      line-height: 1.5;
-    }
-
-    /* شعار هر کارت گروه در رنگ همان گروه */
-    .house-card__slogan {
-      display: block;
-      margin-top: 10px;
-      color: var(--house-main);
-      font-family: "UnifrakturMaguntia", "Cinzel", Georgia, serif;
-      font-size: 0.8rem;
-      line-height: 1.7;
-    }
-
     .house-view.is-entering {
       animation: house-view-in 0.6s ease both;
     }
@@ -1760,14 +1727,6 @@
       .house-panel > .house-chip {
         justify-self: stretch;
         width: 100%;
-      }
-
-      .house-slogan {
-        order: 2;
-      }
-
-      .house-upload {
-        order: 3;
       }
     }
 
@@ -2333,7 +2292,6 @@
             <span class="house-card__english">GRYFFINDOR</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">شجاعت، دلیری و قلبی پرشور</span>
-            <span class="house-card__slogan" dir="ltr">Forti Animo Estote</span>
           </span>
         </button>
         <button
@@ -2363,7 +2321,6 @@
             <span class="house-card__english">HUFFLEPUFF</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">وفاداری، صبر و سخت‌کوشی</span>
-            <span class="house-card__slogan" dir="ltr">Where they are just and loyal, patient, true, and unafraid of toil</span>
           </span>
         </button>
         <button
@@ -2393,7 +2350,6 @@
             <span class="house-card__english">RAVENCLAW</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">خرد، دانش و خلاقیت</span>
-            <span class="house-card__slogan" dir="ltr">Wit beyond measure is man's greatest treasure</span>
           </span>
         </button>
         <button
@@ -2423,7 +2379,6 @@
             <span class="house-card__english">SLYTHERIN</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">جاه‌طلبی، هوش و اراده</span>
-            <span class="house-card__slogan" dir="ltr">Slytherin will help you on the way to greatness</span>
           </span>
         </button>
       </div>
@@ -2484,11 +2439,6 @@
           </div>
         </div>
 
-        <!-- شعار گروه: متن شعار با رنگ همان گروه -->
-        <div class="house-slogan">
-          <span class="house-slogan__label">شعار گروه</span>
-          <p class="house-slogan__text" id="houseSloganText" dir="ltr"></p>
-        </div>
         </div>
 
         <!-- داشبورد بخش‌های گروه من: کارت هر بخش از DASHBOARD_SECTIONS در script پایین صفحه ساخته می‌شود -->
@@ -2646,26 +2596,10 @@
        فعلاً حالت تستی «انتخاب مستقیم گروه» فعال است. */
     (function () {
       var HOUSES = {
-        gryffindor: {
-          name: "گریفیندور",
-          english: "GRYFFINDOR",
-          slogan: "Forti Animo Estote",
-        },
-        hufflepuff: {
-          name: "هافلپاف",
-          english: "HUFFLEPUFF",
-          slogan: "Where they are just and loyal, patient, true, and unafraid of toil",
-        },
-        ravenclaw: {
-          name: "ریونکلاو",
-          english: "RAVENCLAW",
-          slogan: "Wit beyond measure is man's greatest treasure",
-        },
-        slytherin: {
-          name: "اسلیترین",
-          english: "SLYTHERIN",
-          slogan: "Slytherin will help you on the way to greatness",
-        },
+        gryffindor: { name: "گریفیندور", english: "GRYFFINDOR" },
+        hufflepuff: { name: "هافلپاف", english: "HUFFLEPUFF" },
+        ravenclaw: { name: "ریونکلاو", english: "RAVENCLAW" },
+        slytherin: { name: "اسلیترین", english: "SLYTHERIN" },
       };
       var HOUSE_KEY = "hogwartsMyHouse";
       var CHANGES_KEY = "hogwartsMyHouseChangesLeft";
@@ -2718,7 +2652,6 @@
       var chipNote = document.getElementById("houseChangeNote");
       var changeBtn = document.getElementById("changeHouseBtn");
       var flash = document.getElementById("houseFlash");
-      var sloganText = document.getElementById("houseSloganText");
       var photoInput = document.getElementById("photoInput");
       var photoImg = document.getElementById("photoImg");
       var photoEmpty = document.getElementById("photoEmpty");
@@ -2777,7 +2710,6 @@
         chipCrest.src = crestSrc(currentHouse);
         chipName.textContent = HOUSES[currentHouse].name;
         chipEnglish.textContent = HOUSES[currentHouse].english;
-        sloganText.textContent = HOUSES[currentHouse].slogan;
         var canChange = changesLeft > 0;
         changeBtn.hidden = !canChange;
         chipNote.hidden = canChange;
