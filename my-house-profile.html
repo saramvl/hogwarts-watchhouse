@@ -1681,8 +1681,8 @@
       }
 
       .notebook__nav {
-        width: 38px;
-        height: 38px;
+        width: 42px;
+        height: 42px;
       }
 
       .notebook__nav--prev {
@@ -1720,6 +1720,21 @@
       background-image:
         linear-gradient(135deg, rgba(18, 29, 56, 0.9), rgba(6, 6, 6, 0.95) 75%),
         var(--house-pattern);
+    }
+
+    
+    @media (max-width: 400px) {
+      .profile-card {
+        padding: 20px 14px 22px;
+      }
+
+      .notebook__page {
+        padding: 20px 14px 16px;
+      }
+
+      .notebook__page textarea {
+        padding-inline-start: 44px;
+      }
     }
 
     </style>
@@ -2253,8 +2268,18 @@
         if (el) el.textContent = message || "";
       }
 
-      /* حالت تست: گروهی ذخیره نمی‌شود؛ راهنمای انتخاب گروه همیشه نمایش داده می‌شود */
-      $("noHouseNote").hidden = false;
+      /* گروه از پارامتر لینک داشبورد می‌آید (بدون هیچ ذخیره‌سازی) */
+      var houseParam = "";
+      try {
+        houseParam = new URLSearchParams(window.location.search).get("house") || "";
+      } catch (error) {}
+      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      if (knownHouses.indexOf(houseParam) !== -1) {
+        document.documentElement.dataset.house = houseParam;
+        $("noHouseNote").hidden = true;
+      } else {
+        $("noHouseNote").hidden = false;
+      }
 
       /* ---------- اطلاعات ذخیره‌شده ---------- */
       var profile = storeGetJSON(PROFILE_KEY, {});
