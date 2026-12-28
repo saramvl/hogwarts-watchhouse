@@ -1658,6 +1658,11 @@
         margin-top: 32px;
       }
 
+      .house-card__english {
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+      }
+
       .house-card__trait {
         font-size: 0.76rem;
       }
@@ -1990,7 +1995,8 @@
       }
 
       .house-card__english {
-        letter-spacing: 0.14em;
+        font-size: 0.66rem;
+        letter-spacing: 0.02em;
       }
 
       .house-select {
@@ -2534,6 +2540,30 @@
           /* ذخیره ممکن است به‌دلیل حجم یا محدودیت‌های مرورگر ناموفق باشد */
         }
       }
+
+      // یک دور پاکسازی داده‌های ذخیره‌شده کاربران: کلید قدیمی ذخیره‌ی عکس حذف،
+      // انتخاب گروه غیرمعتبر و سهم تغییر نامعتبر پاک می‌شوند
+      function cleanupUserData() {
+        try {
+          if (window.localStorage.getItem("hogwartsMyHousePhoto") !== null) {
+            window.localStorage.removeItem("hogwartsMyHousePhoto");
+          }
+          var house = window.localStorage.getItem(HOUSE_KEY);
+          if (house !== null && !isHouse(house)) {
+            window.localStorage.removeItem(HOUSE_KEY);
+          }
+          var changes = window.localStorage.getItem(CHANGES_KEY);
+          if (changes !== null) {
+            var n = parseInt(changes, 10);
+            if (isNaN(n) || n < 0 || n > 1) {
+              window.localStorage.removeItem(CHANGES_KEY);
+            }
+          }
+        } catch (error) {
+          /* پاک‌سازی در صورت محدودیت مرورگر بی‌صدا نادیده گرفته می‌شود */
+        }
+      }
+      cleanupUserData();
 
       var savedHouse = storeGet(HOUSE_KEY);
       var currentHouse = isHouse(savedHouse) ? savedHouse : null;

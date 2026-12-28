@@ -2281,6 +2281,88 @@
           /* ذخیره ممکن است به‌دلیل حجم یا محدودیت‌های مرورگر ناموفق باشد */
         }
       }
+
+      // یک دور پاکسازی داده‌های ذخیره‌شده کاربران:
+      // - حذف کلید قدیمی ذخیره‌ی عکس
+      // - به‌سازی اطلاعات حساب: حذف مقادیر خالی/نامعتبر، محدودیت طول
+      // - به‌سازی نام‌های گرفته‌شده: حذف تکرار، خالی و نامعتبر
+      // - به‌سازی صفحات دفترچه: به‌ساخت ساختار معتبر، حذف صفحات اضافی/خالی
+      function cleanupUserData() {
+        try {
+          if (window.localStorage.getItem("hogwartsMyHousePhoto") !== null) {
+            window.localStorage.removeItem("hogwartsMyHousePhoto");
+          }
+
+          var rawProfile = window.localStorage.getItem(PROFILE_KEY);
+          if (rawProfile !== null) {
+            var oldProfile = {};
+            try { oldProfile = JSON.parse(rawProfile) || {}; } catch (e) { oldProfile = {}; }
+            var nextProfile = {};
+            if (typeof oldProfile.username === "string") {
+              var un = oldProfile.username.trim();
+              if (/^[A-Za-z0-9_]{3,24}$/.test(un)) nextProfile.username = un;
+            }
+            if (typeof oldProfile.email === "string") {
+              var em = oldProfile.email.trim();
+              if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) nextProfile.email = em;
+            }
+            if (typeof oldProfile.age === "number" && isFinite(oldProfile.age) &&
+                oldProfile.age >= 5 && oldProfile.age <= 120) {
+              nextProfile.age = Math.floor(oldProfile.age);
+            }
+            if (typeof oldProfile.phone === "string") {
+              var ph = oldProfile.phone.replace(/[^\d+]/g, "");
+              if (/^\+?\d{7,15}$/.test(ph)) nextProfile.phone = ph;
+            }
+            if (typeof oldProfile.interests === "string" && countWords(oldProfile.interests) <= 200) {
+              nextProfile.interests = oldProfile.interests;
+            }
+            if (typeof oldProfile.skills === "string" && countWords(oldProfile.skills) <= 150) {
+              nextProfile.skills = oldProfile.skills;
+            }
+            window.localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
+          }
+
+          var rawTaken = window.localStorage.getItem(TAKEN_KEY);
+          if (rawTaken !== null) {
+            var list = [];
+            try { list = JSON.parse(rawTaken) || []; } catch (e) { list = []; }
+            if (Array.isArray(list)) {
+              var seen = {};
+              var cleanedList = [];
+              list.forEach(function (item) {
+                var v = typeof item === "string" ? item.trim() : "";
+                if (!v || !/^[A-Za-z0-9_]{3,24}$/.test(v)) return;
+                var key = v.toLowerCase();
+                if (seen[key]) return;
+                seen[key] = true;
+                cleanedList.push(v);
+              });
+              window.localStorage.setItem(TAKEN_KEY, JSON.stringify(cleanedList));
+            }
+          }
+
+          var rawPages = window.localStorage.getItem(PAGES_KEY);
+          if (rawPages !== null) {
+            var pagesList = [];
+            try { pagesList = JSON.parse(rawPages) || []; } catch (e) { pagesList = []; }
+            if (Array.isArray(pagesList)) {
+              var cleanedPages = [];
+              pagesList.forEach(function (page) {
+                if (page && typeof page.text === "string" && countWords(page.text) <= 80) {
+                  cleanedPages.push({ text: page.text });
+                }
+              });
+              if (cleanedPages.length === 0) cleanedPages = [{ text: "" }];
+              if (cleanedPages.length > 20) cleanedPages = cleanedPages.slice(0, 20);
+              window.localStorage.setItem(PAGES_KEY, JSON.stringify(cleanedPages));
+            }
+          }
+        } catch (error) {
+          /* پاک‌سازی در صورت محدودیت مرورگر بی‌صدا نادیده گرفته می‌شود */
+        }
+      }
+      cleanupUserData();
       function setError(id, message) {
         var el = $(id);
         if (!el) return;
