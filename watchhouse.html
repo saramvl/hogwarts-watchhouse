@@ -1385,6 +1385,74 @@
         min-width: 0;
       }
     }
+
+    /* رنگ نور گروه کاربر: روی هلال نوبار اعمال می‌شود (پیش‌فرض طلایی) */
+    :root {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+    }
+
+    html[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+    }
+
+    .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 34%, transparent);
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 55%, transparent);
+    }
+
+    .nav-crescent__light {
+      stroke: var(--house-glow);
+      filter:
+        drop-shadow(0 0 2px color-mix(in srgb, var(--house-glow) 85%, transparent))
+        drop-shadow(0 0 5px color-mix(in srgb, var(--house-glow) 35%, transparent));
+    }
+
+    /* نور سینما (درز پرده، نقطه‌ی رونده و دکمه‌ی پخش) هم‌رنگ گروه کاربر می‌شود */
+    .curtain__seam {
+      background: linear-gradient(
+        180deg,
+        transparent,
+        color-mix(in srgb, var(--house-glow) 90%, transparent),
+        transparent
+      );
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--house-glow) 85%, transparent));
+    }
+
+    .curtain__spark {
+      background: var(--house-glow);
+      box-shadow:
+        0 0 10px 3px color-mix(in srgb, var(--house-glow) 75%, transparent),
+        0 0 22px 6px color-mix(in srgb, var(--house-glow) 35%, transparent);
+    }
+
+    .curtain__play {
+      border-color: color-mix(in srgb, var(--house-glow) 80%, transparent);
+      color: var(--house-glow);
+      box-shadow:
+        0 0 0 8px color-mix(in srgb, var(--house-glow) 8%, transparent),
+        0 12px 34px rgba(0, 0, 0, 0.5);
+    }
+
   </style>
 </head>
 
@@ -1838,6 +1906,17 @@
       const limit = Number.isFinite(filmVideo.duration) ? filmVideo.duration : filmVideo.currentTime + 10;
       filmVideo.currentTime = Math.min(limit, filmVideo.currentTime + 10);
     });
+  </script>
+
+<script>
+    /* اعمال رنگ نور گروه ذخیره‌شده روی نوبار */
+    try {
+      var savedHouse = localStorage.getItem("hogwartsMyHouse");
+      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      if (savedHouse && knownHouses.indexOf(savedHouse) !== -1) {
+        document.documentElement.dataset.house = savedHouse;
+      }
+    } catch (error) {}
   </script>
 </body>
 </html>

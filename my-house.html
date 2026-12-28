@@ -1034,6 +1034,649 @@
         transition-duration: 0.01ms !important;
       }
     }
+    
+    /* رنگ نور گروه کاربر: روی هلال نوبار اعمال می‌شود (پیش‌فرض طلایی) */
+    :root {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+    }
+
+    html[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+    }
+
+    .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 34%, transparent);
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 55%, transparent);
+    }
+
+    .nav-crescent__light {
+      stroke: var(--house-glow);
+      filter:
+        drop-shadow(0 0 2px color-mix(in srgb, var(--house-glow) 85%, transparent))
+        drop-shadow(0 0 5px color-mix(in srgb, var(--house-glow) 35%, transparent));
+    }
+
+    /* ============ گروه من: انتخاب گروه و تم شخصی ============ */
+    .house-view[hidden] {
+      display: none !important;
+    }
+
+    .house-select {
+      width: min(1180px, 92%);
+      margin-inline: auto;
+      padding: 132px 0 120px;
+      text-align: center;
+    }
+
+    .house-select__mark {
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+    }
+
+    .house-select h1 {
+      margin: 14px 0 0;
+      color: #f3f2ee;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    /* متن راهنما: ۳ ثانیه شفاف، ۱ ثانیه محو و بازگشت، ۹ ثانیه شفاف، سپس محو کامل */
+    .house-guide {
+      min-height: 1.9em;
+      margin: 14px auto 0;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .house-guide.is-running {
+      animation: house-guide-hint 14s linear forwards;
+    }
+
+    @keyframes house-guide-hint {
+      0%,
+      21% {
+        opacity: 1;
+      }
+      25% {
+        opacity: 0;
+      }
+      29%,
+      93% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .house-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      margin-top: 42px;
+    }
+
+    .house-card {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+      --house-card-bg: #101623;
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.03);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .house-card[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+      --house-card-bg: #7c1626;
+    }
+
+    .house-card[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+      --house-card-bg: #eaa810;
+    }
+
+    .house-card[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+      --house-card-bg: #0d3e5d;
+    }
+
+    .house-card[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+      --house-card-bg: #0b4f2c;
+    }
+
+    .house-card:hover {
+      transform: translateY(-6px);
+      border-color: color-mix(in srgb, var(--house-main) 65%, transparent);
+      box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--house-main) 55%, transparent);
+    }
+
+    .house-card:focus-visible {
+      outline: 2px solid var(--house-glow);
+      outline-offset: 3px;
+    }
+
+    .house-card.is-selected {
+      border-color: var(--house-main);
+      box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--house-main) 55%, transparent),
+        0 22px 44px -16px color-mix(in srgb, var(--house-main) 55%, transparent);
+    }
+
+    .house-card__media {
+      display: block;
+      aspect-ratio: 1 / 1;
+      background: var(--house-card-bg);
+      overflow: hidden;
+    }
+
+    .house-card__media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.5s ease;
+    }
+
+    .house-card:hover .house-card__media img {
+      transform: scale(1.045);
+    }
+
+    .house-card__check {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--house-main);
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.5);
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .house-card[data-house="hufflepuff"] .house-card__check {
+      color: #241a02;
+    }
+
+    .house-card.is-selected .house-card__check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .house-card__body {
+      display: block;
+      padding: 18px 14px 20px;
+    }
+
+    .house-card__name {
+      display: block;
+      color: #f3f2ee;
+      font-size: 1.28rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .house-card__english {
+      display: block;
+      margin-top: 2px;
+      color: var(--house-main);
+      font-family: "Cinzel", serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+    }
+
+    .house-card__divider {
+      display: block;
+      width: 42px;
+      height: 2px;
+      margin: 12px auto 0;
+      border-radius: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--house-main),
+        transparent
+      );
+    }
+
+    .house-card__trait {
+      display: block;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.9;
+    }
+
+    /* نوار تأیید شناور پایین صفحه */
+    .house-confirm {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+      --house-card-bg: #101623;
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateY(115%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .house-confirm[data-pending-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+      --house-card-bg: #7c1626;
+    }
+
+    .house-confirm[data-pending-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+      --house-card-bg: #eaa810;
+    }
+
+    .house-confirm[data-pending-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+      --house-card-bg: #0d3e5d;
+    }
+
+    .house-confirm[data-pending-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+      --house-card-bg: #0b4f2c;
+    }
+
+    .house-confirm.is-visible {
+      transform: none;
+    }
+
+    .house-confirm__inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: min(1180px, 92%);
+      margin: 0 auto 16px;
+      padding: 14px 18px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 45%, transparent);
+      border-radius: 20px;
+      background: rgba(9, 13, 22, 0.88);
+      box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.75);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .house-confirm__thumb {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--house-card-bg);
+      object-fit: contain;
+    }
+
+    .house-confirm__texts {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      text-align: start;
+    }
+
+    .house-confirm__texts span {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .house-confirm__texts strong {
+      color: #f3f2ee;
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    .house-confirm__texts small {
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.8;
+    }
+
+    .house-confirm__actions {
+      display: flex;
+      gap: 10px;
+      margin-inline-start: auto;
+    }
+
+    .house-confirm__submit,
+    .house-confirm__cancel {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .house-confirm__submit {
+      border: 1px solid transparent;
+      background: var(--house-main);
+      color: #fff;
+    }
+
+    .house-confirm[data-pending-house="hufflepuff"] .house-confirm__submit {
+      color: #241a02;
+    }
+
+    .house-confirm__submit:hover {
+      transform: translateY(-1px);
+    }
+
+    .house-confirm__cancel {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--silver);
+      font-weight: 500;
+    }
+
+    .house-confirm__cancel:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* برق نور هنگام ثبت گروه */
+    .house-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 50% 42%,
+        color-mix(in srgb, var(--house-glow) 45%, transparent),
+        transparent 62%
+      );
+    }
+
+    .house-flash.is-active {
+      animation: house-flash 0.8s ease-out;
+    }
+
+    @keyframes house-flash {
+      0% {
+        opacity: 0;
+      }
+      35% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* بخش گروه شخصی: فعلاً خالی (فقط نوبار + چیپ گروه) با تم و پترن گروه */
+    .house-home {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+      --house-card-bg: #101623;
+      min-height: 100svh;
+      padding: 126px 0 48px;
+      background-color: #070a12;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .house-home[data-current-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+      --house-card-bg: #7c1626;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.7), rgba(4, 6, 11, 0.86)),
+        url("./assets/house-gryffindor-pattern.webp");
+    }
+
+    .house-home[data-current-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+      --house-card-bg: #eaa810;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.72), rgba(4, 6, 11, 0.87)),
+        url("./assets/house-hufflepuff-pattern.webp");
+    }
+
+    .house-home[data-current-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+      --house-card-bg: #0d3e5d;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.66), rgba(4, 6, 11, 0.84)),
+        url("./assets/house-ravenclaw-pattern.webp");
+    }
+
+    .house-home[data-current-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+      --house-card-bg: #0b4f2c;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.68), rgba(4, 6, 11, 0.85)),
+        url("./assets/house-slytherin-pattern.webp");
+    }
+
+    .house-home__inner {
+      width: min(1180px, 92%);
+      margin-inline: auto;
+    }
+
+    .house-chip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 10px;
+      padding-inline-end: 18px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 45%, transparent);
+      border-radius: 18px;
+      background: rgba(8, 12, 20, 0.68);
+      box-shadow: 0 0 26px -6px color-mix(in srgb, var(--house-main) 45%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .house-chip__crest {
+      flex: 0 0 auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--house-card-bg);
+      object-fit: contain;
+    }
+
+    .house-chip__texts {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .house-chip__label {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .house-chip__name {
+      color: #f3f2ee;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .house-chip__english {
+      color: var(--house-main);
+      font-family: "Cinzel", serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+    }
+
+    .house-chip__note {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .house-chip__change {
+      flex: 0 0 auto;
+      min-height: 40px;
+      margin-inline-start: 6px;
+      padding: 0 16px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 50%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--house-glow);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .house-chip__change:hover {
+      background: color-mix(in srgb, var(--house-main) 18%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .house-view.is-entering {
+      animation: house-view-in 0.6s ease both;
+    }
+
+    @keyframes house-view-in {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .house-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .house-select {
+        padding: 108px 0 110px;
+      }
+
+      .house-grid {
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .house-card__name {
+        font-size: 1.05rem;
+      }
+
+      .house-card__trait {
+        font-size: 0.76rem;
+      }
+
+      .house-confirm__inner {
+        flex-wrap: wrap;
+      }
+
+      .house-confirm__actions {
+        width: 100%;
+        margin-inline-start: 0;
+      }
+
+      .house-confirm__actions button {
+        flex: 1;
+      }
+
+      .house-home {
+        padding-top: 106px;
+      }
+
+      .house-chip {
+        width: 100%;
+        padding-inline-end: 12px;
+      }
+
+      .house-chip__change {
+        margin-inline-start: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .house-guide.is-running {
+        animation: none;
+        opacity: 1;
+      }
+
+      .house-card,
+      .house-card__media img,
+      .house-confirm {
+        transition: none;
+      }
+
+      .house-card:hover {
+        transform: none;
+      }
+
+      .house-flash.is-active,
+      .house-view.is-entering {
+        animation: none;
+      }
+    }
+
     </style>
 </head>
 
@@ -1197,7 +1840,220 @@
     </div>
   </header>
 
-  <main></main>
+  <main class="my-house-main">
+    <!-- بخش انتخاب گروه؛ آزمون تعیین گروه (کوئیز) در آینده در همین بخش ساخته می‌شود و فعلاً حالت تستی انتخاب مستقیم گروه فعال است -->
+    <section
+      class="house-select house-view"
+      id="house-selection-view"
+      aria-labelledby="house-select-title"
+    >
+      <div class="house-select__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+          <path d="M20.6 14.2A8.5 8.5 0 1 1 9.8 3.4a7 7 0 1 0 10.8 10.8Z" />
+        </svg>
+      </div>
+      <h1 id="house-select-title">گروه خود را انتخاب کنید</h1>
+      <p class="house-guide is-running" id="houseGuide">
+        فقط ۱ بار مجاز به تغییر هستید
+      </p>
+
+      <div class="house-grid" role="group" aria-label="گروه‌های هاگوارتز">
+        <button
+          type="button"
+          class="house-card"
+          data-house="gryffindor"
+          aria-pressed="false"
+          aria-label="انتخاب گروه گریفیندور"
+        >
+          <span class="house-card__media">
+            <img
+              src="./assets/house-gryffindor-crest.webp"
+              alt="نشان گریفیندور"
+              width="720"
+              height="882"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="house-card__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>
+          </span>
+          <span class="house-card__body">
+            <span class="house-card__name">گریفیندور</span>
+            <span class="house-card__english">GRYFFINDOR</span>
+            <span class="house-card__divider" aria-hidden="true"></span>
+            <span class="house-card__trait">شجاعت، دلیری و قلبی پرشور</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="house-card"
+          data-house="hufflepuff"
+          aria-pressed="false"
+          aria-label="انتخاب گروه هافلپاف"
+        >
+          <span class="house-card__media">
+            <img
+              src="./assets/house-hufflepuff-crest.webp"
+              alt="نشان هافلپاف"
+              width="720"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="house-card__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>
+          </span>
+          <span class="house-card__body">
+            <span class="house-card__name">هافلپاف</span>
+            <span class="house-card__english">HUFFLEPUFF</span>
+            <span class="house-card__divider" aria-hidden="true"></span>
+            <span class="house-card__trait">وفاداری، صبر و سخت‌کوشی</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="house-card"
+          data-house="ravenclaw"
+          aria-pressed="false"
+          aria-label="انتخاب گروه ریونکلاو"
+        >
+          <span class="house-card__media">
+            <img
+              src="./assets/house-ravenclaw-crest.webp"
+              alt="نشان ریونکلاو"
+              width="720"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="house-card__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>
+          </span>
+          <span class="house-card__body">
+            <span class="house-card__name">ریونکلاو</span>
+            <span class="house-card__english">RAVENCLAW</span>
+            <span class="house-card__divider" aria-hidden="true"></span>
+            <span class="house-card__trait">خرد، دانش و خلاقیت</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="house-card"
+          data-house="slytherin"
+          aria-pressed="false"
+          aria-label="انتخاب گروه اسلیترین"
+        >
+          <span class="house-card__media">
+            <img
+              src="./assets/house-slytherin-crest.webp"
+              alt="نشان اسلیترین"
+              width="720"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="house-card__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12.5l5 5L20 6.5" />
+            </svg>
+          </span>
+          <span class="house-card__body">
+            <span class="house-card__name">اسلیترین</span>
+            <span class="house-card__english">SLYTHERIN</span>
+            <span class="house-card__divider" aria-hidden="true"></span>
+            <span class="house-card__trait">جاه‌طلبی، هوش و اراده</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- بخش گروه شخصی کاربر: پس از انتخاب گروه نمایش داده می‌شود؛ فعلاً فقط نوبار و چیپ گروه دارد -->
+    <section
+      class="house-home house-view"
+      id="house-home-view"
+      data-current-house=""
+      hidden
+    >
+      <div class="house-home__inner">
+        <div class="house-chip">
+          <img
+            class="house-chip__crest"
+            id="houseChipCrest"
+            src="./assets/hogwarts-crest.png"
+            alt=""
+            width="54"
+            height="54"
+          />
+          <div class="house-chip__texts">
+            <span class="house-chip__label">گروه من</span>
+            <span class="house-chip__name" id="houseChipName"></span>
+            <span class="house-chip__english" id="houseChipEnglish"></span>
+            <span class="house-chip__note" id="houseChangeNote" hidden>
+              فرصت تغییر به پایان رسیده
+            </span>
+          </div>
+          <button
+            class="house-chip__change"
+            id="changeHouseBtn"
+            type="button"
+          >
+            تغییر گروه
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div
+    class="house-confirm"
+    id="houseConfirmBar"
+    data-pending-house=""
+    aria-live="polite"
+  >
+    <div class="house-confirm__inner">
+      <img
+        class="house-confirm__thumb"
+        id="houseConfirmThumb"
+        src="./assets/hogwarts-crest.png"
+        alt=""
+        width="52"
+        height="52"
+      />
+      <div class="house-confirm__texts">
+        <span>گروه انتخاب‌شده</span>
+        <strong id="houseConfirmName"></strong>
+        <small id="houseConfirmNote"></small>
+      </div>
+      <div class="house-confirm__actions">
+        <button
+          class="house-confirm__submit"
+          id="confirmHouseBtn"
+          type="button"
+        >
+          تأیید گروه من
+        </button>
+        <button
+          class="house-confirm__cancel"
+          id="cancelHouseSelectBtn"
+          type="button"
+        >
+          انصراف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="house-flash" id="houseFlash" aria-hidden="true"></div>
 
   <script>
     const navGlass = document.querySelector("#nav-glass");
@@ -1298,5 +2154,195 @@
       if (window.innerWidth > 920) closeMenu();
     });
     </script>
+<script>
+    /* ===== گروه من: انتخاب گروه، ذخیره‌ی ماندگار و شخصی‌سازی تم =====
+       بخش آزمون تعیین گروه (کوئیز چهارگزینه‌ای) در آینده در همین‌جا ساخته می‌شود؛
+       فعلاً حالت تستی «انتخاب مستقیم گروه» فعال است. */
+    (function () {
+      var HOUSES = {
+        gryffindor: { name: "گریفیندور", english: "GRYFFINDOR" },
+        hufflepuff: { name: "هافلپاف", english: "HUFFLEPUFF" },
+        ravenclaw: { name: "ریونکلاو", english: "RAVENCLAW" },
+        slytherin: { name: "اسلیترین", english: "SLYTHERIN" },
+      };
+      var HOUSE_KEY = "hogwartsMyHouse";
+      var CHANGES_KEY = "hogwartsMyHouseChangesLeft";
+
+      function isHouse(key) {
+        return Object.prototype.hasOwnProperty.call(HOUSES, key || "");
+      }
+
+      var memoryStore = {};
+      function storeGet(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (error) {
+          return key in memoryStore ? memoryStore[key] : null;
+        }
+      }
+      function storeSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (error) {
+          memoryStore[key] = value;
+        }
+      }
+
+      var savedHouse = storeGet(HOUSE_KEY);
+      var currentHouse = isHouse(savedHouse) ? savedHouse : null;
+      var changesLeft = parseInt(storeGet(CHANGES_KEY), 10);
+      if (isNaN(changesLeft)) changesLeft = 1;
+
+      var pendingHouse = null;
+      var changeMode = false;
+
+      var selectionView = document.getElementById("house-selection-view");
+      var homeView = document.getElementById("house-home-view");
+      var guide = document.getElementById("houseGuide");
+      var cards = Array.prototype.slice.call(
+        document.querySelectorAll(".house-card")
+      );
+      var confirmBar = document.getElementById("houseConfirmBar");
+      var confirmThumb = document.getElementById("houseConfirmThumb");
+      var confirmName = document.getElementById("houseConfirmName");
+      var confirmNote = document.getElementById("houseConfirmNote");
+      var confirmBtn = document.getElementById("confirmHouseBtn");
+      var cancelBtn = document.getElementById("cancelHouseSelectBtn");
+      var chipCrest = document.getElementById("houseChipCrest");
+      var chipName = document.getElementById("houseChipName");
+      var chipEnglish = document.getElementById("houseChipEnglish");
+      var chipNote = document.getElementById("houseChangeNote");
+      var changeBtn = document.getElementById("changeHouseBtn");
+      var flash = document.getElementById("houseFlash");
+
+      function applyTheme(key) {
+        if (isHouse(key)) {
+          document.documentElement.dataset.house = key;
+        } else {
+          delete document.documentElement.dataset.house;
+        }
+      }
+
+      function crestSrc(key) {
+        return "./assets/house-" + key + "-crest.webp";
+      }
+
+      function restartGuide(text) {
+        guide.textContent = text;
+        guide.classList.remove("is-running");
+        void guide.offsetWidth;
+        guide.classList.add("is-running");
+      }
+
+      function enterView(view) {
+        view.classList.remove("is-entering");
+        void view.offsetWidth;
+        view.classList.add("is-entering");
+      }
+
+      function clearPending() {
+        pendingHouse = null;
+        cards.forEach(function (card) {
+          card.classList.remove("is-selected");
+          card.setAttribute("aria-pressed", "false");
+        });
+        confirmBar.classList.remove("is-visible");
+        confirmBar.dataset.pendingHouse = "";
+      }
+
+      function showSelection() {
+        homeView.hidden = true;
+        selectionView.hidden = false;
+        enterView(selectionView);
+        if (changeMode && currentHouse) {
+          restartGuide("این آخرین فرصت تغییر گروه شماست");
+        }
+        window.scrollTo({ top: 0 });
+      }
+
+      function showHome() {
+        if (!isHouse(currentHouse)) return;
+        selectionView.hidden = true;
+        homeView.hidden = false;
+        homeView.dataset.currentHouse = currentHouse;
+        chipCrest.src = crestSrc(currentHouse);
+        chipName.textContent = HOUSES[currentHouse].name;
+        chipEnglish.textContent = HOUSES[currentHouse].english;
+        var canChange = changesLeft > 0;
+        changeBtn.hidden = !canChange;
+        chipNote.hidden = canChange;
+        enterView(homeView);
+        window.scrollTo({ top: 0 });
+      }
+
+      cards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          pendingHouse = card.dataset.house;
+          cards.forEach(function (item) {
+            var active = item === card;
+            item.classList.toggle("is-selected", active);
+            item.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+          confirmBar.dataset.pendingHouse = pendingHouse;
+          confirmThumb.src = crestSrc(pendingHouse);
+          confirmName.textContent = HOUSES[pendingHouse].name;
+          confirmNote.textContent = changeMode
+            ? "با ثبت گروه جدید، فرصت تغییر گروه شما به پایان می‌رسد."
+            : "با ثبت گروه، این انتخاب ذخیره می‌شود و یک بار امکان تغییر دارید.";
+          confirmBtn.textContent = changeMode
+            ? "ثبت گروه جدید"
+            : "تأیید گروه من";
+          confirmBar.classList.add("is-visible");
+        });
+      });
+
+      cancelBtn.addEventListener("click", function () {
+        clearPending();
+        if (changeMode && currentHouse) {
+          changeMode = false;
+          showHome();
+        }
+      });
+
+      changeBtn.addEventListener("click", function () {
+        if (changesLeft <= 0) return;
+        changeMode = true;
+        clearPending();
+        showSelection();
+      });
+
+      confirmBtn.addEventListener("click", function () {
+        if (!isHouse(pendingHouse)) return;
+        var chosen = pendingHouse;
+        var changed = currentHouse && chosen !== currentHouse;
+
+        applyTheme(chosen);
+        flash.classList.remove("is-active");
+        void flash.offsetWidth;
+        flash.classList.add("is-active");
+
+        window.setTimeout(function () {
+          if (changed && changesLeft > 0) changesLeft = 0;
+          currentHouse = chosen;
+          storeSet(HOUSE_KEY, currentHouse);
+          storeSet(CHANGES_KEY, String(changesLeft));
+          changeMode = false;
+          clearPending();
+          showHome();
+        }, 380);
+      });
+
+      flash.addEventListener("animationend", function () {
+        flash.classList.remove("is-active");
+      });
+
+      applyTheme(currentHouse);
+      if (currentHouse) {
+        showHome();
+      } else {
+        showSelection();
+      }
+    })();
+  </script>
 </body>
 </html>
