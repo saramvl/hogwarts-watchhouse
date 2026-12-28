@@ -1033,6 +1033,48 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* رنگ نور گروه کاربر: روی هلال نوبار اعمال می‌شود (پیش‌فرض طلایی) */
+    :root {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+    }
+
+    html[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+    }
+
+    .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 34%, transparent);
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 55%, transparent);
+    }
+
+    .nav-crescent__light {
+      stroke: var(--house-glow);
+      filter:
+        drop-shadow(0 0 2px color-mix(in srgb, var(--house-glow) 85%, transparent))
+        drop-shadow(0 0 5px color-mix(in srgb, var(--house-glow) 35%, transparent));
+    }
+
   </style>
 </head>
 
@@ -1420,6 +1462,17 @@
     window.addEventListener("resize", () => {
       if (window.innerWidth > 920) closeMenu();
     });
+  </script>
+
+<script>
+    /* اعمال رنگ نور گروه ذخیره‌شده روی نوبار */
+    try {
+      var savedHouse = localStorage.getItem("hogwartsMyHouse");
+      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      if (savedHouse && knownHouses.indexOf(savedHouse) !== -1) {
+        document.documentElement.dataset.house = savedHouse;
+      }
+    } catch (error) {}
   </script>
 </body>
 </html>
