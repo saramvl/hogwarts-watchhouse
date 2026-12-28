@@ -1589,11 +1589,11 @@
       transform: translateY(-1px);
     }
 
-    /* ============ پنل گروه من: باکس گروه + شعار ============ */
+    /* ============ پنل گروه من: باکس گروه + عکس ارسال‌شده + شعار ============ */
     .house-panel {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 18px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
       align-items: start;
     }
 
@@ -1602,8 +1602,102 @@
       max-width: 100%;
     }
 
+    /* بخش عکس ارسال‌شده: کنار باکس گروه من */
+    .house-upload {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 40%, transparent);
+      border-radius: 18px;
+      background: rgba(8, 12, 20, 0.68);
+      box-shadow: 0 0 26px -6px color-mix(in srgb, var(--house-main) 40%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .house-upload__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .house-upload__title {
+      margin: 0;
+      color: #f3f2ee;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .house-upload__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 50%, transparent);
+      border-radius: 999px;
+      color: var(--house-glow);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .house-upload__label:hover {
+      background: color-mix(in srgb, var(--house-main) 18%, transparent);
+      transform: translateY(-1px);
+    }
+
+    .house-upload__preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--house-card-bg);
+      display: grid;
+      place-items: center;
+    }
+
+    .house-upload__preview img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .house-upload__empty {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .house-upload__remove {
+      position: absolute;
+      top: 8px;
+      inset-inline-start: 8px;
+      padding: 5px 12px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 50%, transparent);
+      border-radius: 999px;
+      background: rgba(4, 6, 11, 0.72);
+      color: var(--house-glow);
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
     /* شعار گروه: رنگ گروه و فونت گوتیک ساده برای متن انگلیسی */
     .house-slogan {
+      grid-column: 1 / -1;
       text-align: center;
     }
 
@@ -1656,7 +1750,7 @@
     }
 
     @media (max-width: 860px) {
-      /* نسخه موبایل: باکس گروه من بالاست، متن شعار پایینش */
+      /* نسخه موبایل: باکس گروه من بالاست، متن شعار پایینش و عکس بعد از آن */
       .house-panel {
         display: flex;
         flex-direction: column;
@@ -1670,6 +1764,10 @@
 
       .house-slogan {
         order: 2;
+      }
+
+      .house-upload {
+        order: 3;
       }
     }
 
@@ -2366,6 +2464,26 @@
           </button>
         </div>
 
+        <!-- بخش عکس ارسال‌شده: ذخیره‌ی محلی و نمایش کنار باکس گروه من -->
+        <div class="house-upload">
+          <div class="house-upload__head">
+            <h2 class="house-upload__title">عکس ارسال‌شده</h2>
+            <label class="house-upload__label" for="photoInput">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+                <circle cx="12" cy="13" r="3.2" />
+              </svg>
+              تغییر عکس
+            </label>
+            <input type="file" id="photoInput" accept="image/*" hidden />
+          </div>
+          <div class="house-upload__preview" id="photoPreview">
+            <img id="photoImg" alt="عکس ارسال‌شده" hidden />
+            <p class="house-upload__empty" id="photoEmpty">هنوز عکسی ارسال نشده</p>
+            <button class="house-upload__remove" id="photoRemove" type="button" hidden>پاک کردن</button>
+          </div>
+        </div>
+
         <!-- شعار گروه: متن شعار با رنگ همان گروه -->
         <div class="house-slogan">
           <span class="house-slogan__label">شعار گروه</span>
@@ -2528,10 +2646,26 @@
        فعلاً حالت تستی «انتخاب مستقیم گروه» فعال است. */
     (function () {
       var HOUSES = {
-        gryffindor: { name: "گریفیندور", english: "GRYFFINDOR" },
-        hufflepuff: { name: "هافلپاف", english: "HUFFLEPUFF" },
-        ravenclaw: { name: "ریونکلاو", english: "RAVENCLAW" },
-        slytherin: { name: "اسلیترین", english: "SLYTHERIN" },
+        gryffindor: {
+          name: "گریفیندور",
+          english: "GRYFFINDOR",
+          slogan: "Forti Animo Estote",
+        },
+        hufflepuff: {
+          name: "هافلپاف",
+          english: "HUFFLEPUFF",
+          slogan: "Where they are just and loyal, patient, true, and unafraid of toil",
+        },
+        ravenclaw: {
+          name: "ریونکلاو",
+          english: "RAVENCLAW",
+          slogan: "Wit beyond measure is man's greatest treasure",
+        },
+        slytherin: {
+          name: "اسلیترین",
+          english: "SLYTHERIN",
+          slogan: "Slytherin will help you on the way to greatness",
+        },
       };
       var HOUSE_KEY = "hogwartsMyHouse";
       var CHANGES_KEY = "hogwartsMyHouseChangesLeft";
@@ -2585,6 +2719,10 @@
       var changeBtn = document.getElementById("changeHouseBtn");
       var flash = document.getElementById("houseFlash");
       var sloganText = document.getElementById("houseSloganText");
+      var photoInput = document.getElementById("photoInput");
+      var photoImg = document.getElementById("photoImg");
+      var photoEmpty = document.getElementById("photoEmpty");
+      var photoRemove = document.getElementById("photoRemove");
 
       function applyTheme(key) {
         if (isHouse(key)) {
@@ -2707,6 +2845,61 @@
           showHome();
         }, 380);
       });
+
+      /* ---------- عکس ارسال‌شده: ذخیره‌ی محلی در localStorage ---------- */
+      var PHOTO_KEY = "hogwartsMyHousePhoto";
+
+      function loadPhoto() {
+        var saved = storeGet(PHOTO_KEY);
+        if (saved) {
+          photoImg.src = saved;
+          photoImg.hidden = false;
+          photoEmpty.hidden = true;
+          photoRemove.hidden = false;
+        }
+      }
+
+      function showPhoto(dataUrl) {
+        photoImg.src = dataUrl;
+        photoImg.hidden = false;
+        photoEmpty.hidden = true;
+        photoRemove.hidden = false;
+      }
+
+      function clearPhoto() {
+        photoImg.removeAttribute("src");
+        photoImg.hidden = true;
+        photoEmpty.hidden = false;
+        photoRemove.hidden = true;
+      }
+
+      photoInput.addEventListener("change", function () {
+        var file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        if (!/^image\/(png|jpe?g|webp|gif|bmp)$/i.test(file.type)) {
+          window.alert("فقط فایل‌های تصویری قابل ارسال هستند.");
+          photoInput.value = "";
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var dataUrl = reader.result;
+          showPhoto(dataUrl);
+          storeSet(PHOTO_KEY, dataUrl);
+        };
+        reader.onerror = function () {
+          window.alert("خواندن فایل تصویر ناموفق بود.");
+        };
+        reader.readAsDataURL(file);
+        photoInput.value = "";
+      });
+
+      photoRemove.addEventListener("click", function () {
+        storeSet(PHOTO_KEY, "");
+        clearPhoto();
+      });
+
+      loadPhoto();
 
       flash.addEventListener("animationend", function () {
         flash.classList.remove("is-active");
