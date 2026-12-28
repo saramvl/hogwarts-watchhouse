@@ -1147,6 +1147,49 @@
       }
     }
 
+    
+    /* شخصی‌سازی دکمه‌ها و هیرو با رنگ گروه کاربر */
+    html[data-house] .button-primary {
+      background: var(--house-main);
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--house-glow) 45%, var(--house-main)),
+        var(--house-main) 62%,
+        color-mix(in srgb, var(--house-main) 78%, black)
+      );
+      color: #fff;
+      box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--house-main) 65%, transparent);
+    }
+
+    html[data-house="hufflepuff"] .button-primary {
+      color: #241a02;
+    }
+
+    html[data-house] .button-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    html[data-house] .button-secondary {
+      border: 1px solid var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: color-mix(in srgb, var(--house-main) 10%, transparent);
+      color: var(--house-glow);
+    }
+
+    html[data-house] .hero__title span {
+      color: var(--house-glow);
+      text-shadow: 0 0 32px color-mix(in srgb, var(--house-main) 45%, transparent);
+    }
+
+    html[data-house] .hero__scroll {
+      color: var(--house-glow);
+    }
+
+    html[data-house] ::selection {
+      background: var(--house-main);
+      color: #0b0e14;
+    }
+
     </style>
 </head>
 

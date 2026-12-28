@@ -1152,7 +1152,7 @@
     /* ============ صفحه‌ی اطلاعات کاربر و دفترچه ============ */
     :root {
       --house-pattern: none;
-      --house-ink: #6a5410;
+      --house-ink: #1c3565;
     }
 
     html[data-house="gryffindor"] {
@@ -1182,9 +1182,9 @@
       background-image:
         linear-gradient(rgba(4, 6, 11, 0.55), rgba(4, 6, 11, 0.74)),
         var(--house-pattern);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      background-size: 100% 100%, 540px auto;
+      background-position: 0 0, center top;
+      background-repeat: repeat;
     }
 
     .profile-wrap {
@@ -1199,7 +1199,7 @@
     .profile-head__mark {
       display: grid;
       place-items: center;
-      color: var(--gold);
+      color: var(--form-glow);
     }
 
     .profile-head h1 {
@@ -1221,7 +1221,7 @@
       max-width: 560px;
       margin: 16px auto 0;
       padding: 10px 16px;
-      border: 1px solid color-mix(in srgb, var(--house-main) 40%, transparent);
+      border: 1px solid color-mix(in srgb, var(--form-main) 40%, transparent);
       border-radius: 14px;
       background: rgba(9, 13, 22, 0.72);
       color: var(--muted);
@@ -1229,7 +1229,7 @@
     }
 
     .profile-nohouse a {
-      color: var(--house-glow);
+      color: var(--form-glow);
       font-weight: 700;
       text-decoration: none;
     }
@@ -1237,7 +1237,7 @@
     .profile-card {
       margin-top: 28px;
       padding: 26px 26px 28px;
-      border: 1px solid color-mix(in srgb, var(--house-main) 32%, transparent);
+      border: 1px solid color-mix(in srgb, var(--form-main) 32%, transparent);
       border-radius: 22px;
       background: rgba(8, 12, 20, 0.78);
       box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.7);
@@ -1267,9 +1267,9 @@
     }
 
     .badge--required {
-      border: 1px solid color-mix(in srgb, var(--house-main) 60%, transparent);
-      background: color-mix(in srgb, var(--house-main) 16%, transparent);
-      color: var(--house-glow);
+      border: 1px solid color-mix(in srgb, var(--form-main) 60%, transparent);
+      background: color-mix(in srgb, var(--form-main) 16%, transparent);
+      color: var(--form-glow);
     }
 
     .badge--optional {
@@ -1313,7 +1313,7 @@
     .field input:focus,
     .field textarea:focus {
       outline: none;
-      border-color: var(--house-main);
+      border-color: var(--form-main);
       background: rgba(255, 255, 255, 0.07);
     }
 
@@ -1390,7 +1390,7 @@
       padding: 0 28px;
       border: 1px solid transparent;
       border-radius: 999px;
-      background: var(--house-main);
+      background: var(--form-main);
       color: #fff;
       font: inherit;
       font-weight: 700;
@@ -1412,7 +1412,7 @@
     .save-status {
       min-height: 1.8em;
       margin: 10px 0 0;
-      color: var(--house-glow);
+      color: var(--form-glow);
       font-size: 0.88rem;
     }
 
@@ -1446,8 +1446,8 @@
     }
 
     .mini-btn:hover {
-      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
-      background: color-mix(in srgb, var(--house-main) 12%, transparent);
+      border-color: color-mix(in srgb, var(--form-main) 55%, transparent);
+      background: color-mix(in srgb, var(--form-main) 12%, transparent);
     }
 
     .mini-btn--danger:hover {
@@ -1485,11 +1485,12 @@
           180deg,
           transparent 0,
           transparent 33px,
-          color-mix(in srgb, var(--house-main) 38%, transparent) 34px
+          color-mix(in srgb, var(--form-main) 38%, transparent) 34px
         ),
         linear-gradient(rgba(246, 241, 231, 0.8), rgba(246, 241, 231, 0.86)),
         var(--house-pattern);
-      background-size: cover;
+      background-size: 100% 100%, 100% 100%, 320px auto;
+      background-repeat: repeat;
       box-shadow:
         inset 0 0 0 1px rgba(60, 45, 20, 0.12),
         inset 0 -18px 30px rgba(90, 70, 30, 0.1),
@@ -1503,7 +1504,7 @@
       bottom: 0;
       inset-inline-start: 52px;
       width: 2px;
-      background: color-mix(in srgb, var(--house-main) 35%, transparent);
+      background: color-mix(in srgb, var(--form-main) 35%, transparent);
       pointer-events: none;
     }
 
@@ -1519,7 +1520,7 @@
       font: inherit;
       font-size: 1.05rem;
       line-height: 34px;
-      caret-color: var(--house-main);
+      caret-color: var(--form-main);
       resize: vertical;
       unicode-bidi: plaintext;
     }
@@ -1564,7 +1565,7 @@
 
     .notebook__reminder input:focus {
       outline: none;
-      border-bottom-color: var(--house-main);
+      border-bottom-color: var(--form-main);
     }
 
     .notebook__reminder-text {
@@ -1579,10 +1580,10 @@
       width: 46px;
       height: 46px;
       place-items: center;
-      border: 1px solid color-mix(in srgb, var(--house-main) 45%, transparent);
+      border: 1px solid color-mix(in srgb, var(--form-main) 45%, transparent);
       border-radius: 50%;
       background: rgba(8, 12, 20, 0.72);
-      color: var(--house-glow);
+      color: var(--form-glow);
       opacity: 0.45;
       cursor: pointer;
       -webkit-backdrop-filter: blur(8px);
@@ -1667,7 +1668,7 @@
     }
 
     .notebook__meta .saved-note {
-      color: var(--house-glow);
+      color: var(--form-glow);
     }
 
     .sr-only {
@@ -1738,6 +1739,21 @@
       .notebook__page.is-prev-in {
         animation: none;
       }
+    }
+
+    
+    /* طیف رنگی فرم: با انتخاب گروه از رنگ گروه، و پیش از انتخاب گروه از پالت آبی/مشکی */
+    .profile-main {
+      --form-main: var(--house-main);
+      --form-glow: var(--house-glow);
+    }
+
+    :root:not([data-house]) .profile-main {
+      --form-main: #3f66b3;
+      --form-glow: #8fb0e3;
+      background-image:
+        linear-gradient(135deg, rgba(18, 29, 56, 0.9), rgba(6, 6, 6, 0.95) 75%),
+        var(--house-pattern);
     }
 
     </style>
