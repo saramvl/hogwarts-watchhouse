@@ -1836,17 +1836,6 @@
       filter: brightness(0.98) saturate(1);
     }
 
-    .dash-card__img::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        transparent 68%,
-        rgba(9, 13, 22, 0.5)
-      );
-    }
-
     /* نور دایره‌ای سوسوزن از مرکز تصویر هنگام هاور */
     .dash-card__img::before {
       content: "";
@@ -1906,19 +1895,10 @@
       text-align: center;
     }
 
-    .dash-card__english {
-      display: block;
-      color: var(--house-main);
-      font-family: "Cinzel", serif;
-      font-size: 0.64rem;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-    }
-
     .dash-card__title {
       display: block;
       margin-top: 4px;
-      color: #f3f2ee;
+      color: var(--house-glow);
       font-size: 1.16rem;
       font-weight: 700;
       line-height: 1.6;
@@ -2650,7 +2630,6 @@
         {
           id: "profile",
           title: "اطلاعات من",
-          english: "MY PROFILE",
           href: "./my-house-profile.html",
           imgByHouse: "about-me.webp",
           alt: "کتابخانه و فضای مطالعه",
@@ -2688,15 +2667,10 @@
         var body = document.createElement("span");
         body.className = "dash-card__body";
 
-        var english = document.createElement("span");
-        english.className = "dash-card__english";
-        english.textContent = section.english;
-
         var title = document.createElement("span");
         title.className = "dash-card__title";
         title.textContent = section.title;
 
-        body.appendChild(english);
         body.appendChild(title);
 
         card.appendChild(media);
