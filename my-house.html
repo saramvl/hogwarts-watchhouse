@@ -1475,7 +1475,7 @@
       --house-card-bg: #7c1626;
       background-image:
         linear-gradient(rgba(4, 6, 11, 0.58), rgba(4, 6, 11, 0.76)),
-        url("./assets/house-gryffindor-pattern.webp");
+        url("./assets/gryffindor/house-gryffindor-pattern.webp");
     }
 
     .house-home[data-current-house="hufflepuff"] {
@@ -1484,7 +1484,7 @@
       --house-card-bg: #eaa810;
       background-image:
         linear-gradient(rgba(4, 6, 11, 0.6), rgba(4, 6, 11, 0.78)),
-        url("./assets/house-hufflepuff-pattern.webp");
+        url("./assets/hufflepuff/house-hufflepuff-pattern.webp");
     }
 
     .house-home[data-current-house="ravenclaw"] {
@@ -1493,7 +1493,7 @@
       --house-card-bg: #0d3e5d;
       background-image:
         linear-gradient(rgba(4, 6, 11, 0.54), rgba(4, 6, 11, 0.74)),
-        url("./assets/house-ravenclaw-pattern.webp");
+        url("./assets/ravenclaw/house-ravenclaw-pattern.webp");
     }
 
     .house-home[data-current-house="slytherin"] {
@@ -1502,7 +1502,7 @@
       --house-card-bg: #0b4f2c;
       background-image:
         linear-gradient(rgba(4, 6, 11, 0.56), rgba(4, 6, 11, 0.75)),
-        url("./assets/house-slytherin-pattern.webp");
+        url("./assets/slytherin/house-slytherin-pattern.webp");
     }
 
     .house-home__inner {
@@ -2118,7 +2118,7 @@
         >
           <span class="house-card__media">
             <img
-              src="./assets/house-gryffindor-crest.webp"
+              src="./assets/gryffindor/house-gryffindor-crest.webp"
               alt="نشان گریفیندور"
               width="720"
               height="882"
@@ -2147,7 +2147,7 @@
         >
           <span class="house-card__media">
             <img
-              src="./assets/house-hufflepuff-crest.webp"
+              src="./assets/hufflepuff/house-hufflepuff-crest.webp"
               alt="نشان هافلپاف"
               width="720"
               height="720"
@@ -2176,7 +2176,7 @@
         >
           <span class="house-card__media">
             <img
-              src="./assets/house-ravenclaw-crest.webp"
+              src="./assets/ravenclaw/house-ravenclaw-crest.webp"
               alt="نشان ریونکلاو"
               width="720"
               height="720"
@@ -2205,7 +2205,7 @@
         >
           <span class="house-card__media">
             <img
-              src="./assets/house-slytherin-crest.webp"
+              src="./assets/slytherin/house-slytherin-crest.webp"
               alt="نشان اسلیترین"
               width="720"
               height="720"
@@ -2481,7 +2481,7 @@
       }
 
       function crestSrc(key) {
-        return "./assets/house-" + key + "-crest.webp";
+        return "./assets/" + key + "/house-" + key + "-crest.webp";
       }
 
       function restartGuide(text) {
