@@ -1583,10 +1583,13 @@
 
     /* ============ پنل گروه من: باکس گروه + شعار ============ */
     .house-panel {
-      display: grid;
+      display: flex;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 45px;
-      align-items: start;
+      align-items: center;
+      justify-content: space-around;
+      justify-items: center;
+      flex-direction: row-reverse;
     }
 
     .house-panel > .house-chip {
