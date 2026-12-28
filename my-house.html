@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=UnifrakturMaguntia:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -1589,11 +1589,11 @@
       transform: translateY(-1px);
     }
 
-    /* ============ پنل گروه من: باکس گروه + عکس ارسال‌شده + شعار ============ */
+    /* ============ پنل گروه من: باکس گروه + شعار ============ */
     .house-panel {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 22px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
       align-items: start;
     }
 
@@ -1602,97 +1602,36 @@
       max-width: 100%;
     }
 
-    /* بخش عکس ارسال‌شده: کنار باکس گروه من */
-    .house-upload {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 14px;
-      border: 1px solid color-mix(in srgb, var(--house-main) 40%, transparent);
-      border-radius: 18px;
-      background: rgba(8, 12, 20, 0.68);
-      box-shadow: 0 0 26px -6px color-mix(in srgb, var(--house-main) 40%, transparent);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-    }
-
-    .house-upload__head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .house-upload__title {
-      margin: 0;
-      color: #f3f2ee;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    .house-upload__label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 38px;
-      padding: 0 14px;
-      border: 1px solid color-mix(in srgb, var(--house-main) 50%, transparent);
-      border-radius: 999px;
-      color: var(--house-glow);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition:
-        background 0.2s ease,
-        transform 0.2s ease;
-    }
-
-    .house-upload__label:hover {
-      background: color-mix(in srgb, var(--house-main) 18%, transparent);
-      transform: translateY(-1px);
-    }
-
-    .house-upload__preview {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--house-card-bg);
-      display: grid;
-      place-items: center;
-    }
-
-    .house-upload__preview img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .house-upload__empty {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.82rem;
+    /* شعار گروه: رنگ گروه و فونت گوتیک ساده برای متن انگلیسی */
+    .house-slogan {
       text-align: center;
-      padding: 16px;
     }
 
-    .house-upload__remove {
-      position: absolute;
-      top: 8px;
-      inset-inline-start: 8px;
-      padding: 5px 12px;
-      border: 1px solid color-mix(in srgb, var(--house-main) 50%, transparent);
-      border-radius: 999px;
-      background: rgba(4, 6, 11, 0.72);
-      color: var(--house-glow);
-      font: inherit;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
+    .house-slogan__label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+    }
+
+    .house-slogan__text {
+      display: block;
+      margin: 8px 0 0;
+      color: var(--house-main);
+      font-family: "UnifrakturMaguntia", "Cinzel", Georgia, serif;
+      font-size: clamp(1.15rem, 3.2vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    /* شعار هر کارت گروه در رنگ همان گروه */
+    .house-card__slogan {
+      display: block;
+      margin-top: 10px;
+      color: var(--house-main);
+      font-family: "UnifrakturMaguntia", "Cinzel", Georgia, serif;
+      font-size: 0.8rem;
+      line-height: 1.7;
     }
 
     .house-view.is-entering {
@@ -1717,7 +1656,7 @@
     }
 
     @media (max-width: 860px) {
-      /* نسخه موبایل: باکس گروه من بالاست، متن شعار پایینش و عکس بعد از آن */
+      /* نسخه موبایل: باکس گروه من بالاست، متن شعار پایینش */
       .house-panel {
         display: flex;
         flex-direction: column;
@@ -1727,6 +1666,10 @@
       .house-panel > .house-chip {
         justify-self: stretch;
         width: 100%;
+      }
+
+      .house-slogan {
+        order: 2;
       }
     }
 
@@ -2292,6 +2235,7 @@
             <span class="house-card__english">GRYFFINDOR</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">شجاعت، دلیری و قلبی پرشور</span>
+            <span class="house-card__slogan" dir="ltr">Forti Animo Estote</span>
           </span>
         </button>
         <button
@@ -2321,6 +2265,7 @@
             <span class="house-card__english">HUFFLEPUFF</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">وفاداری، صبر و سخت‌کوشی</span>
+            <span class="house-card__slogan" dir="ltr">Where they are just and loyal, patient, true, and unafraid of toil</span>
           </span>
         </button>
         <button
@@ -2350,6 +2295,7 @@
             <span class="house-card__english">RAVENCLAW</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">خرد، دانش و خلاقیت</span>
+            <span class="house-card__slogan" dir="ltr">Wit beyond measure is man's greatest treasure</span>
           </span>
         </button>
         <button
@@ -2379,6 +2325,7 @@
             <span class="house-card__english">SLYTHERIN</span>
             <span class="house-card__divider" aria-hidden="true"></span>
             <span class="house-card__trait">جاه‌طلبی، هوش و اراده</span>
+            <span class="house-card__slogan" dir="ltr">Slytherin will help you on the way to greatness</span>
           </span>
         </button>
       </div>
@@ -2419,26 +2366,11 @@
           </button>
         </div>
 
-        <!-- بخش عکس ارسال‌شده: ذخیره‌ی محلی و نمایش کنار باکس گروه من -->
-        <div class="house-upload">
-          <div class="house-upload__head">
-            <h2 class="house-upload__title">عکس ارسال‌شده</h2>
-            <label class="house-upload__label" for="photoInput">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
-                <circle cx="12" cy="13" r="3.2" />
-              </svg>
-              تغییر عکس
-            </label>
-            <input type="file" id="photoInput" accept="image/*" hidden />
-          </div>
-          <div class="house-upload__preview" id="photoPreview">
-            <img id="photoImg" alt="عکس ارسال‌شده" hidden />
-            <p class="house-upload__empty" id="photoEmpty">هنوز عکسی ارسال نشده</p>
-            <button class="house-upload__remove" id="photoRemove" type="button" hidden>پاک کردن</button>
-          </div>
+        <!-- شعار گروه: متن شعار با رنگ همان گروه -->
+        <div class="house-slogan">
+          <span class="house-slogan__label">شعار گروه</span>
+          <p class="house-slogan__text" id="houseSloganText" dir="ltr"></p>
         </div>
-
         </div>
 
         <!-- داشبورد بخش‌های گروه من: کارت هر بخش از DASHBOARD_SECTIONS در script پایین صفحه ساخته می‌شود -->
@@ -2652,10 +2584,7 @@
       var chipNote = document.getElementById("houseChangeNote");
       var changeBtn = document.getElementById("changeHouseBtn");
       var flash = document.getElementById("houseFlash");
-      var photoInput = document.getElementById("photoInput");
-      var photoImg = document.getElementById("photoImg");
-      var photoEmpty = document.getElementById("photoEmpty");
-      var photoRemove = document.getElementById("photoRemove");
+      var sloganText = document.getElementById("houseSloganText");
 
       function applyTheme(key) {
         if (isHouse(key)) {
@@ -2710,6 +2639,7 @@
         chipCrest.src = crestSrc(currentHouse);
         chipName.textContent = HOUSES[currentHouse].name;
         chipEnglish.textContent = HOUSES[currentHouse].english;
+        sloganText.textContent = HOUSES[currentHouse].slogan;
         var canChange = changesLeft > 0;
         changeBtn.hidden = !canChange;
         chipNote.hidden = canChange;
@@ -2777,61 +2707,6 @@
           showHome();
         }, 380);
       });
-
-      /* ---------- عکس ارسال‌شده: ذخیره‌ی محلی در localStorage ---------- */
-      var PHOTO_KEY = "hogwartsMyHousePhoto";
-
-      function loadPhoto() {
-        var saved = storeGet(PHOTO_KEY);
-        if (saved) {
-          photoImg.src = saved;
-          photoImg.hidden = false;
-          photoEmpty.hidden = true;
-          photoRemove.hidden = false;
-        }
-      }
-
-      function showPhoto(dataUrl) {
-        photoImg.src = dataUrl;
-        photoImg.hidden = false;
-        photoEmpty.hidden = true;
-        photoRemove.hidden = false;
-      }
-
-      function clearPhoto() {
-        photoImg.removeAttribute("src");
-        photoImg.hidden = true;
-        photoEmpty.hidden = false;
-        photoRemove.hidden = true;
-      }
-
-      photoInput.addEventListener("change", function () {
-        var file = photoInput.files && photoInput.files[0];
-        if (!file) return;
-        if (!/^image\/(png|jpe?g|webp|gif|bmp)$/i.test(file.type)) {
-          window.alert("فقط فایل‌های تصویری قابل ارسال هستند.");
-          photoInput.value = "";
-          return;
-        }
-        var reader = new FileReader();
-        reader.onload = function () {
-          var dataUrl = reader.result;
-          showPhoto(dataUrl);
-          storeSet(PHOTO_KEY, dataUrl);
-        };
-        reader.onerror = function () {
-          window.alert("خواندن فایل تصویر ناموفق بود.");
-        };
-        reader.readAsDataURL(file);
-        photoInput.value = "";
-      });
-
-      photoRemove.addEventListener("click", function () {
-        storeSet(PHOTO_KEY, "");
-        clearPhoto();
-      });
-
-      loadPhoto();
 
       flash.addEventListener("animationend", function () {
         flash.classList.remove("is-active");
