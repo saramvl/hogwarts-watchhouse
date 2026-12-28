@@ -1525,7 +1525,7 @@
       line-height: 34px;
       caret-color: var(--form-main);
       resize: vertical;
-      unicode-bidi: plaintext;
+      direction: rtl;
     }
 
     .notebook__page textarea:focus {
@@ -2465,7 +2465,6 @@
       function renderPage() {
         var page = pages[currentPage];
         noteText.value = page.text;
-        syncDirection(noteText);
         pageIndicator.textContent =
           "صفحهٔ " + faNum(currentPage + 1) + " از " + faNum(pages.length);
         $("notePrevBtn").disabled = currentPage <= 0;
@@ -2533,7 +2532,6 @@
       });
 
       noteText.addEventListener("input", function () {
-        syncDirection(noteText);
         updateNoteCount();
         scheduleAutosave();
       });
