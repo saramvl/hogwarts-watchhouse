@@ -1585,13 +1585,14 @@
     .house-panel {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 22px;
+      gap: 45px;
       align-items: start;
     }
 
     .house-panel > .house-chip {
       justify-self: end;
       max-width: 100%;
+      margin-inline-end: -12px;
     }
 
     /* شعار گروه: رنگ گروه و فونت گوتیک ساده برای متن انگلیسی */
@@ -1641,6 +1642,7 @@
       .house-panel > .house-chip {
         justify-self: stretch;
         width: 100%;
+        margin-inline-end: 0;
       }
 
       .house-slogan {
