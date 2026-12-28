@@ -1,0 +1,2603 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="اطلاعات کاربر | تماشاخانه‌ی هاگوارتز" />
+  <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
+  <link rel="apple-touch-icon" href="./assets/hogwarts-crest.png" />
+  <title>اطلاعات کاربر | تماشاخانه‌ی هاگوارتز</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #070a12;
+      --navy: #101a2b;
+      --silver: #e5e8ef;
+      --muted: #aeb7c7;
+      --gold: #e8ca82;
+      --gold-bright: #fff0b5;
+      --line: rgba(225, 232, 243, 0.14);
+    }
+
+    @property --orbit-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 92px;
+      background-color: #04060b;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background-color: #04060b;
+      color: var(--silver);
+      font-family: "Vazirmatn", system-ui, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    ::selection {
+      background: rgba(232, 202, 130, 0.3);
+      color: #fff;
+    }
+
+    /* نوبار شیشه‌ای */
+    .site-header {
+      position: fixed;
+      z-index: 20;
+      inset-inline: 0;
+      top: 14px;
+      padding-inline: 0;
+      transition:
+        opacity 0.35s ease,
+        transform 0.35s ease,
+        visibility 0.35s ease;
+    }
+
+    .site-header.nav-hidden {
+      opacity: 0;
+      transform: translateY(calc(-100% - 24px));
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .nav-shell {
+      width: min(1320px, 84%);
+      margin-inline: auto;
+    }
+
+    .nav-glass {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 62px;
+      padding: 0 14px;
+      border: 1px solid rgba(225, 232, 243, 0.1);
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.52);
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(150%);
+    }
+
+    /* خط باریک و نور زرد چرخان */
+    .nav-glass::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      inset: -2px;
+      padding: 2px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--orbit-angle),
+        transparent 0deg 344deg,
+        rgba(255, 214, 126, 0.05) 350deg,
+        rgba(255, 214, 126, 0.45) 356deg,
+        var(--gold-bright) 359deg,
+        transparent 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 3px rgba(255, 213, 115, 0.55));
+      animation:
+        border-orbit 7s linear infinite,
+        border-twinkle 1.8s ease-in-out infinite;
+    }
+
+    @keyframes border-orbit {
+      to {
+        --orbit-angle: 360deg;
+      }
+    }
+
+    @keyframes border-twinkle {
+      0%,
+      100% {
+        opacity: 0.52;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .nav-glass > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 9px;
+      min-width: 164px;
+    }
+
+    .brand__mark {
+      position: relative;
+      display: grid;
+      width: 36px;
+      height: 39px;
+      flex: 0 0 auto;
+      place-items: center;
+    }
+
+    .brand__fallback,
+    .brand__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand__image {
+      filter: drop-shadow(0 2px 9px rgba(232, 202, 130, 0.18));
+    }
+
+    .brand__copy {
+      display: grid;
+      gap: 3px;
+    }
+
+    .brand__name {
+      direction: ltr;
+      color: #f2ead6;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      line-height: 1;
+    }
+
+    .brand__subtitle {
+      color: #aeb6c5;
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 2.4vw, 34px);
+    }
+
+    .nav-links a:not(.mobile-cta) {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding-block: 4px;
+      color: rgba(229, 232, 239, 0.74);
+      font-size: 0.83rem;
+      transition: color 180ms ease;
+    }
+
+    .nav-links a.mobile-cta {
+      display: none;
+    }
+
+    .nav-links a:not(.mobile-cta):hover,
+    .nav-links a.is-active {
+      color: #fff;
+    }
+
+    .nav-links a:not(.mobile-cta):focus-visible {
+      border-radius: 999px;
+      outline: 1px solid rgba(232, 202, 130, 0.6);
+      outline-offset: 5px;
+    }
+
+    /* هلال باریک زیر نام بخش‌ها؛ نور روی آن از چپ به راست یا برعکس حرکت می‌کند */
+    .nav-crescent {
+      display: block;
+      width: 40px;
+      height: 10px;
+      overflow: visible;
+      opacity: 0.5;
+      transform: scaleX(0.92);
+      transition:
+        opacity 220ms ease,
+        transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .nav-links a:not(.mobile-cta):hover .nav-crescent,
+    .nav-links a:not(.mobile-cta):focus-visible .nav-crescent,
+    .nav-links a.is-active .nav-crescent {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .nav-crescent__base {
+      fill: none;
+      stroke: rgba(232, 202, 130, 0.34);
+      stroke-width: 0.75;
+      stroke-linecap: round;
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: rgba(232, 202, 130, 0.55);
+    }
+
+    .nav-crescent__light {
+      fill: none;
+      stroke: #ffe9a8;
+      stroke-width: 1.05;
+      stroke-linecap: round;
+      stroke-dasharray: 16 84;
+      stroke-dashoffset: 16;
+      opacity: 0;
+      filter:
+        drop-shadow(0 0 2px rgba(255, 214, 126, 0.85))
+        drop-shadow(0 0 5px rgba(255, 190, 90, 0.35));
+    }
+
+    .nav-links a.crescent-go .nav-crescent__light {
+      opacity: 1;
+      animation: crescent-travel 0.75s cubic-bezier(0.45, 0, 0.25, 1) backwards;
+    }
+
+    .nav-links a.crescent-go.crescent-reverse .nav-crescent__light {
+      animation-direction: reverse;
+    }
+
+    @keyframes crescent-travel {
+      from {
+        stroke-dashoffset: 16;
+      }
+      to {
+        stroke-dashoffset: -84;
+      }
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 0 15px;
+      border: 1px solid rgba(232, 202, 130, 0.38);
+      border-radius: 999px;
+      background: rgba(232, 202, 130, 0.07);
+      color: #f2e4bf;
+      font-size: 0.79rem;
+      transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 225, 153, 0.8);
+      background: rgba(232, 202, 130, 0.16);
+    }
+
+    .nav-cta svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .menu-toggle,
+    .mobile-cta {
+      display: none;
+    }
+
+    /* هیرو */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      aspect-ratio: 33 / 10;
+      min-height: 430px;
+      align-items: center;
+      overflow: hidden;
+      background: #050810;
+    }
+
+    .hero__media {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      background-color: #0c1421;
+    }
+
+    .hero__image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* دسکتاپ: تقریباً کل عرض پانوراما دیده می‌شود و فقط کراپ کوچکی از لبه‌ی راست می‌خورد؛ قلعه در جای طبیعیِ سمت چپ قاب می‌ماند */
+      object-position: 0% 50%;
+      filter: saturate(0.84) contrast(1.07);
+    }
+
+    /* مرکز روشن‌تر و اطراف تیره‌تر؛ قلعه نقطه‌ی توجه می‌ماند */
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 56% 72% at 52% 46%,
+          rgba(5, 8, 16, 0.02) 0%,
+          rgba(5, 8, 16, 0.12) 35%,
+          rgba(5, 8, 16, 0.58) 73%,
+          rgba(3, 6, 12, 0.97) 100%
+        ),
+        linear-gradient(
+          270deg,
+          rgba(4, 7, 14, 0.82) 0%,
+          rgba(4, 7, 14, 0.48) 27%,
+          transparent 65%
+        ),
+        linear-gradient(
+          0deg,
+          #050810 0%,
+          rgba(5, 8, 16, 0) 28%,
+          rgba(5, 8, 16, 0.32) 100%
+        );
+    }
+
+    /* مه‌ی مشکی غلیظ پایین هیرو در دسکتاپ/ویندوز؛ هیرو را نرم به بدنه‌ی سایت وصل می‌کند */
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      right: -3%;
+      bottom: -2%;
+      left: -3%;
+      height: 46%;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 55% 95% at 16% 102%,
+          rgba(2, 4, 8, 0.92) 0%,
+          rgba(2, 4, 8, 0.5) 46%,
+          transparent 76%
+        ),
+        radial-gradient(
+          ellipse 62% 105% at 55% 112%,
+          rgba(3, 5, 10, 0.95) 0%,
+          rgba(3, 5, 10, 0.52) 50%,
+          transparent 80%
+        ),
+        radial-gradient(
+          ellipse 52% 90% at 88% 102%,
+          rgba(2, 4, 8, 0.9) 0%,
+          transparent 72%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(2, 4, 8, 0.97) 0%,
+          rgba(2, 4, 8, 0.62) 36%,
+          transparent 80%
+        );
+      filter: blur(7px);
+      animation: hero-fog-drift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes hero-fog-drift {
+      from {
+        transform: translateX(-1.4%);
+      }
+      to {
+        transform: translateX(1.4%);
+      }
+    }
+
+    /* کانتینر هیرو هم‌عرض کانتینر نوبار است تا لبه‌های بلوک متن و راهنمای اسکرول با لبه‌های نوبار هم‌تراز شوند */
+    .hero__inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 20px;
+      width: min(1320px, 84%);
+      height: 100%;
+      margin-inline: auto;
+      padding-block: 96px 52px;
+    }
+
+    .hero__copy {
+      align-self: center;
+      width: clamp(340px, 30%, 560px);
+      text-align: center;
+    }
+
+    .hero__title {
+      margin: 0;
+      color: #f3f2ee;
+      font-size: clamp(3rem, 5.2vw, 4.6rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+      text-shadow: 0 4px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero__title span {
+      color: var(--gold);
+      text-shadow: 0 0 32px rgba(232, 202, 130, 0.16);
+    }
+
+    .hero__description {
+      max-width: 500px;
+      margin: 16px auto 0;
+      color: rgba(226, 231, 239, 0.78);
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 2.05;
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 24px;
+    }
+
+    .button-primary,
+    .button-secondary {
+      display: inline-flex;
+      min-height: 51px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition:
+        transform 180ms ease,
+        background 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .button-primary {
+      padding: 0 22px;
+      background: linear-gradient(135deg, #f0d995, #cbaa61);
+      box-shadow: 0 8px 28px rgba(185, 145, 64, 0.16);
+      color: #17150f;
+      font-weight: 600;
+    }
+
+    .button-primary:hover,
+    .button-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .button-secondary {
+      padding: 0 17px;
+      border: 1px solid rgba(223, 230, 240, 0.18);
+      background: rgba(7, 11, 19, 0.22);
+      color: #e2e5eb;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .button-secondary:hover {
+      border-color: rgba(232, 202, 130, 0.5);
+      background: rgba(7, 11, 19, 0.45);
+    }
+
+    .hero__scroll {
+      display: flex;
+      flex: 0 0 auto;
+      align-self: center;
+      align-items: center;
+      gap: 9px;
+      color: rgba(226, 231, 239, 0.64);
+      font-size: 0.75rem;
+    }
+
+    .hero__scroll svg {
+      width: 16px;
+      height: 16px;
+      color: var(--gold);
+      animation: scroll-hint 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scroll-hint {
+      0%,
+      100% {
+        transform: translateY(-2px);
+      }
+      50% {
+        transform: translateY(4px);
+      }
+    }
+
+    /* پیش‌نمایش ساده‌ی بخش‌هایی که بعداً توسعه پیدا می‌کنند */
+    .world-preview {
+      position: relative;
+      overflow: hidden;
+      padding: 94px 0 106px;
+      background-color: #04060b;
+    }
+
+    .world-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(232, 202, 130, 0.38),
+        transparent
+      );
+    }
+
+    .world-preview__inner {
+      position: relative;
+      width: min(1200px, calc(100% - 56px));
+      margin-inline: auto;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 29px;
+    }
+
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 0.79rem;
+    }
+
+    .section-kicker::before {
+      content: "";
+      width: 23px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: #f0f1f4;
+      font-size: clamp(1.65rem, 3vw, 2.4rem);
+      font-weight: 500;
+    }
+
+    .section-heading p {
+      max-width: 430px;
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.9;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .preview-card {
+      position: relative;
+      display: flex;
+      min-height: 270px;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid rgba(225, 232, 243, 0.14);
+      border-radius: 22px;
+      background-color: #111827;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(5, 8, 15, 0.11) 0%,
+          rgba(5, 8, 15, 0.23) 37%,
+          rgba(5, 8, 15, 0.91) 100%
+        ),
+        var(--card-image);
+      background-position: center;
+      background-size: cover;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.2);
+      transition:
+        transform 250ms ease,
+        border-color 250ms ease;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232, 202, 130, 0.42);
+    }
+
+    .preview-card__status {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid rgba(235, 239, 245, 0.16);
+      border-radius: 999px;
+      background: rgba(5, 8, 15, 0.48);
+      color: #e8e9ed;
+      font-size: 0.72rem;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .preview-card__status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(232, 202, 130, 0.8);
+    }
+
+    .preview-card__content span {
+      color: #e1cf9e;
+      direction: ltr;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+    }
+
+    .preview-card__content h3 {
+      margin: 7px 0 4px;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+
+    .preview-card__content p {
+      margin: 0;
+      color: rgba(232, 235, 241, 0.77);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 920px) {
+      .site-header {
+        top: 10px;
+        padding-inline: 0;
+      }
+
+      .nav-shell {
+        width: min(1320px, 88%);
+      }
+
+      .nav-glass {
+        min-height: 60px;
+        padding-inline: 12px;
+        border-radius: 999px;
+        background: rgba(7, 11, 20, 0.42);
+      }
+
+      .nav-links,
+      .nav-cta {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-content: center;
+        gap: 5px;
+        border: 1px solid rgba(225, 232, 243, 0.14);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .menu-toggle span {
+        display: block;
+        width: 17px;
+        height: 1px;
+        background: #e6d5a6;
+        transition:
+          transform 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .nav-glass.is-open .menu-toggle span:first-child {
+        transform: translateY(3px) rotate(45deg);
+      }
+
+      .nav-glass.is-open .menu-toggle span:last-child {
+        transform: translateY(-3px) rotate(-45deg);
+      }
+
+      .nav-glass.is-open .nav-links {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 11px);
+        right: 0;
+        left: 0;
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 3px;
+        padding: 10px;
+        border: 1px solid rgba(225, 232, 243, 0.14);
+        border-radius: 17px;
+        background: rgba(8, 13, 23, 0.62);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+        -webkit-backdrop-filter: blur(12px) saturate(150%);
+        backdrop-filter: blur(12px) saturate(150%);
+      }
+
+      .nav-glass.is-open .nav-links a {
+        align-items: flex-start;
+        gap: 0;
+        padding: 12px 13px;
+        border-radius: 10px;
+      }
+
+      .nav-glass.is-open .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .nav-glass.is-open .nav-links .nav-crescent {
+        visibility: hidden;
+      }
+
+      .nav-glass.is-open .nav-links a.is-active .nav-crescent,
+      .nav-glass.is-open .nav-links a.crescent-go .nav-crescent,
+      .nav-glass.is-open .nav-links a:focus-visible .nav-crescent {
+        visibility: visible;
+      }
+
+      .nav-glass.is-open .nav-links .mobile-cta {
+        display: block;
+        margin-top: 5px;
+        background: linear-gradient(135deg, #f0d995, #cbaa61);
+        color: #17150f;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .hero {
+        aspect-ratio: auto;
+        min-height: 560px;
+      }
+
+      .hero::after {
+        display: none;
+      }
+
+      .hero__inner {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+        gap: 20px;
+        width: min(1320px, 88%);
+        height: auto;
+        min-height: 100%;
+        margin-inline: auto;
+      }
+
+      .hero__copy {
+        align-self: center;
+        width: min(560px, 88%);
+      }
+
+      .hero__scroll {
+        align-self: center;
+      }
+
+      .hero__copy {
+        max-width: 520px;
+      }
+
+    }
+
+    @media (max-width: 620px) {
+      .site-header {
+        padding-inline: 0;
+      }
+
+      .nav-shell {
+        width: 92%;
+      }
+
+      .nav-glass {
+        min-height: 56px;
+        padding-inline: 10px;
+      }
+
+      .brand {
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand__mark {
+        width: 33px;
+        height: 36px;
+      }
+
+      .brand__name {
+        font-size: 0.82rem;
+      }
+
+      .brand__subtitle {
+        font-size: 0.61rem;
+      }
+
+      .hero {
+        min-height: max(660px, 90svh);
+        align-items: flex-end;
+      }
+
+      .hero__image {
+        object-position: 50% 30%;
+      }
+
+      .hero::before {
+        background:
+          radial-gradient(
+            ellipse 82% 52% at 52% 33%,
+            rgba(5, 8, 16, 0.02) 0%,
+            rgba(5, 8, 16, 0.2) 48%,
+            rgba(5, 8, 16, 0.67) 100%
+          ),
+          linear-gradient(
+            0deg,
+            rgba(4, 7, 14, 0.98) 0%,
+            rgba(4, 7, 14, 0.7) 36%,
+            rgba(4, 7, 14, 0.06) 78%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(4, 7, 14, 0.46) 0%,
+            transparent 24%
+          );
+      }
+
+      .hero__inner {
+        width: 92%;
+        margin-inline: auto;
+        padding-block: 132px 96px;
+      }
+
+      .hero__copy {
+        align-self: center;
+        width: 100%;
+      }
+
+      .hero__title {
+        font-size: clamp(3rem, 13.5vw, 4.5rem);
+        line-height: 1.22;
+      }
+
+      .hero__description {
+        margin-top: 16px;
+        font-size: 0.9rem;
+        line-height: 1.95;
+      }
+
+      .hero__actions {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 23px;
+      }
+
+      .button-primary,
+      .button-secondary {
+        width: 100%;
+        min-height: 49px;
+      }
+
+      .hero__scroll {
+        bottom: 20px;
+        font-size: 0.69rem;
+      }
+
+      .world-preview {
+        padding: 72px 0 78px;
+      }
+
+      .world-preview__inner {
+        width: calc(100% - 36px);
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 11px;
+        margin-bottom: 21px;
+      }
+
+      .section-heading p {
+        font-size: 0.84rem;
+      }
+
+      .preview-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .preview-card {
+        min-height: 230px;
+        padding: 18px;
+        border-radius: 18px;
+      }
+    }
+
+    /* پنجره‌های کوتاه و لنداسکیپ: هیرو فشرده‌تر می‌شود تا متن و دکمه‌ها بیرون نزنند */
+    @media (max-height: 560px) and (min-width: 621px) {
+      .hero__inner {
+        padding-block: 92px 40px;
+      }
+
+      .hero__title {
+        font-size: clamp(2.4rem, 10vh, 3.8rem);
+        line-height: 1.08;
+      }
+
+      .hero__description {
+        line-height: 1.8;
+      }
+
+      .hero__actions {
+        margin-top: 18px;
+      }
+
+      .hero__scroll {
+        bottom: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    
+    /* رنگ نور گروه کاربر: روی هلال نوبار اعمال می‌شود (پیش‌فرض طلایی) */
+    :root {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+    }
+
+    html[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+    }
+
+    .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 34%, transparent);
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 55%, transparent);
+    }
+
+    .nav-crescent__light {
+      stroke: var(--house-glow);
+      filter:
+        drop-shadow(0 0 2px color-mix(in srgb, var(--house-glow) 85%, transparent))
+        drop-shadow(0 0 5px color-mix(in srgb, var(--house-glow) 35%, transparent));
+    }
+
+    /* تم نوبار بر اساس گروه کاربر: بدنه‌ی شیشه‌ای، حاشیه، هاله‌ی نور، لینک فعال و دکمه‌ی CTA */
+    html[data-house] .nav-glass {
+      border-color: var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: rgba(7, 11, 20, 0.52);
+      background:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--house-main) 16%, transparent),
+          color-mix(in srgb, var(--house-main) 7%, transparent)
+        ),
+        rgba(7, 11, 20, 0.52);
+      box-shadow:
+        0 14px 38px -12px color-mix(in srgb, var(--house-main) 55%, transparent),
+        0 12px 36px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 color-mix(in srgb, var(--house-glow) 18%, transparent);
+    }
+
+    html[data-house] .brand__image {
+      filter: drop-shadow(0 2px 9px color-mix(in srgb, var(--house-glow) 45%, transparent));
+    }
+
+    html[data-house] .nav-links a.is-active {
+      color: var(--house-glow);
+    }
+
+    html[data-house] .nav-links a:not(.mobile-cta):focus-visible {
+      outline-color: var(--house-main);
+      outline-color: color-mix(in srgb, var(--house-main) 65%, transparent);
+    }
+
+    html[data-house] .nav-cta {
+      border-color: var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 60%, transparent);
+      background: color-mix(in srgb, var(--house-main) 14%, transparent);
+      color: var(--house-glow);
+    }
+
+    html[data-house] .nav-crescent__base {
+      stroke: var(--house-main);
+      stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);
+    }
+
+    html[data-house] .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 68%, transparent);
+    }
+
+    @media (max-width: 920px) {
+      html[data-house] .nav-glass {
+        background: rgba(7, 11, 20, 0.42);
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--house-main) 16%, transparent),
+            color-mix(in srgb, var(--house-main) 7%, transparent)
+          ),
+          rgba(7, 11, 20, 0.42);
+      }
+
+      html[data-house] .nav-glass.is-open {
+        background: rgba(8, 13, 23, 0.62);
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--house-main) 16%, transparent),
+            color-mix(in srgb, var(--house-main) 7%, transparent)
+          ),
+          rgba(8, 13, 23, 0.62);
+      }
+    }
+
+    
+        
+    /* ============ صفحه‌ی اطلاعات کاربر و دفترچه ============ */
+    :root {
+      --house-pattern: none;
+      --house-ink: #6a5410;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-pattern: url("./assets/house-gryffindor-pattern.webp");
+      --house-ink: #6d1420;
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-pattern: url("./assets/house-hufflepuff-pattern.webp");
+      --house-ink: #7a5200;
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-pattern: url("./assets/house-ravenclaw-pattern.webp");
+      --house-ink: #173f66;
+    }
+
+    html[data-house="slytherin"] {
+      --house-pattern: url("./assets/house-slytherin-pattern.webp");
+      --house-ink: #0c4a26;
+    }
+
+    .profile-main {
+      min-height: 100svh;
+      padding: 126px 0 80px;
+      background-color: #070a12;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.55), rgba(4, 6, 11, 0.74)),
+        var(--house-pattern);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .profile-wrap {
+      width: min(980px, 92%);
+      margin-inline: auto;
+    }
+
+    .profile-head {
+      text-align: center;
+    }
+
+    .profile-head__mark {
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+    }
+
+    .profile-head h1 {
+      margin: 14px 0 0;
+      color: #f3f2ee;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .profile-head p {
+      margin: 12px auto 0;
+      max-width: 560px;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    .profile-nohouse {
+      max-width: 560px;
+      margin: 16px auto 0;
+      padding: 10px 16px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 40%, transparent);
+      border-radius: 14px;
+      background: rgba(9, 13, 22, 0.72);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .profile-nohouse a {
+      color: var(--house-glow);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .profile-card {
+      margin-top: 28px;
+      padding: 26px 26px 28px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 32%, transparent);
+      border-radius: 22px;
+      background: rgba(8, 12, 20, 0.78);
+      box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.7);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .profile-card__head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .profile-card__head h2 {
+      margin: 0;
+      color: #f3f2ee;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge--required {
+      border: 1px solid color-mix(in srgb, var(--house-main) 60%, transparent);
+      background: color-mix(in srgb, var(--house-main) 16%, transparent);
+      color: var(--house-glow);
+    }
+
+    .badge--optional {
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: #e8e6df;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #f3f2ee;
+      font: inherit;
+      font-size: 0.95rem;
+      line-height: 1.9;
+      transition:
+        border-color 0.25s ease,
+        background 0.25s ease;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--house-main);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(174, 183, 199, 0.55);
+    }
+
+    .field__hint {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.8;
+    }
+
+    .field__error {
+      margin: 7px 0 0;
+      color: #ff9d8a;
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+
+    .field__count {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .field__count.is-over {
+      color: #ff8a7a;
+      font-weight: 700;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f3f2ee;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .google-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .google-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.9;
+    }
+
+    .save-btn {
+      min-height: 48px;
+      margin-top: 6px;
+      padding: 0 28px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--house-main);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        transform 0.2s ease,
+        filter 0.2s ease;
+    }
+
+    html[data-house="hufflepuff"] .save-btn {
+      color: #241a02;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .save-status {
+      min-height: 1.8em;
+      margin: 10px 0 0;
+      color: var(--house-glow);
+      font-size: 0.88rem;
+    }
+
+    /* دفترچه‌ی یادداشت */
+    .notebook-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .notebook-toolbar .spacer {
+      flex: 1;
+    }
+
+    .mini-btn {
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #e8e6df;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.25s ease,
+        border-color 0.25s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: color-mix(in srgb, var(--house-main) 12%, transparent);
+    }
+
+    .mini-btn--danger:hover {
+      border-color: rgba(255, 120, 100, 0.6);
+      background: rgba(255, 90, 70, 0.1);
+    }
+
+    .page-indicator {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .notebook-shell {
+      position: relative;
+      margin-inline: 30px;
+    }
+
+    .notebook {
+      opacity: 0.8;
+      transition: opacity 4s linear;
+    }
+
+    .notebook.is-closed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .notebook__page {
+      position: relative;
+      padding: 28px 32px 22px;
+      border-radius: 16px;
+      background-color: #f3ecdd;
+      background-image:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0,
+          transparent 33px,
+          color-mix(in srgb, var(--house-main) 38%, transparent) 34px
+        ),
+        linear-gradient(rgba(246, 241, 231, 0.8), rgba(246, 241, 231, 0.86)),
+        var(--house-pattern);
+      background-size: cover;
+      box-shadow:
+        inset 0 0 0 1px rgba(60, 45, 20, 0.12),
+        inset 0 -18px 30px rgba(90, 70, 30, 0.1),
+        0 24px 44px -18px rgba(0, 0, 0, 0.75);
+    }
+
+    .notebook__page::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 52px;
+      width: 2px;
+      background: color-mix(in srgb, var(--house-main) 35%, transparent);
+      pointer-events: none;
+    }
+
+    .notebook__page textarea {
+      display: block;
+      width: 100%;
+      min-height: 272px;
+      padding: 0;
+      padding-inline-start: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--house-ink);
+      font: inherit;
+      font-size: 1.05rem;
+      line-height: 34px;
+      caret-color: var(--house-main);
+      resize: vertical;
+      unicode-bidi: plaintext;
+    }
+
+    .notebook__page textarea:focus {
+      outline: none;
+    }
+
+    .notebook__page textarea::placeholder {
+      color: color-mix(in srgb, var(--house-ink) 55%, transparent);
+    }
+
+    .notebook__reminder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: end;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed color-mix(in srgb, var(--house-ink) 35%, transparent);
+      color: var(--house-ink);
+      font-size: 0.85rem;
+    }
+
+    .notebook__reminder label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .notebook__reminder input {
+      min-height: 38px;
+      padding: 4px 8px;
+      border: 0;
+      border-bottom: 1px dashed color-mix(in srgb, var(--house-ink) 45%, transparent);
+      background: transparent;
+      color: var(--house-ink);
+      font: inherit;
+      unicode-bidi: plaintext;
+    }
+
+    .notebook__reminder input:focus {
+      outline: none;
+      border-bottom-color: var(--house-main);
+    }
+
+    .notebook__reminder-text {
+      flex: 1 1 220px;
+    }
+
+    .notebook__nav {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--house-main) 45%, transparent);
+      border-radius: 50%;
+      background: rgba(8, 12, 20, 0.72);
+      color: var(--house-glow);
+      opacity: 0.45;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transform: translateY(-50%);
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        background 0.25s ease;
+    }
+
+    .notebook__nav:hover,
+    .notebook__nav:focus-visible {
+      opacity: 1;
+      background: rgba(8, 12, 20, 0.92);
+    }
+
+    .notebook__nav--prev {
+      inset-inline-start: -24px;
+    }
+
+    .notebook__nav--next {
+      inset-inline-end: -24px;
+    }
+
+    .notebook__page.is-next-out {
+      animation: nb-next-out 0.22s ease forwards;
+    }
+
+    .notebook__page.is-next-in {
+      animation: nb-next-in 0.3s ease;
+    }
+
+    .notebook__page.is-prev-out {
+      animation: nb-prev-out 0.22s ease forwards;
+    }
+
+    .notebook__page.is-prev-in {
+      animation: nb-prev-in 0.3s ease;
+    }
+
+    @keyframes nb-next-out {
+      to {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+    }
+
+    @keyframes nb-next-in {
+      from {
+        opacity: 0;
+        transform: translateX(16px);
+      }
+    }
+
+    @keyframes nb-prev-out {
+      to {
+        opacity: 0;
+        transform: translateX(16px);
+      }
+    }
+
+    @keyframes nb-prev-in {
+      from {
+        opacity: 0;
+        transform: translateX(-16px);
+      }
+    }
+
+    .notebook__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .notebook__meta .is-over {
+      color: #ff8a7a;
+      font-weight: 700;
+    }
+
+    .notebook__meta .saved-note {
+      color: var(--house-glow);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 620px) {
+      .profile-main {
+        padding: 104px 0 60px;
+      }
+
+      .profile-card {
+        padding: 22px 18px 24px;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .notebook-shell {
+        margin-inline: 0;
+      }
+
+      .notebook__page {
+        padding: 22px 18px 18px;
+      }
+
+      .notebook__page::before {
+        inset-inline-start: 40px;
+      }
+
+      .notebook__page textarea {
+        min-height: 320px;
+        padding-inline-start: 26px;
+        font-size: 1rem;
+      }
+
+      .notebook__nav {
+        width: 40px;
+        height: 40px;
+      }
+
+      .notebook__nav--prev {
+        inset-inline-start: 6px;
+      }
+
+      .notebook__nav--next {
+        inset-inline-end: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .notebook {
+        transition: none;
+      }
+
+      .notebook__page.is-next-out,
+      .notebook__page.is-next-in,
+      .notebook__page.is-prev-out,
+      .notebook__page.is-prev-in {
+        animation: none;
+      }
+    }
+
+    </style>
+<body>
+  <header class="site-header">
+    <div class="nav-shell">
+      <div class="nav-glass" id="nav-glass">
+        <a class="brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
+          <span class="brand__mark" aria-hidden="true">
+            <!-- نشان ساده‌ی جایگزین، اگر فایل لوگو بارگذاری نشود -->
+            <svg class="brand__fallback" viewBox="0 0 64 72" fill="none">
+              <defs>
+                <clipPath id="crest-shield">
+                  <path d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#crest-shield)">
+                <rect x="7" y="4" width="25" height="30" fill="#672431" />
+                <rect x="32" y="4" width="25" height="30" fill="#173e32" />
+                <rect x="7" y="34" width="25" height="34" fill="#242a34" />
+                <rect x="32" y="34" width="25" height="34" fill="#17304b" />
+              </g>
+              <path
+                d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z"
+                stroke="#d8bc77"
+                stroke-width="2"
+              />
+              <path d="M32 8v57M10 34h44" stroke="#d8bc77" stroke-width="1.2" />
+              <path d="M24 23v25m16-25v25M24 35.5h16" stroke="#f2dfad" stroke-width="3" />
+            </svg>
+
+            <img
+              class="brand__image"
+              src="./assets/hogwarts-crest.png"
+              width="192"
+              height="192"
+              decoding="async"
+              alt=""
+              onerror="this.remove()"
+            />
+          </span>
+
+          <span class="brand__copy">
+            <span class="brand__name">HOGWARTS</span>
+            <span class="brand__subtitle">آکادمی علوم جادویی</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" id="primary-nav" aria-label="منوی اصلی">
+          <a class="has-crescent" href="./index.html">
+            خانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="./watchhouse.html">
+            تماشاخانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="./my-house.html">
+            دانشکده‌ها
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="./index.html#library">
+            کتابخانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="mobile-cta" href="./index.html#world">ماجراجویی را آغاز کن</a>
+        </nav>
+
+        <a class="nav-cta" href="./index.html#world">
+          <span>شروع ماجراجویی</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M19 12H5m6-6-6 6 6 6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="باز و بسته کردن منو"
+          aria-controls="primary-nav"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="profile-main">
+    <div class="profile-wrap">
+      <header class="profile-head">
+        <div class="profile-head__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+            <path d="M20.6 14.2A8.5 8.5 0 1 1 9.8 3.4a7 7 0 1 0 10.8 10.8Z" />
+          </svg>
+        </div>
+        <h1>اطلاعات کاربر</h1>
+        <p>حساب کاربری و اطلاعات شخصی تو؛ هر تغییری که بدهی همین‌جا ذخیره می‌شود.</p>
+        <p class="profile-nohouse" id="noHouseNote" hidden>
+          هنوز گروهت را انتخاب نکرده‌ای؛ برای هماهنگی دفترچه و رنگ‌ها با گروهت، اول
+          <a href="./my-house.html">گروهت را انتخاب کن</a>.
+        </p>
+      </header>
+
+      <section class="profile-card" aria-labelledby="accountTitle">
+        <div class="profile-card__head">
+          <h2 id="accountTitle">اطلاعات حساب</h2>
+          <span class="badge badge--required">اجباری</span>
+        </div>
+
+        <div class="field">
+          <label for="usernameInput">نام کاربری</label>
+          <input
+            id="usernameInput"
+            type="text"
+            dir="ltr"
+            autocomplete="username"
+            inputmode="text"
+            placeholder="harry_potter_7"
+          />
+          <p class="field__hint">
+            فقط حروف لاتین، عدد و آندرلاین؛ بین ۳ تا ۲۴ نویسه. نام کاربری باید برای همه‌ی
+            کاربران یکتا باشد.
+          </p>
+          <p class="field__error" id="usernameError" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="emailInput">ایمیل (بازیابی اطلاعات)</label>
+          <input
+            id="emailInput"
+            type="email"
+            dir="ltr"
+            autocomplete="email"
+            inputmode="email"
+            placeholder="you@example.com"
+          />
+          <p class="field__error" id="emailError" role="alert" hidden></p>
+        </div>
+
+        <button class="google-btn" id="googleLoginBtn" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="10" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>اتصال با حساب گوگل</span>
+        </button>
+        <p class="google-note" id="googleNote" hidden>
+          ورود با گوگل به‌زودی فعال می‌شود؛ تا آن زمان ایمیلی که وارد کنی برای بازیابی
+          اطلاعاتت نگه داشته خواهد شد.
+        </p>
+
+        <div>
+          <button class="save-btn" id="saveAccountBtn" type="button">
+            ذخیرهٔ اطلاعات حساب
+          </button>
+          <p class="save-status" id="accountStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="profile-card" aria-labelledby="personalTitle">
+        <div class="profile-card__head">
+          <h2 id="personalTitle">اطلاعات شخصی</h2>
+          <span class="badge badge--optional">اختیاری</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ageInput">سن</label>
+            <input
+              id="ageInput"
+              type="number"
+              dir="ltr"
+              inputmode="numeric"
+              min="5"
+              max="120"
+              placeholder="21"
+            />
+            <p class="field__error" id="ageError" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <label for="phoneInput">شماره تلفن</label>
+            <input
+              id="phoneInput"
+              type="tel"
+              dir="ltr"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="+98 21 0000 0000"
+            />
+            <p class="field__hint">
+              برای اطلاع از اخبار مهم، اعلان‌های شخصی و بازیابی اطلاعات از طریق شماره تلفن.
+            </p>
+            <p class="field__error" id="phoneError" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="interestsInput">علایق</label>
+          <textarea
+            id="interestsInput"
+            dir="auto"
+            rows="4"
+            placeholder="علایق و چیزهایی که دوست داری…"
+          ></textarea>
+          <p class="field__count" id="interestsCount">۰ / ۲۰۰ کلمه</p>
+          <p class="field__error" id="interestsError" role="alert" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="skillsInput">تخصص‌ها</label>
+          <textarea
+            id="skillsInput"
+            dir="auto"
+            rows="3"
+            placeholder="تخصص‌ها و مهارت‌هایت…"
+          ></textarea>
+          <p class="field__count" id="skillsCount">۰ / ۱۵۰ کلمه</p>
+          <p class="field__error" id="skillsError" role="alert" hidden></p>
+        </div>
+
+        <div>
+          <button class="save-btn" id="savePersonalBtn" type="button">
+            ذخیرهٔ اطلاعات شخصی
+          </button>
+          <p class="save-status" id="personalStatus" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="profile-card" aria-labelledby="notebookTitle">
+        <div class="profile-card__head">
+          <h2 id="notebookTitle">دفترچه‌ی یادداشت و یادآوری شخصی</h2>
+          <span class="badge badge--optional">اختیاری</span>
+        </div>
+
+        <div class="notebook-toolbar">
+          <button class="mini-btn" id="notebookToggleBtn" type="button">
+            باز کردن دفترچه
+          </button>
+          <span class="page-indicator" id="pageIndicator">صفحهٔ ۱ از ۱</span>
+          <span class="spacer"></span>
+          <button class="mini-btn" id="addPageBtn" type="button">صفحهٔ جدید</button>
+          <button class="mini-btn mini-btn--danger" id="deletePageBtn" type="button">
+            حذف صفحه
+          </button>
+        </div>
+
+        <div class="notebook-shell">
+          <div class="notebook is-closed" id="notebook" hidden>
+            <div class="notebook__page" id="notebookPage">
+              <label class="sr-only" for="noteText">متن یادداشت</label>
+              <textarea
+                id="noteText"
+                dir="auto"
+                rows="9"
+                placeholder="یادداشت این صفحه را اینجا بنویسید…"
+              ></textarea>
+
+              <div class="notebook__reminder">
+                <label class="notebook__reminder-text">
+                  یادآوری
+                  <input
+                    id="reminderText"
+                    type="text"
+                    dir="auto"
+                    placeholder="مثلاً: تمرین طلسم، ساعت ۹ شب"
+                  />
+                </label>
+                <label>
+                  زمان یادآوری
+                  <input id="reminderTime" type="datetime-local" dir="ltr" />
+                </label>
+              </div>
+            </div>
+
+            <button
+              class="notebook__nav notebook__nav--prev"
+              id="notePrevBtn"
+              type="button"
+              aria-label="صفحهٔ قبل"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <button
+              class="notebook__nav notebook__nav--next"
+              id="noteNextBtn"
+              type="button"
+              aria-label="صفحهٔ بعد"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="notebook__meta">
+          <span id="noteCount">۰ / ۸۰ کلمه</span>
+          <span id="noteStatus" aria-live="polite"></span>
+        </p>
+        <p class="field__hint">
+          هر صفحه حداکثر ۸۰ کلمه است؛ متن‌های فارسی و انگلیسی روی خطوط صفحه نوشته می‌شوند و
+          یادداشت‌ها به‌صورت خودکار ذخیره می‌شوند.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const navGlass = document.querySelector("#nav-glass");
+    const siteHeader = document.querySelector(".site-header");
+    const menuToggle = document.querySelector(".menu-toggle");
+    const menuLinks = document.querySelectorAll("#primary-nav a");
+
+    function closeMenu() {
+      navGlass.classList.remove("is-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navGlass.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) siteHeader.classList.remove("nav-hidden");
+    });
+
+    menuLinks.forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    /* نوبار هنگام اسکرول به پایین نرم محو و مخفی می‌شود و هنگام اسکرول به بالا برمی‌گردد */
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    function updateNavbarVisibility() {
+      const currentScrollY = window.scrollY;
+
+      if (navGlass.classList.contains("is-open")) {
+        siteHeader.classList.remove("nav-hidden");
+      } else if (currentScrollY > lastScrollY + 5 && currentScrollY > 140) {
+        siteHeader.classList.add("nav-hidden");
+      } else if (currentScrollY < lastScrollY - 5 || currentScrollY <= 140) {
+        siteHeader.classList.remove("nav-hidden");
+      }
+
+      lastScrollY = currentScrollY;
+      scrollTicking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollTicking) {
+          window.requestAnimationFrame(updateNavbarVisibility);
+          scrollTicking = true;
+        }
+      },
+      { passive: true },
+    );
+
+    /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
+    const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
+    const finePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    function playCrescentLight(link, force = false) {
+      if (reducedMotion) return;
+      if (link.classList.contains("crescent-go") && !force) return;
+
+      link.classList.remove("crescent-go", "crescent-reverse");
+      void link.offsetWidth; // راه‌اندازی دوباره‌ی انیمیشن
+      link.classList.toggle("crescent-reverse", Math.random() < 0.5);
+      link.classList.add("crescent-go");
+    }
+
+    crescentLinks.forEach((link) => {
+      const lightPath = link.querySelector(".nav-crescent__light");
+
+      lightPath?.addEventListener("animationend", () => {
+        link.classList.remove("crescent-go", "crescent-reverse");
+      });
+
+      link.addEventListener("click", () => {
+        playCrescentLight(link, true);
+        crescentLinks.forEach((item) => {
+          item.classList.toggle("is-active", item === link);
+        });
+      });
+
+      link.addEventListener("focus", () => playCrescentLight(link));
+
+      if (finePointer) {
+        link.addEventListener("mouseenter", () => playCrescentLight(link));
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 920) closeMenu();
+    });
+      </script>
+
+  <script>
+    /* اعمال رنگ نور گروه ذخیره‌شده روی نوبار */
+    try {
+      var savedHouse = localStorage.getItem("hogwartsMyHouse");
+      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      if (savedHouse && knownHouses.indexOf(savedHouse) !== -1) {
+        document.documentElement.dataset.house = savedHouse;
+      }
+    } catch (error) {}
+  </script>
+  <script>
+    /* ===== اطلاعات کاربر و دفترچه‌ی یادداشت =====
+       درگاه بک‌اند آینده: داده‌ها فعلاً در localStorage با کلیدهای مشخص ذخیره می‌شوند؛
+       بعداً همین نقاط با API (ثبت‌نام، یکتایی نام کاربری، ورود با گوگل و هم‌گام‌سازی) جایگزین می‌شوند. */
+    (function () {
+      var PROFILE_KEY = "hogwartsUserProfile";
+      var TAKEN_KEY = "hogwartsTakenUsernames";
+      var PAGES_KEY = "hogwartsNotebookPages";
+      var RESERVED_USERNAMES = [
+        "admin", "hogwarts", "support", "teacher", "staff", "root",
+        "me", "user", "null", "test", "harry", "potter", "dumbledore",
+      ];
+
+      function $(id) { return document.getElementById(id); }
+      function faNum(n) { return Number(n).toLocaleString("fa-IR"); }
+      function countWords(value) {
+        var t = (value || "").trim();
+        return t ? t.split(/\s+/).length : 0;
+      }
+      // پاک‌سازی متن چسبانده‌شده از سایت‌های دیگر: حذف نویسه‌های کنترلی و نامرئی اضافی (نیم‌فاصله حفظ می‌شود)
+      function sanitizeText(value) {
+        return (value || "")
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u200E\u200F\u202A-\u202E\u2060\uFEFF]/g, "")
+          .replace(/\r\n?/g, "\n");
+      }
+      function attachPasteCleaner(el) {
+        el.addEventListener("paste", function (event) {
+          var raw = event.clipboardData && event.clipboardData.getData("text");
+          if (!raw) return;
+          event.preventDefault();
+          var cleaned = sanitizeText(raw);
+          var start = el.selectionStart || 0;
+          var end = el.selectionEnd || 0;
+          el.setRangeText(cleaned, start, end, "end");
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      }
+      function storeGetJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return parsed === null || parsed === undefined ? fallback : parsed;
+        } catch (error) { return fallback; }
+      }
+      function storeSetJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
+      }
+      function setError(id, message) {
+        var el = $(id);
+        if (!el) return;
+        el.textContent = message || "";
+        el.hidden = !message;
+      }
+      function showStatus(id, message) {
+        var el = $(id);
+        if (el) el.textContent = message || "";
+      }
+
+      /* اطلاع از انتخاب‌نشدن گروه (برای هماهنگی رنگ‌ها) */
+      var savedHouse = null;
+      try { savedHouse = localStorage.getItem("hogwartsMyHouse"); } catch (error) {}
+      if (!savedHouse) $("noHouseNote").hidden = false;
+
+      /* ---------- اطلاعات ذخیره‌شده ---------- */
+      var profile = storeGetJSON(PROFILE_KEY, {});
+
+      var usernameInput = $("usernameInput");
+      var emailInput = $("emailInput");
+      var ageInput = $("ageInput");
+      var phoneInput = $("phoneInput");
+      var interestsInput = $("interestsInput");
+      var skillsInput = $("skillsInput");
+
+      usernameInput.value = profile.username || "";
+      emailInput.value = profile.email || "";
+      ageInput.value = profile.age || "";
+      phoneInput.value = profile.phone || "";
+      interestsInput.value = profile.interests || "";
+      skillsInput.value = profile.skills || "";
+
+      attachPasteCleaner(interestsInput);
+      attachPasteCleaner(skillsInput);
+
+      function updateCount(input, countEl, limit) {
+        var words = countWords(input.value);
+        countEl.textContent = faNum(words) + " / " + faNum(limit) + " کلمه";
+        countEl.classList.toggle("is-over", words > limit);
+        return words;
+      }
+      function refreshTextCounters() {
+        updateCount(interestsInput, $("interestsCount"), 200);
+        updateCount(skillsInput, $("skillsCount"), 150);
+      }
+      interestsInput.addEventListener("input", refreshTextCounters);
+      skillsInput.addEventListener("input", refreshTextCounters);
+      refreshTextCounters();
+
+      function getTakenUsernames() {
+        var list = storeGetJSON(TAKEN_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+      function isUsernameTaken(name, ownUsername) {
+        var target = name.toLowerCase();
+        var own = (ownUsername || "").toLowerCase();
+        return getTakenUsernames().some(function (item) {
+          return typeof item === "string" && item.toLowerCase() === target && target !== own;
+        });
+      }
+      function registerUsername(name) {
+        var list = getTakenUsernames();
+        var exists = list.some(function (item) {
+          return typeof item === "string" && item.toLowerCase() === name.toLowerCase();
+        });
+        if (!exists) {
+          list.push(name);
+          storeSetJSON(TAKEN_KEY, list);
+        }
+      }
+
+      /* ---------- ورود با گوگل (درگاه آینده) ---------- */
+      // TODO backend: اتصال واقعی ورود با گوگل (Google Identity Services) در همین نقطه قرار می‌گیرد.
+      $("googleLoginBtn").addEventListener("click", function () {
+        $("googleNote").hidden = false;
+      });
+
+      /* ---------- ذخیره‌ی اطلاعات حساب (اجباری) ---------- */
+      $("saveAccountBtn").addEventListener("click", function () {
+        var username = usernameInput.value.trim();
+        var email = emailInput.value.trim();
+        var valid = true;
+
+        if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+          setError("usernameError", "نام کاربری باید بین ۳ تا ۲۴ نویسه و فقط شامل حروف لاتین، عدد و آندرلاین باشد.");
+          valid = false;
+        } else if (RESERVED_USERNAMES.indexOf(username.toLowerCase()) !== -1) {
+          setError("usernameError", "این نام کاربری رزرو شده است و نمی‌توان از آن استفاده کرد.");
+          valid = false;
+        } else if (isUsernameTaken(username, profile.username)) {
+          setError("usernameError", "این نام کاربری قبلاً گرفته شده است؛ یک نام یکتای دیگر انتخاب کنید.");
+          valid = false;
+        } else {
+          setError("usernameError", "");
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          setError("emailError", "یک ایمیل معتبر وارد کنید؛ این ایمیل برای بازیابی اطلاعات استفاده می‌شود.");
+          valid = false;
+        } else {
+          setError("emailError", "");
+        }
+
+        if (!valid) { showStatus("accountStatus", ""); return; }
+
+        profile.username = username;
+        profile.email = email;
+        storeSetJSON(PROFILE_KEY, profile);
+        registerUsername(username);
+        showStatus("accountStatus", "اطلاعات حساب ذخیره شد.");
+      });
+
+      /* ---------- ذخیره‌ی اطلاعات شخصی (اختیاری) ---------- */
+      function normalizePhone(value) {
+        var faDigits = "۰۱۲۳۴۵۶۷۸۹";
+        var arDigits = "٠١٢٣٤٥٦٧٨٩";
+        var out = (value || "").replace(/[۰-۹]/g, function (ch) { return faDigits.indexOf(ch); })
+          .replace(/[٠-٩]/g, function (ch) { return arDigits.indexOf(ch); });
+        return out.replace(/[\s-]/g, "");
+      }
+
+      $("savePersonalBtn").addEventListener("click", function () {
+        var valid = true;
+
+        var ageRaw = ageInput.value.trim();
+        var age = ageRaw === "" ? "" : parseInt(ageRaw, 10);
+        if (ageRaw !== "" && (isNaN(age) || age < 5 || age > 120)) {
+          setError("ageError", "سن باید عددی بین ۵ تا ۱۲۰ باشد (یا خالی بماند).");
+          valid = false;
+        } else setError("ageError", "");
+
+        var phone = normalizePhone(phoneInput.value);
+        if (phone !== "" && !/^\+?\d{7,15}$/.test(phone)) {
+          setError("phoneError", "شماره تلفن معتبر نیست؛ می‌توانی با کد کشور و بدون فاصله بنویسی.");
+          valid = false;
+        } else setError("phoneError", "");
+
+        if (countWords(interestsInput.value) > 200) {
+          setError("interestsError", "علایق نباید بیشتر از ۲۰۰ کلمه باشد.");
+          valid = false;
+        } else setError("interestsError", "");
+
+        if (countWords(skillsInput.value) > 150) {
+          setError("skillsError", "تخصص‌ها نباید بیشتر از ۱۵۰ کلمه باشند.");
+          valid = false;
+        } else setError("skillsError", "");
+
+        if (!valid) { showStatus("personalStatus", ""); return; }
+
+        profile.age = age;
+        profile.phone = phone;
+        profile.interests = interestsInput.value;
+        profile.skills = skillsInput.value;
+        storeSetJSON(PROFILE_KEY, profile);
+        showStatus("personalStatus", "اطلاعات شخصی ذخیره شد.");
+      });
+
+      /* ---------- دفترچه‌ی یادداشت و یادآوری ---------- */
+      var notebook = $("notebook");
+      var notebookPage = $("notebookPage");
+      var noteText = $("noteText");
+      var reminderText = $("reminderText");
+      var reminderTime = $("reminderTime");
+      var noteCount = $("noteCount");
+      var noteStatus = $("noteStatus");
+      var pageIndicator = $("pageIndicator");
+      var toggleBtn = $("notebookToggleBtn");
+      attachPasteCleaner(noteText);
+      attachPasteCleaner(reminderText);
+
+      var pages = storeGetJSON(PAGES_KEY, []);
+      if (!Array.isArray(pages) || pages.length === 0) {
+        pages = [{ text: "", reminder: "", time: "" }];
+      }
+      pages = pages.map(function (page) {
+        return {
+          text: (page && page.text) || "",
+          reminder: (page && page.reminder) || "",
+          time: (page && page.time) || "",
+        };
+      });
+      var currentPage = 0;
+      var notebookOpen = false;
+      var saveTimer = null;
+
+      function persistCurrent() {
+        pages[currentPage] = {
+          text: noteText.value,
+          reminder: reminderText.value,
+          time: reminderTime.value,
+        };
+      }
+      function savePages(withStatus) {
+        storeSetJSON(PAGES_KEY, pages);
+        if (withStatus) showStatus("noteStatus", "ذخیره شد.");
+      }
+      function scheduleAutosave() {
+        if (saveTimer) window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(function () {
+          if (countWords(noteText.value) > 80) {
+            showStatus("noteStatus", "این صفحه بیش از ۸۰ کلمه دارد و تغییرات جدید ذخیره نمی‌شود.");
+            return;
+          }
+          persistCurrent();
+          savePages(false);
+          showStatus("noteStatus", "ذخیره شد.");
+        }, 700);
+      }
+      function updateNoteCount() {
+        var words = countWords(noteText.value);
+        noteCount.textContent = faNum(words) + " / " + faNum(80) + " کلمه";
+        noteCount.classList.toggle("is-over", words > 80);
+        return words;
+      }
+      function renderPage() {
+        var page = pages[currentPage];
+        noteText.value = page.text;
+        reminderText.value = page.reminder;
+        reminderTime.value = page.time;
+        pageIndicator.textContent =
+          "صفحهٔ " + faNum(currentPage + 1) + " از " + faNum(pages.length);
+        $("notePrevBtn").disabled = currentPage <= 0;
+        $("noteNextBtn").disabled = currentPage >= pages.length - 1;
+        updateNoteCount();
+      }
+      function flipTo(index) {
+        if (index < 0 || index >= pages.length || index === currentPage) return;
+        if (updateNoteCount() > 80) {
+          showStatus("noteStatus", "این صفحه بیش از ۸۰ کلمه دارد؛ برای ورق زدن آن را کوتاه کنید.");
+          return;
+        }
+        persistCurrent();
+        savePages(false);
+        var goingNext = index > currentPage;
+        notebookPage.classList.add(goingNext ? "is-next-out" : "is-prev-out");
+        window.setTimeout(function () {
+          currentPage = index;
+          renderPage();
+          notebookPage.classList.remove("is-next-out", "is-prev-out");
+          notebookPage.classList.add(goingNext ? "is-next-in" : "is-prev-in");
+          window.setTimeout(function () {
+            notebookPage.classList.remove("is-next-in", "is-prev-in");
+          }, 320);
+        }, 220);
+      }
+      $("notePrevBtn").addEventListener("click", function () { flipTo(currentPage - 1); });
+      $("noteNextBtn").addEventListener("click", function () { flipTo(currentPage + 1); });
+
+      $("addPageBtn").addEventListener("click", function () {
+        if (pages.length >= 20) {
+          showStatus("noteStatus", "حداکثر ۲۰ صفحه می‌توانی داشته باشی.");
+          return;
+        }
+        if (updateNoteCount() > 80) {
+          showStatus("noteStatus", "این صفحه بیش از ۸۰ کلمه دارد؛ اول آن را کوتاه کن.");
+          return;
+        }
+        persistCurrent();
+        pages.push({ text: "", reminder: "", time: "" });
+        savePages(false);
+        var target = pages.length - 1;
+        notebookPage.classList.add("is-next-out");
+        window.setTimeout(function () {
+          currentPage = target;
+          renderPage();
+          notebookPage.classList.remove("is-next-out");
+          notebookPage.classList.add("is-next-in");
+          window.setTimeout(function () { notebookPage.classList.remove("is-next-in"); }, 320);
+          showStatus("noteStatus", "صفحهٔ جدید اضافه شد.");
+        }, 220);
+      });
+
+      $("deletePageBtn").addEventListener("click", function () {
+        if (pages.length <= 1) {
+          showStatus("noteStatus", "آخرین صفحه را نمی‌توان حذف کرد.");
+          return;
+        }
+        if (!window.confirm("این صفحه و یادداشت‌هایش حذف شود؟")) return;
+        pages.splice(currentPage, 1);
+        if (currentPage >= pages.length) currentPage = pages.length - 1;
+        savePages(false);
+        renderPage();
+        showStatus("noteStatus", "صفحه حذف شد.");
+      });
+
+      noteText.addEventListener("input", function () {
+        updateNoteCount();
+        scheduleAutosave();
+      });
+      reminderText.addEventListener("input", scheduleAutosave);
+      reminderTime.addEventListener("change", scheduleAutosave);
+
+      toggleBtn.addEventListener("click", function () {
+        if (!notebookOpen) {
+          notebook.hidden = false;
+          renderPage();
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              notebook.classList.remove("is-closed");
+            });
+          });
+          toggleBtn.textContent = "بستن دفترچه";
+          notebookOpen = true;
+        } else {
+          notebook.classList.add("is-closed");
+          toggleBtn.textContent = "باز کردن دفترچه";
+          notebookOpen = false;
+          window.setTimeout(function () {
+            if (!notebookOpen) notebook.hidden = true;
+          }, 4000);
+        }
+      });
+
+      renderPage();
+    })();
+  </script>
+</body>
+</html>
