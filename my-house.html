@@ -1677,6 +1677,78 @@
       }
     }
 
+    
+    /* تم نوبار بر اساس گروه کاربر: بدنه‌ی شیشه‌ای، حاشیه، هاله‌ی نور، لینک فعال و دکمه‌ی CTA */
+    html[data-house] .nav-glass {
+      border-color: var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: rgba(7, 11, 20, 0.52);
+      background:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--house-main) 16%, transparent),
+          color-mix(in srgb, var(--house-main) 7%, transparent)
+        ),
+        rgba(7, 11, 20, 0.52);
+      box-shadow:
+        0 14px 38px -12px color-mix(in srgb, var(--house-main) 55%, transparent),
+        0 12px 36px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 color-mix(in srgb, var(--house-glow) 18%, transparent);
+    }
+
+    html[data-house] .brand__image {
+      filter: drop-shadow(0 2px 9px color-mix(in srgb, var(--house-glow) 45%, transparent));
+    }
+
+    html[data-house] .nav-links a.is-active {
+      color: var(--house-glow);
+    }
+
+    html[data-house] .nav-links a:not(.mobile-cta):focus-visible {
+      outline-color: var(--house-main);
+      outline-color: color-mix(in srgb, var(--house-main) 65%, transparent);
+    }
+
+    html[data-house] .nav-cta {
+      border-color: var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 60%, transparent);
+      background: color-mix(in srgb, var(--house-main) 14%, transparent);
+      color: var(--house-glow);
+    }
+
+    html[data-house] .nav-crescent__base {
+      stroke: var(--house-main);
+      stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);
+    }
+
+    html[data-house] .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 68%, transparent);
+    }
+
+    @media (max-width: 920px) {
+      html[data-house] .nav-glass {
+        background: rgba(7, 11, 20, 0.42);
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--house-main) 16%, transparent),
+            color-mix(in srgb, var(--house-main) 7%, transparent)
+          ),
+          rgba(7, 11, 20, 0.42);
+      }
+
+      html[data-house] .nav-glass.is-open {
+        background: rgba(8, 13, 23, 0.62);
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--house-main) 16%, transparent),
+            color-mix(in srgb, var(--house-main) 7%, transparent)
+          ),
+          rgba(8, 13, 23, 0.62);
+      }
+    }
+
     </style>
 </head>
 
