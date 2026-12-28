@@ -1851,15 +1851,18 @@
     }
 
     .house-dashboard__grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 22px;
+      justify-content: center;
+      align-items: flex-start;
     }
 
     .dash-card {
       position: relative;
       display: block;
       aspect-ratio: 1 / 1;
+      min-width: 220px;
       overflow: hidden;
       border: 1px solid color-mix(in srgb, var(--house-main) 38%, transparent);
       border-radius: 50%;
@@ -1890,6 +1893,11 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
+    }
+
+    /* کارت history-house: دایره‌ای و بدون border (هاور همانند کارت اطلاعات من) */
+    .dash-card--history {
+      border: none;
     }
 
     .dash-card__img img {
@@ -1987,7 +1995,6 @@
 
     @media (max-width: 620px) {
       .house-dashboard__grid {
-        grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
         gap: 14px;
       }
 
@@ -2819,6 +2826,14 @@
           imgByHouse: "about-me.webp",
           alt: "کتابخانه و فضای مطالعه",
         },
+        {
+          id: "history-house",
+          title: "تاریخچه",
+          href: "./history-house.html",
+          imgByHouse: "history-house.webp",
+          alt: "تاریخچه گروه",
+          cardClass: "dash-card--history",
+        },
       ];
 
       var grid = document.getElementById("dashboardGrid");
@@ -2832,7 +2847,7 @@
 
       DASHBOARD_SECTIONS.forEach(function (section) {
         var card = document.createElement("a");
-        card.className = "dash-card";
+        card.className = "dash-card" + (section.cardClass ? " " + section.cardClass : "");
         card.href =
           section.href + (currentHouseKey ? "?house=" + currentHouseKey : "");
         dashboardLinks.push({ section: section, card: card });

@@ -1,0 +1,2328 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="تاریخچه | تماشاخانه‌ی هاگوارتز" />
+  <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
+  <link rel="apple-touch-icon" href="./assets/hogwarts-crest.png" />
+  <title>تاریخچه | تماشاخانه‌ی هاگوارتز</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=UnifrakturMaguntia:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #070a12;
+      --navy: #101a2b;
+      --silver: #e5e8ef;
+      --muted: #aeb7c7;
+      --gold: #e8ca82;
+      --gold-bright: #fff0b5;
+      --line: rgba(225, 232, 243, 0.14);
+    }
+
+    @property --orbit-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 92px;
+      background-color: #04060b;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background-color: #04060b;
+      color: var(--silver);
+      font-family: "Vazirmatn", system-ui, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    ::selection {
+      background: rgba(232, 202, 130, 0.3);
+      color: #fff;
+    }
+
+    /* نوبار شیشه‌ای */
+    .site-header {
+      position: fixed;
+      z-index: 20;
+      inset-inline: 0;
+      top: 14px;
+      padding-inline: 0;
+      transition:
+        opacity 0.35s ease,
+        transform 0.35s ease,
+        visibility 0.35s ease;
+    }
+
+    .site-header.nav-hidden {
+      opacity: 0;
+      transform: translateY(calc(-100% - 24px));
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .nav-shell {
+      width: min(1320px, 84%);
+      margin-inline: auto;
+    }
+
+    .nav-glass {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 62px;
+      padding: 0 14px;
+      border: 1px solid rgba(225, 232, 243, 0.1);
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.52);
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      backdrop-filter: blur(12px) saturate(150%);
+    }
+
+    /* خط باریک و نور زرد چرخان */
+    .nav-glass::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      inset: -2px;
+      padding: 2px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--orbit-angle),
+        transparent 0deg 344deg,
+        rgba(255, 214, 126, 0.05) 350deg,
+        rgba(255, 214, 126, 0.45) 356deg,
+        var(--gold-bright) 359deg,
+        transparent 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 3px rgba(255, 213, 115, 0.55));
+      animation:
+        border-orbit 7s linear infinite,
+        border-twinkle 1.8s ease-in-out infinite;
+    }
+
+    @keyframes border-orbit {
+      to {
+        --orbit-angle: 360deg;
+      }
+    }
+
+    @keyframes border-twinkle {
+      0%,
+      100% {
+        opacity: 0.52;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .nav-glass > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 9px;
+      min-width: 164px;
+    }
+
+    .brand__mark {
+      position: relative;
+      display: grid;
+      width: 36px;
+      height: 39px;
+      flex: 0 0 auto;
+      place-items: center;
+    }
+
+    .brand__fallback,
+    .brand__image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand__image {
+      filter: drop-shadow(0 2px 9px rgba(232, 202, 130, 0.18));
+    }
+
+    .brand__copy {
+      display: grid;
+      gap: 3px;
+    }
+
+    .brand__name {
+      direction: ltr;
+      color: #f2ead6;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      line-height: 1;
+    }
+
+    .brand__subtitle {
+      color: #aeb6c5;
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(20px, 2.4vw, 34px);
+    }
+
+    .nav-links a:not(.mobile-cta) {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding-block: 4px;
+      color: rgba(229, 232, 239, 0.74);
+      font-size: 0.83rem;
+      transition: color 180ms ease;
+    }
+
+    .nav-links a.mobile-cta {
+      display: none;
+    }
+
+    .nav-links a:not(.mobile-cta):hover,
+    .nav-links a.is-active {
+      color: #fff;
+    }
+
+    .nav-links a:not(.mobile-cta):focus-visible {
+      border-radius: 999px;
+      outline: 1px solid rgba(232, 202, 130, 0.6);
+      outline-offset: 5px;
+    }
+
+    /* هلال باریک زیر نام بخش‌ها؛ نور روی آن از چپ به راست یا برعکس حرکت می‌کند */
+    .nav-crescent {
+      display: block;
+      width: 40px;
+      height: 10px;
+      overflow: visible;
+      opacity: 0.5;
+      transform: scaleX(0.92);
+      transition:
+        opacity 220ms ease,
+        transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .nav-links a:not(.mobile-cta):hover .nav-crescent,
+    .nav-links a:not(.mobile-cta):focus-visible .nav-crescent,
+    .nav-links a.is-active .nav-crescent {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .nav-crescent__base {
+      fill: none;
+      stroke: rgba(232, 202, 130, 0.34);
+      stroke-width: 0.75;
+      stroke-linecap: round;
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: rgba(232, 202, 130, 0.55);
+    }
+
+    .nav-crescent__light {
+      fill: none;
+      stroke: #ffe9a8;
+      stroke-width: 1.05;
+      stroke-linecap: round;
+      stroke-dasharray: 16 84;
+      stroke-dashoffset: 16;
+      opacity: 0;
+      filter:
+        drop-shadow(0 0 2px rgba(255, 214, 126, 0.85))
+        drop-shadow(0 0 5px rgba(255, 190, 90, 0.35));
+    }
+
+    .nav-links a.crescent-go .nav-crescent__light {
+      opacity: 1;
+      animation: crescent-travel 0.75s cubic-bezier(0.45, 0, 0.25, 1) backwards;
+    }
+
+    .nav-links a.crescent-go.crescent-reverse .nav-crescent__light {
+      animation-direction: reverse;
+    }
+
+    @keyframes crescent-travel {
+      from {
+        stroke-dashoffset: 16;
+      }
+      to {
+        stroke-dashoffset: -84;
+      }
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 0 15px;
+      border: 1px solid rgba(232, 202, 130, 0.38);
+      border-radius: 999px;
+      background: rgba(232, 202, 130, 0.07);
+      color: #f2e4bf;
+      font-size: 0.79rem;
+      transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 225, 153, 0.8);
+      background: rgba(232, 202, 130, 0.16);
+    }
+
+    .nav-cta svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .menu-toggle,
+    .mobile-cta {
+      display: none;
+    }
+
+    /* هیرو */
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      aspect-ratio: 33 / 10;
+      min-height: 430px;
+      align-items: center;
+      overflow: hidden;
+      background: #050810;
+    }
+
+    .hero__media {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      background-color: #0c1421;
+    }
+
+    .hero__image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* دسکتاپ: تقریباً کل عرض پانوراما دیده می‌شود و فقط کراپ کوچکی از لبه‌ی راست می‌خورد؛ قلعه در جای طبیعیِ سمت چپ قاب می‌ماند */
+      object-position: 0% 50%;
+      filter: saturate(0.84) contrast(1.07);
+    }
+
+    /* مرکز روشن‌تر و اطراف تیره‌تر؛ قلعه نقطه‌ی توجه می‌ماند */
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 56% 72% at 52% 46%,
+          rgba(5, 8, 16, 0.02) 0%,
+          rgba(5, 8, 16, 0.12) 35%,
+          rgba(5, 8, 16, 0.58) 73%,
+          rgba(3, 6, 12, 0.97) 100%
+        ),
+        linear-gradient(
+          270deg,
+          rgba(4, 7, 14, 0.82) 0%,
+          rgba(4, 7, 14, 0.48) 27%,
+          transparent 65%
+        ),
+        linear-gradient(
+          0deg,
+          #050810 0%,
+          rgba(5, 8, 16, 0) 28%,
+          rgba(5, 8, 16, 0.32) 100%
+        );
+    }
+
+    /* مه‌ی مشکی غلیظ پایین هیرو در دسکتاپ/ویندوز؛ هیرو را نرم به بدنه‌ی سایت وصل می‌کند */
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      right: -3%;
+      bottom: -2%;
+      left: -3%;
+      height: 46%;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 55% 95% at 16% 102%,
+          rgba(2, 4, 8, 0.92) 0%,
+          rgba(2, 4, 8, 0.5) 46%,
+          transparent 76%
+        ),
+        radial-gradient(
+          ellipse 62% 105% at 55% 112%,
+          rgba(3, 5, 10, 0.95) 0%,
+          rgba(3, 5, 10, 0.52) 50%,
+          transparent 80%
+        ),
+        radial-gradient(
+          ellipse 52% 90% at 88% 102%,
+          rgba(2, 4, 8, 0.9) 0%,
+          transparent 72%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(2, 4, 8, 0.97) 0%,
+          rgba(2, 4, 8, 0.62) 36%,
+          transparent 80%
+        );
+      filter: blur(7px);
+      animation: hero-fog-drift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes hero-fog-drift {
+      from {
+        transform: translateX(-1.4%);
+      }
+      to {
+        transform: translateX(1.4%);
+      }
+    }
+
+    /* کانتینر هیرو هم‌عرض کانتینر نوبار است تا لبه‌های بلوک متن و راهنمای اسکرول با لبه‌های نوبار هم‌تراز شوند */
+    .hero__inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 20px;
+      width: min(1320px, 84%);
+      height: 100%;
+      margin-inline: auto;
+      padding-block: 96px 52px;
+    }
+
+    .hero__copy {
+      align-self: center;
+      width: clamp(340px, 30%, 560px);
+      text-align: center;
+    }
+
+    .hero__title {
+      margin: 0;
+      color: #f3f2ee;
+      font-size: clamp(3rem, 5.2vw, 4.6rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+      text-shadow: 0 4px 36px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero__title span {
+      color: var(--gold);
+      text-shadow: 0 0 32px rgba(232, 202, 130, 0.16);
+    }
+
+    .hero__description {
+      max-width: 500px;
+      margin: 16px auto 0;
+      color: rgba(226, 231, 239, 0.78);
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 2.05;
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 24px;
+    }
+
+    .button-primary,
+    .button-secondary {
+      display: inline-flex;
+      min-height: 51px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      transition:
+        transform 180ms ease,
+        background 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .button-primary {
+      padding: 0 22px;
+      background: linear-gradient(135deg, #f0d995, #cbaa61);
+      box-shadow: 0 8px 28px rgba(185, 145, 64, 0.16);
+      color: #17150f;
+      font-weight: 600;
+    }
+
+    .button-primary:hover,
+    .button-secondary:hover {
+      transform: translateY(-2px);
+    }
+
+    .button-primary svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .button-secondary {
+      padding: 0 17px;
+      border: 1px solid rgba(223, 230, 240, 0.18);
+      background: rgba(7, 11, 19, 0.22);
+      color: #e2e5eb;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .button-secondary:hover {
+      border-color: rgba(232, 202, 130, 0.5);
+      background: rgba(7, 11, 19, 0.45);
+    }
+
+    .hero__scroll {
+      display: flex;
+      flex: 0 0 auto;
+      align-self: center;
+      align-items: center;
+      gap: 9px;
+      color: rgba(226, 231, 239, 0.64);
+      font-size: 0.75rem;
+    }
+
+    .hero__scroll svg {
+      width: 16px;
+      height: 16px;
+      color: var(--gold);
+      animation: scroll-hint 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scroll-hint {
+      0%,
+      100% {
+        transform: translateY(-2px);
+      }
+      50% {
+        transform: translateY(4px);
+      }
+    }
+
+    /* پیش‌نمایش ساده‌ی بخش‌هایی که بعداً توسعه پیدا می‌کنند */
+    .world-preview {
+      position: relative;
+      overflow: hidden;
+      padding: 94px 0 106px;
+      background-color: #04060b;
+    }
+
+    .world-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(232, 202, 130, 0.38),
+        transparent
+      );
+    }
+
+    .world-preview__inner {
+      position: relative;
+      width: min(1200px, calc(100% - 56px));
+      margin-inline: auto;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 29px;
+    }
+
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      color: var(--gold);
+      font-size: 0.79rem;
+    }
+
+    .section-kicker::before {
+      content: "";
+      width: 23px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      color: #f0f1f4;
+      font-size: clamp(1.65rem, 3vw, 2.4rem);
+      font-weight: 500;
+    }
+
+    .section-heading p {
+      max-width: 430px;
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.9;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .preview-card {
+      position: relative;
+      display: flex;
+      min-height: 270px;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px;
+      border: 1px solid rgba(225, 232, 243, 0.14);
+      border-radius: 22px;
+      background-color: #111827;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(5, 8, 15, 0.11) 0%,
+          rgba(5, 8, 15, 0.23) 37%,
+          rgba(5, 8, 15, 0.91) 100%
+        ),
+        var(--card-image);
+      background-position: center;
+      background-size: cover;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.2);
+      transition:
+        transform 250ms ease,
+        border-color 250ms ease;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232, 202, 130, 0.42);
+    }
+
+    .preview-card__status {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid rgba(235, 239, 245, 0.16);
+      border-radius: 999px;
+      background: rgba(5, 8, 15, 0.48);
+      color: #e8e9ed;
+      font-size: 0.72rem;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .preview-card__status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(232, 202, 130, 0.8);
+    }
+
+    .preview-card__content span {
+      color: #e1cf9e;
+      direction: ltr;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+    }
+
+    .preview-card__content h3 {
+      margin: 7px 0 4px;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+
+    .preview-card__content p {
+      margin: 0;
+      color: rgba(232, 235, 241, 0.77);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 920px) {
+      .site-header {
+        top: 10px;
+        padding-inline: 0;
+      }
+
+      .nav-shell {
+        width: min(1320px, 88%);
+      }
+
+      .nav-glass {
+        min-height: 60px;
+        padding-inline: 12px;
+        border-radius: 999px;
+        background: rgba(7, 11, 20, 0.42);
+      }
+
+      .nav-links,
+      .nav-cta {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-content: center;
+        gap: 5px;
+        border: 1px solid rgba(225, 232, 243, 0.14);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.04);
+        color: #fff;
+        cursor: pointer;
+      }
+
+      .menu-toggle span {
+        display: block;
+        width: 17px;
+        height: 1px;
+        background: #e6d5a6;
+        transition:
+          transform 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .nav-glass.is-open .menu-toggle span:first-child {
+        transform: translateY(3px) rotate(45deg);
+      }
+
+      .nav-glass.is-open .menu-toggle span:last-child {
+        transform: translateY(-3px) rotate(-45deg);
+      }
+
+      .nav-glass.is-open .nav-links {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 11px);
+        right: 0;
+        left: 0;
+        display: flex;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 3px;
+        padding: 10px;
+        border: 1px solid rgba(225, 232, 243, 0.14);
+        border-radius: 17px;
+        background: rgba(8, 13, 23, 0.62);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+        -webkit-backdrop-filter: blur(12px) saturate(150%);
+        backdrop-filter: blur(12px) saturate(150%);
+      }
+
+      .nav-glass.is-open .nav-links a {
+        align-items: flex-start;
+        gap: 0;
+        padding: 12px 13px;
+        border-radius: 10px;
+      }
+
+      .nav-glass.is-open .nav-links a:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .nav-glass.is-open .nav-links .nav-crescent {
+        visibility: hidden;
+      }
+
+      .nav-glass.is-open .nav-links a.is-active .nav-crescent,
+      .nav-glass.is-open .nav-links a.crescent-go .nav-crescent,
+      .nav-glass.is-open .nav-links a:focus-visible .nav-crescent {
+        visibility: visible;
+      }
+
+      .nav-glass.is-open .nav-links .mobile-cta {
+        display: block;
+        margin-top: 5px;
+        background: linear-gradient(135deg, #f0d995, #cbaa61);
+        color: #17150f;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .hero {
+        aspect-ratio: auto;
+        min-height: 560px;
+      }
+
+      .hero::after {
+        display: none;
+      }
+
+      .hero__inner {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-end;
+        gap: 20px;
+        width: min(1320px, 88%);
+        height: auto;
+        min-height: 100%;
+        margin-inline: auto;
+      }
+
+      .hero__copy {
+        align-self: center;
+        width: min(560px, 88%);
+      }
+
+      .hero__scroll {
+        align-self: center;
+      }
+
+      .hero__copy {
+        max-width: 520px;
+      }
+
+    }
+
+    @media (max-width: 620px) {
+      .site-header {
+        padding-inline: 0;
+      }
+
+      .nav-shell {
+        width: 92%;
+      }
+
+      .nav-glass {
+        min-height: 56px;
+        padding-inline: 10px;
+      }
+
+      .brand {
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand__mark {
+        width: 33px;
+        height: 36px;
+      }
+
+      .brand__name {
+        font-size: 0.82rem;
+      }
+
+      .brand__subtitle {
+        font-size: 0.61rem;
+      }
+
+      .hero {
+        min-height: max(660px, 90svh);
+        align-items: flex-end;
+      }
+
+      .hero__image {
+        object-position: 50% 30%;
+      }
+
+      .hero::before {
+        background:
+          radial-gradient(
+            ellipse 82% 52% at 52% 33%,
+            rgba(5, 8, 16, 0.02) 0%,
+            rgba(5, 8, 16, 0.2) 48%,
+            rgba(5, 8, 16, 0.67) 100%
+          ),
+          linear-gradient(
+            0deg,
+            rgba(4, 7, 14, 0.98) 0%,
+            rgba(4, 7, 14, 0.7) 36%,
+            rgba(4, 7, 14, 0.06) 78%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(4, 7, 14, 0.46) 0%,
+            transparent 24%
+          );
+      }
+
+      .hero__inner {
+        width: 92%;
+        margin-inline: auto;
+        padding-block: 132px 96px;
+      }
+
+      .hero__copy {
+        align-self: center;
+        width: 100%;
+      }
+
+      .hero__title {
+        font-size: clamp(3rem, 13.5vw, 4.5rem);
+        line-height: 1.22;
+      }
+
+      .hero__description {
+        margin-top: 16px;
+        font-size: 0.9rem;
+        line-height: 1.95;
+      }
+
+      .hero__actions {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 23px;
+      }
+
+      .button-primary,
+      .button-secondary {
+        width: 100%;
+        min-height: 49px;
+      }
+
+      .hero__scroll {
+        bottom: 20px;
+        font-size: 0.69rem;
+      }
+
+      .world-preview {
+        padding: 72px 0 78px;
+      }
+
+      .world-preview__inner {
+        width: calc(100% - 36px);
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 11px;
+        margin-bottom: 21px;
+      }
+
+      .section-heading p {
+        font-size: 0.84rem;
+      }
+
+      .preview-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .preview-card {
+        min-height: 230px;
+        padding: 18px;
+        border-radius: 18px;
+      }
+    }
+
+    /* پنجره‌های کوتاه و لنداسکیپ: هیرو فشرده‌تر می‌شود تا متن و دکمه‌ها بیرون نزنند */
+    @media (max-height: 560px) and (min-width: 621px) {
+      .hero__inner {
+        padding-block: 92px 40px;
+      }
+
+      .hero__title {
+        font-size: clamp(2.4rem, 10vh, 3.8rem);
+        line-height: 1.08;
+      }
+
+      .hero__description {
+        line-height: 1.8;
+      }
+
+      .hero__actions {
+        margin-top: 18px;
+      }
+
+      .hero__scroll {
+        bottom: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    
+    /* رنگ نور گروه کاربر: روی هلال نوبار اعمال می‌شود (پیش‌فرض طلایی) */
+    :root {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+    }
+
+    html[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+    }
+
+    html[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+    }
+
+    html[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+    }
+
+    html[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+    }
+
+    .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 34%, transparent);
+    }
+
+    .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 55%, transparent);
+    }
+
+    .nav-crescent__light {
+      stroke: var(--house-glow);
+      filter:
+        drop-shadow(0 0 2px color-mix(in srgb, var(--house-glow) 85%, transparent))
+        drop-shadow(0 0 5px color-mix(in srgb, var(--house-glow) 35%, transparent));
+    }
+
+    /* ============ گروه من: انتخاب گروه و تم شخصی ============ */
+    .house-view[hidden] {
+      display: none !important;
+    }
+
+    .house-select {
+      width: min(1180px, 92%);
+      margin-inline: auto;
+      padding: 132px 0 120px;
+      text-align: center;
+    }
+
+    .house-select__mark {
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+    }
+
+    .house-select h1 {
+      margin: 14px 0 0;
+      color: #f3f2ee;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    /* متن راهنما: ۳ ثانیه شفاف، ۱ ثانیه محو و بازگشت، ۹ ثانیه شفاف، سپس محو کامل */
+    .house-guide {
+      min-height: 1.9em;
+      margin: 14px auto 0;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .house-guide.is-running {
+      animation: house-guide-hint 14s linear forwards;
+    }
+
+    @keyframes house-guide-hint {
+      0%,
+      21% {
+        opacity: 1;
+      }
+      25% {
+        opacity: 0;
+      }
+      29%,
+      93% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .house-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      margin-top: 42px;
+    }
+
+    .house-card {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+      --house-card-bg: #101623;
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.03);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .house-card[data-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+      --house-card-bg: #7c1626;
+    }
+
+    .house-card[data-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+      --house-card-bg: #eaa810;
+    }
+
+    .house-card[data-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+      --house-card-bg: #0d3e5d;
+    }
+
+    .house-card[data-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+      --house-card-bg: #0b4f2c;
+    }
+
+    .house-card:hover {
+      transform: translateY(-6px);
+      border-color: color-mix(in srgb, var(--house-main) 65%, transparent);
+      box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--house-main) 55%, transparent);
+    }
+
+    .house-card:focus-visible {
+      outline: 2px solid var(--house-glow);
+      outline-offset: 3px;
+    }
+
+    .house-card.is-selected {
+      border-color: var(--house-main);
+      box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--house-main) 55%, transparent),
+        0 22px 44px -16px color-mix(in srgb, var(--house-main) 55%, transparent);
+    }
+
+    .house-card__media {
+      display: block;
+      aspect-ratio: 1 / 1;
+      background: var(--house-card-bg);
+      overflow: hidden;
+    }
+
+    .house-card__media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.5s ease;
+    }
+
+    .house-card:hover .house-card__media img {
+      transform: scale(1.045);
+    }
+
+    .house-card__check {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--house-main);
+      color: #fff;
+      opacity: 0;
+      transform: scale(0.5);
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .house-card[data-house="hufflepuff"] .house-card__check {
+      color: #241a02;
+    }
+
+    .house-card.is-selected .house-card__check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .house-card__body {
+      display: block;
+      padding: 18px 14px 20px;
+    }
+
+    .house-card__english {
+      display: block;
+      margin-top: 2px;
+      color: var(--house-main);
+      font-family: "UnifrakturMaguntia", "Cinzel", Georgia, serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .house-card__divider {
+      display: block;
+      width: 42px;
+      height: 2px;
+      margin: 12px auto 0;
+      border-radius: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--house-main),
+        transparent
+      );
+    }
+
+    .house-card__trait {
+      display: block;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.9;
+    }
+
+    /* نوار تأیید شناور پایین صفحه */
+    .house-confirm {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+      --house-card-bg: #101623;
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateY(115%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .house-confirm[data-pending-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+      --house-card-bg: #7c1626;
+    }
+
+    .house-confirm[data-pending-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+      --house-card-bg: #eaa810;
+    }
+
+    .house-confirm[data-pending-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+      --house-card-bg: #0d3e5d;
+    }
+
+    .house-confirm[data-pending-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+      --house-card-bg: #0b4f2c;
+    }
+
+    .house-confirm.is-visible {
+      transform: none;
+    }
+
+    .house-confirm__inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: min(1180px, 92%);
+      margin: 0 auto 16px;
+      padding: 14px 18px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 45%, transparent);
+      border-radius: 20px;
+      background: rgba(9, 13, 22, 0.88);
+      box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.75);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .house-confirm__thumb {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: var(--house-card-bg);
+      object-fit: contain;
+    }
+
+    .house-confirm__texts {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      text-align: start;
+    }
+
+    .house-confirm__texts span {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .house-confirm__texts strong {
+      color: #f3f2ee;
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    .house-confirm__texts small {
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.8;
+    }
+
+    .house-confirm__actions {
+      display: flex;
+      gap: 10px;
+      margin-inline-start: auto;
+    }
+
+    .house-confirm__submit,
+    .house-confirm__cancel {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .house-confirm__submit {
+      border: 1px solid transparent;
+      background: var(--house-main);
+      color: #fff;
+    }
+
+    .house-confirm[data-pending-house="hufflepuff"] .house-confirm__submit {
+      color: #241a02;
+    }
+
+    .house-confirm__submit:hover {
+      transform: translateY(-1px);
+    }
+
+    .house-confirm__cancel {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--silver);
+      font-weight: 500;
+    }
+
+    .house-confirm__cancel:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* برق نور هنگام ثبت گروه */
+    .house-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 50% 42%,
+        color-mix(in srgb, var(--house-glow) 45%, transparent),
+        transparent 62%
+      );
+    }
+
+    .house-flash.is-active {
+      animation: house-flash 0.8s ease-out;
+    }
+
+    @keyframes house-flash {
+      0% {
+        opacity: 0;
+      }
+      35% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* بخش گروه شخصی: فعلاً خالی (فقط نوبار + چیپ گروه) با تم و پترن گروه */
+    .house-home {
+      --house-main: #e8ca82;
+      --house-glow: #ffe9a8;
+      --house-card-bg: #101623;
+      min-height: 100svh;
+      padding: 126px 0 48px;
+      background-color: #070a12;
+      background-size: 100% 100%, 560px auto;
+      background-position: 0 0, center top;
+      background-repeat: repeat;
+    }
+
+    .house-home[data-current-house="gryffindor"] {
+      --house-main: #c62f3b;
+      --house-glow: #ff7a66;
+      --house-card-bg: #7c1626;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.58), rgba(4, 6, 11, 0.76)),
+        url("./assets/gryffindor/house-gryffindor-pattern.webp");
+    }
+
+    .house-home[data-current-house="hufflepuff"] {
+      --house-main: #e8b021;
+      --house-glow: #ffd94d;
+      --house-card-bg: #eaa810;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.6), rgba(4, 6, 11, 0.78)),
+        url("./assets/hufflepuff/house-hufflepuff-pattern.webp");
+    }
+
+    .house-home[data-current-house="ravenclaw"] {
+      --house-main: #3a7bd5;
+      --house-glow: #7db8ff;
+      --house-card-bg: #0d3e5d;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.54), rgba(4, 6, 11, 0.74)),
+        url("./assets/ravenclaw/house-ravenclaw-pattern.webp");
+    }
+
+    .house-home[data-current-house="slytherin"] {
+      --house-main: #2e9e5b;
+      --house-glow: #5fe08a;
+      --house-card-bg: #0b4f2c;
+      background-image:
+        linear-gradient(rgba(4, 6, 11, 0.56), rgba(4, 6, 11, 0.75)),
+        url("./assets/slytherin/house-slytherin-pattern.webp");
+    }
+
+    .house-home__inner {
+      width: min(1180px, 92%);
+      margin-inline: auto;
+    }
+
+    .house-chip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 10px;
+      padding-inline-end: 18px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 45%, transparent);
+      border-radius: 18px;
+      background: rgba(8, 12, 20, 0.68);
+      box-shadow: 0 0 26px -6px color-mix(in srgb, var(--house-main) 45%, transparent);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .house-chip__crest {
+      flex: 0 0 auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--house-card-bg);
+      object-fit: contain;
+    }
+
+    .house-chip__texts {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .house-chip__label {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .house-chip__name {
+      color: #f3f2ee;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .house-chip__english {
+      color: var(--house-main);
+      font-family: "Cinzel", serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+    }
+
+    .house-chip__note {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .house-chip__note__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--house-main);
+      text-decoration: none;
+      vertical-align: -2px;
+      margin-inline-end: 4px;
+      cursor: pointer;
+    }
+
+    .house-chip__note__icon svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* سوسو زدن پیام «فرصت به پایان رسیده»: ۱۶ ثانیه (۳ ثانیه شفاف - ۱ ثانیه محو)، سپس محو کامل */
+    .house-chip__note.is-flashing {
+      animation: note-flash 4s 4 both;
+    }
+
+    @keyframes note-flash {
+      0%, 75% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    .house-chip__change {
+      flex: 0 0 auto;
+      min-height: 40px;
+      margin-inline-start: 6px;
+      padding: 0 16px;
+      border: 1px solid color-mix(in srgb, var(--house-main) 50%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--house-glow);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .house-chip__change:hover {
+      background: color-mix(in srgb, var(--house-main) 18%, transparent);
+      transform: translateY(-1px);
+    }
+
+    /* ============ پنل گروه من: باکس گروه + شعار ============ */
+    .house-panel {
+      display: flex;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 45px;
+      align-items: center;
+      justify-content: space-around;
+      justify-items: center;
+      flex-direction: row-reverse;
+    }
+
+    .house-panel > .house-chip {
+      justify-self: end;
+      max-width: 100%;
+      margin-inline-end: -12px;
+    }
+
+    /* شعار گروه: رنگ گروه و فونت گوتیک ساده برای متن انگلیسی */
+    .house-slogan {
+      text-align: center;
+    }
+
+    .house-slogan__text {
+      display: block;
+      margin: 8px 0 0;
+      color: var(--house-main);
+      font-family: "UnifrakturMaguntia", "Cinzel", Georgia, serif;
+      font-size: clamp(1.15rem, 3.2vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .house-view.is-entering {
+      animation: house-view-in 0.6s ease both;
+    }
+
+    @keyframes house-view-in {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .house-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      /* نسخه موبایل: باکس گروه من بالاست، متن شعار پایینش */
+      .house-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .house-panel > .house-chip {
+        justify-self: stretch;
+        width: 100%;
+        margin-inline-end: 0;
+      }
+
+      .house-slogan {
+        order: 2;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .house-select {
+        padding: 108px 0 110px;
+      }
+
+      .house-grid {
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .house-card__english {
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+      }
+
+      .house-card__trait {
+        font-size: 0.76rem;
+      }
+
+      .house-confirm__inner {
+        flex-wrap: wrap;
+      }
+
+      .house-confirm__actions {
+        width: 100%;
+        margin-inline-start: 0;
+      }
+
+      .house-confirm__actions button {
+        flex: 1;
+      }
+
+      .house-home {
+        padding-top: 106px;
+      }
+
+      .house-chip {
+        width: 100%;
+        padding-inline-end: 12px;
+      }
+
+      .house-chip__change {
+        margin-inline-start: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .house-guide.is-running {
+        animation: none;
+        opacity: 1;
+      }
+
+      .house-card,
+      .house-card__media img,
+      .house-confirm {
+        transition: none;
+      }
+
+      .house-card:hover {
+        transform: none;
+      }
+
+      .house-flash.is-active,
+      .house-view.is-entering {
+        animation: none;
+      }
+    }
+
+    
+    /* تم نوبار بر اساس گروه کاربر: بدنه‌ی شیشه‌ای، حاشیه، هاله‌ی نور، لینک فعال و دکمه‌ی CTA */
+    html[data-house] .nav-glass {
+      border-color: var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: rgba(7, 11, 20, 0.52);
+      background:
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--house-main) 16%, transparent),
+          color-mix(in srgb, var(--house-main) 7%, transparent)
+        ),
+        rgba(7, 11, 20, 0.52);
+      box-shadow:
+        0 14px 38px -12px color-mix(in srgb, var(--house-main) 55%, transparent),
+        0 12px 36px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 color-mix(in srgb, var(--house-glow) 18%, transparent);
+    }
+
+    html[data-house] .brand__image {
+      filter: drop-shadow(0 2px 9px color-mix(in srgb, var(--house-glow) 45%, transparent));
+    }
+
+    html[data-house] .nav-links a.is-active {
+      color: var(--house-glow);
+    }
+
+    html[data-house] .nav-links a:not(.mobile-cta):focus-visible {
+      outline-color: var(--house-main);
+      outline-color: color-mix(in srgb, var(--house-main) 65%, transparent);
+    }
+
+    html[data-house] .nav-cta {
+      border-color: var(--house-main);
+      border-color: color-mix(in srgb, var(--house-main) 60%, transparent);
+      background: color-mix(in srgb, var(--house-main) 14%, transparent);
+      color: var(--house-glow);
+    }
+
+    html[data-house] .nav-crescent__base {
+      stroke: var(--house-main);
+      stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);
+    }
+
+    html[data-house] .nav-links a.is-active .nav-crescent__base {
+      stroke: color-mix(in srgb, var(--house-glow) 68%, transparent);
+    }
+
+    @media (max-width: 920px) {
+      html[data-house] .nav-glass {
+        background: rgba(7, 11, 20, 0.42);
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--house-main) 16%, transparent),
+            color-mix(in srgb, var(--house-main) 7%, transparent)
+          ),
+          rgba(7, 11, 20, 0.42);
+      }
+
+      html[data-house] .nav-glass.is-open {
+        background: rgba(8, 13, 23, 0.62);
+        background:
+          linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--house-main) 16%, transparent),
+            color-mix(in srgb, var(--house-main) 7%, transparent)
+          ),
+          rgba(8, 13, 23, 0.62);
+      }
+    }
+
+    
+    /* ============ داشبورد بخش‌های گروه من ============ */
+    .house-dashboard {
+      margin-top: 40px;
+    }
+
+    .house-dashboard__title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 20px;
+      color: #f3f2ee;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .house-dashboard__title::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(
+        270deg,
+        color-mix(in srgb, var(--house-main) 55%, transparent),
+        transparent
+      );
+    }
+
+    .house-dashboard__grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .dash-card {
+      position: relative;
+      display: block;
+      aspect-ratio: 1 / 1;
+      min-width: 220px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--house-main) 38%, transparent);
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5);
+      transition:
+        transform 0.35s ease,
+        background 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .dash-card:hover {
+      transform: translateY(-5px);
+      background: rgba(12, 18, 30, 0.88);
+      box-shadow:
+        0 22px 38px color-mix(in srgb, var(--house-main) 32%, transparent),
+        0 18px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    .dash-card:focus-visible {
+      outline: 2px solid var(--house-glow);
+      outline-offset: 4px;
+    }
+
+    .dash-card__img {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    /* کارت history-house: دایره‌ای و بدون border (هاور همانند کارت اطلاعات من) */
+    .dash-card--history {
+      border: none;
+    }
+
+    .dash-card__img img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55) saturate(0.92);
+      transition:
+        transform 0.5s ease,
+        filter 0.5s ease;
+    }
+
+    .dash-card:hover .dash-card__img img {
+      transform: scale(1.05);
+      filter: brightness(0.98) saturate(1);
+    }
+
+    /* نور دایره‌ای سوسوزن از مرکز تصویر هنگام هاور */
+    .dash-card__img::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 58%;
+      aspect-ratio: 1;
+      margin: auto;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--house-glow) 55%, transparent),
+        transparent 65%
+      );
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+    }
+
+    .dash-card:hover .dash-card__img::before {
+      animation: dash-glow-pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes dash-glow-pulse {
+      0% {
+        opacity: 0.12;
+        transform: scale(0.55);
+      }
+      35% {
+        opacity: 0.85;
+        transform: scale(1.12);
+      }
+      55% {
+        opacity: 0.3;
+        transform: scale(0.9);
+      }
+      78% {
+        opacity: 0.7;
+        transform: scale(1.05);
+      }
+      100% {
+        opacity: 0.18;
+        transform: scale(0.7);
+      }
+    }
+
+    .dash-card__body {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12% 16% 15%;
+      text-align: center;
+    }
+
+    .dash-card__title {
+      display: block;
+      margin-top: 4px;
+      color: var(--house-glow);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+      font-size: 1.16rem;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+
+
+
+
+
+
+
+
+    @media (max-width: 620px) {
+      .house-dashboard__grid {
+        gap: 14px;
+      }
+
+      .dash-card__body {
+        padding: 10% 13% 14%;
+      }
+
+      .dash-card__title {
+        font-size: 0.98rem;
+      }
+
+
+
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dash-card,
+      .dash-card__img img {
+        transition: none;
+      }
+
+      .dash-card:hover .dash-card__img::before {
+        animation: none;
+      }
+
+      .dash-card:hover {
+        transform: none;
+      }
+    }
+
+    
+    @media (max-width: 400px) {
+      .house-grid {
+        gap: 10px;
+      }
+
+      .house-card__body {
+        padding: 14px 10px 16px;
+      }
+
+      .house-card__english {
+        font-size: 0.66rem;
+        letter-spacing: 0.02em;
+      }
+
+      .house-select {
+        padding-top: 96px;
+      }
+    }
+
+    </style>
+  <script>
+    /* تم گروه: اول از پارامتر لینک داشبورد، و در صورت عدم موجودیت از گروه ذخیره‌شده به‌صورت محلی */
+    try {
+      var __knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      var __houseParam = new URLSearchParams(window.location.search).get("house") || "";
+      if (__knownHouses.indexOf(__houseParam) === -1) {
+        __houseParam = window.localStorage.getItem("hogwartsMyHouse") || "";
+      }
+      if (__knownHouses.indexOf(__houseParam) !== -1) {
+        document.documentElement.dataset.house = __houseParam;
+      }
+    } catch (error) {}
+  </script>
+
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="nav-shell">
+      <div class="nav-glass" id="nav-glass">
+        <a class="brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
+          <span class="brand__mark" aria-hidden="true">
+            <!-- نشان ساده‌ی جایگزین، اگر فایل لوگو بارگذاری نشود -->
+            <svg class="brand__fallback" viewBox="0 0 64 72" fill="none">
+              <defs>
+                <clipPath id="crest-shield">
+                  <path d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#crest-shield)">
+                <rect x="7" y="4" width="25" height="30" fill="#672431" />
+                <rect x="32" y="4" width="25" height="30" fill="#173e32" />
+                <rect x="7" y="34" width="25" height="34" fill="#242a34" />
+                <rect x="32" y="34" width="25" height="34" fill="#17304b" />
+              </g>
+              <path
+                d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z"
+                stroke="#d8bc77"
+                stroke-width="2"
+              />
+              <path d="M32 8v57M10 34h44" stroke="#d8bc77" stroke-width="1.2" />
+              <path d="M24 23v25m16-25v25M24 35.5h16" stroke="#f2dfad" stroke-width="3" />
+            </svg>
+
+            <img
+              class="brand__image"
+              src="./assets/hogwarts-crest.png"
+              width="192"
+              height="192"
+              decoding="async"
+              alt=""
+              onerror="this.remove()"
+            />
+          </span>
+
+          <span class="brand__copy">
+            <span class="brand__name">HOGWARTS</span>
+            <span class="brand__subtitle">آکادمی علوم جادویی</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" id="primary-nav" aria-label="منوی اصلی">
+          <a class="has-crescent" href="./index.html">
+            خانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="./watchhouse.html">
+            تماشاخانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="./my-house.html">
+            دانشکده‌ها
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="has-crescent" href="./index.html#library">
+            کتابخانه
+            <svg
+              class="nav-crescent"
+              viewBox="0 0 44 12"
+              dir="ltr"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                class="nav-crescent__base"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+              <path
+                class="nav-crescent__light"
+                pathLength="100"
+                d="M2.5 2 Q22 12.5 41.5 2"
+              />
+            </svg>
+          </a>
+          <a class="mobile-cta" href="./index.html#world">ماجراجویی را آغاز کن</a>
+        </nav>
+
+        <a class="nav-cta" href="./index.html#world">
+          <span>شروع ماجراجویی</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M19 12H5m6-6-6 6 6 6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="باز و بسته کردن منو"
+          aria-controls="primary-nav"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="house-flash" id="houseFlash" aria-hidden="true"></div>
+
+  <script>
+    const navGlass = document.querySelector("#nav-glass");
+    const siteHeader = document.querySelector(".site-header");
+    const menuToggle = document.querySelector(".menu-toggle");
+    const menuLinks = document.querySelectorAll("#primary-nav a");
+
+    function closeMenu() {
+      navGlass.classList.remove("is-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navGlass.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      if (isOpen) siteHeader.classList.remove("nav-hidden");
+    });
+
+    menuLinks.forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    /* نوبار هنگام اسکرول به پایین نرم محو و مخفی می‌شود و هنگام اسکرول به بالا برمی‌گردد */
+    let lastScrollY = window.scrollY;
+    let scrollTicking = false;
+
+    function updateNavbarVisibility() {
+      const currentScrollY = window.scrollY;
+
+      if (navGlass.classList.contains("is-open")) {
+        siteHeader.classList.remove("nav-hidden");
+      } else if (currentScrollY > lastScrollY + 5 && currentScrollY > 140) {
+        siteHeader.classList.add("nav-hidden");
+      } else if (currentScrollY < lastScrollY - 5 || currentScrollY <= 140) {
+        siteHeader.classList.remove("nav-hidden");
+      }
+
+      lastScrollY = currentScrollY;
+      scrollTicking = false;
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollTicking) {
+          window.requestAnimationFrame(updateNavbarVisibility);
+          scrollTicking = true;
+        }
+      },
+      { passive: true },
+    );
+
+    /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
+    const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
+    const finePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    function playCrescentLight(link, force = false) {
+      if (reducedMotion) return;
+      if (link.classList.contains("crescent-go") && !force) return;
+
+      link.classList.remove("crescent-go", "crescent-reverse");
+      void link.offsetWidth; // راه‌اندازی دوباره‌ی انیمیشن
+      link.classList.toggle("crescent-reverse", Math.random() < 0.5);
+      link.classList.add("crescent-go");
+    }
+
+    crescentLinks.forEach((link) => {
+      const lightPath = link.querySelector(".nav-crescent__light");
+
+      lightPath?.addEventListener("animationend", () => {
+        link.classList.remove("crescent-go", "crescent-reverse");
+      });
+
+      link.addEventListener("click", () => {
+        playCrescentLight(link, true);
+        crescentLinks.forEach((item) => {
+          item.classList.toggle("is-active", item === link);
+        });
+      });
+
+      link.addEventListener("focus", () => playCrescentLight(link));
+
+      if (finePointer) {
+        link.addEventListener("mouseenter", () => playCrescentLight(link));
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 920) closeMenu();
+    });
+    </script>
+
+</body>
+</html>
