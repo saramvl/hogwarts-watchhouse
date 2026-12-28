@@ -1945,6 +1945,25 @@
       }
     }
 
+    
+    @media (max-width: 400px) {
+      .house-grid {
+        gap: 10px;
+      }
+
+      .house-card__body {
+        padding: 14px 10px 16px;
+      }
+
+      .house-card__english {
+        letter-spacing: 0.14em;
+      }
+
+      .house-select {
+        padding-top: 96px;
+      }
+    }
+
     </style>
 </head>
 
@@ -2640,11 +2659,14 @@
       var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
       if (knownHouses.indexOf(currentHouseKey) === -1) currentHouseKey = null;
       var dashboardImages = [];
+      var dashboardLinks = [];
 
       DASHBOARD_SECTIONS.forEach(function (section) {
         var card = document.createElement("a");
         card.className = "dash-card";
-        card.href = section.href;
+        card.href =
+          section.href + (currentHouseKey ? "?house=" + currentHouseKey : "");
+        dashboardLinks.push({ section: section, card: card });
 
         var media = document.createElement("span");
         media.className = "dash-card__img";
@@ -2681,6 +2703,9 @@
           if (key && knownHouses.indexOf(key) !== -1) {
             item.img.src = "./assets/" + key + "/" + item.section.imgByHouse;
           }
+        });
+        dashboardLinks.forEach(function (item) {
+          item.card.href = item.section.href + (key ? "?house=" + key : "");
         });
       };
       if (currentHouseKey) window.__applyDashboardHouse(currentHouseKey);
