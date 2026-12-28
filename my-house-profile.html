@@ -1738,6 +1738,16 @@
     }
 
     </style>
+</head>
+  <script>
+    /* تم گروه از پارامتر لینک داشبورد؛ پیش از رندر تا صفحه با رنگ درست باز شود */
+    try {
+      var __houseParam = new URLSearchParams(window.location.search).get("house") || "";
+      if (["gryffindor", "hufflepuff", "ravenclaw", "slytherin"].indexOf(__houseParam) !== -1) {
+        document.documentElement.dataset.house = __houseParam;
+      }
+    } catch (error) {}
+  </script>
 <body>
   <header class="site-header">
     <div class="nav-shell">
