@@ -2699,6 +2699,7 @@
       });
 
       window.__applyDashboardHouse = function (key) {
+        currentHouseKey = key;
         dashboardImages.forEach(function (item) {
           if (key && knownHouses.indexOf(key) !== -1) {
             item.img.src = "./assets/" + key + "/" + item.section.imgByHouse;
@@ -2709,6 +2710,19 @@
         });
       };
       if (currentHouseKey) window.__applyDashboardHouse(currentHouseKey);
+
+      /* هنگام کلیک هم مطمئن شو لینک کارت گروه فعلی را با خودش می‌برد */
+      grid.addEventListener("click", function (event) {
+        var link = event.target.closest ? event.target.closest("a.dash-card") : null;
+        if (!link) return;
+        var key = window.__hogwartsCurrentHouse || currentHouseKey;
+        if (!key || knownHouses.indexOf(key) === -1) return;
+        dashboardLinks.forEach(function (item) {
+          if (item.card === link) {
+            link.href = item.section.href + "?house=" + key;
+          }
+        });
+      });
     })();
   </script>
 </body>
