@@ -1842,9 +1842,8 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(9, 13, 22, 0.2),
-        transparent 45%,
-        rgba(9, 13, 22, 0.94)
+        transparent 68%,
+        rgba(9, 13, 22, 0.5)
       );
     }
 
@@ -1925,33 +1924,13 @@
       line-height: 1.6;
     }
 
-    .dash-card__desc {
-      display: block;
-      max-width: 32ch;
-      margin-top: 6px;
-      margin-inline: auto;
-      color: var(--muted);
-      font-size: 0.87rem;
-      line-height: 1.9;
-    }
 
-    .dash-card__cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 14px;
-      color: var(--house-glow);
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
 
-    .dash-card__cta svg {
-      transition: transform 0.3s ease;
-    }
 
-    .dash-card:hover .dash-card__cta svg {
-      transform: translateX(-4px);
-    }
+
+
+
+
 
     @media (max-width: 620px) {
       .house-dashboard__grid {
@@ -1967,21 +1946,14 @@
         font-size: 0.98rem;
       }
 
-      .dash-card__desc {
-        font-size: 0.72rem;
-        line-height: 1.7;
-      }
 
-      .dash-card__cta {
-        margin-top: 8px;
-        font-size: 0.78rem;
-      }
+
+
     }
 
     @media (prefers-reduced-motion: reduce) {
       .dash-card,
-      .dash-card__img img,
-      .dash-card__cta svg {
+      .dash-card__img img {
         transition: none;
       }
 
@@ -2677,9 +2649,8 @@
       var DASHBOARD_SECTIONS = [
         {
           id: "profile",
-          title: "اطلاعات کاربر",
+          title: "اطلاعات من",
           english: "MY PROFILE",
-          desc: "ثبت، نمایش و ویرایش اطلاعات حساب و شخصی، همراه با دفترچه‌ی یادداشت شخصی.",
           href: "./my-house-profile.html",
           imgByHouse: "about-me.webp",
           alt: "کتابخانه و فضای مطالعه",
@@ -2725,19 +2696,8 @@
         title.className = "dash-card__title";
         title.textContent = section.title;
 
-        var desc = document.createElement("span");
-        desc.className = "dash-card__desc";
-        desc.textContent = section.desc;
-
-        var cta = document.createElement("span");
-        cta.className = "dash-card__cta";
-        cta.innerHTML =
-          '<span>ورود به بخش</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
-
         body.appendChild(english);
         body.appendChild(title);
-        body.appendChild(desc);
-        body.appendChild(cta);
 
         card.appendChild(media);
         card.appendChild(body);
