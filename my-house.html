@@ -1558,6 +1558,36 @@
       font-size: 0.7rem;
     }
 
+    .house-chip__note__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--house-main);
+      text-decoration: none;
+      vertical-align: -2px;
+      margin-inline-end: 4px;
+      cursor: pointer;
+    }
+
+    .house-chip__note__icon svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* سوسو زدن پیام «فرصت به پایان رسیده»: ۱۶ ثانیه (۳ ثانیه شفاف - ۱ ثانیه محو)، سپس محو کامل */
+    .house-chip__note.is-flashing {
+      animation: note-flash 4s 4 both;
+    }
+
+    @keyframes note-flash {
+      0%, 75% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
     .house-chip__change {
       flex: 0 0 auto;
       min-height: 40px;
@@ -2328,6 +2358,12 @@
             <span class="house-chip__name" id="houseChipName"></span>
             <span class="house-chip__english" id="houseChipEnglish"></span>
             <span class="house-chip__note" id="houseChangeNote" hidden>
+              <a class="house-chip__note__icon" href="#" aria-hidden="true" title="">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7.5V12l3 2" />
+                </svg>
+              </a>
               فرصت تغییر به پایان رسیده
             </span>
           </div>
@@ -2595,9 +2631,25 @@
       var chipName = document.getElementById("houseChipName");
       var chipEnglish = document.getElementById("houseChipEnglish");
       var chipNote = document.getElementById("houseChangeNote");
+      var chipBox = document.querySelector(".house-chip");
       var changeBtn = document.getElementById("changeHouseBtn");
       var flash = document.getElementById("houseFlash");
       var sloganText = document.getElementById("houseSloganText");
+
+      /* ---------- پیام «فرصت به پایان رسیده»: سوسو زدن ۱۶ ثانیه ---------- */
+      // شروع سوسو زدن ۱۶ ثانیه (۳ ثانیه شفاف - ۱ ثانیه محو) و سپس محو کامل
+      function flashChangeNote() {
+        chipNote.hidden = false;
+        chipNote.classList.remove("is-flashing");
+        void chipNote.offsetWidth;
+        chipNote.classList.add("is-flashing");
+      }
+
+      // مخفی‌سازی کامل پیام (وقتی فرصت تغییر وجود دارد)
+      function hideChangeNote() {
+        chipNote.classList.remove("is-flashing");
+        chipNote.hidden = true;
+      }
 
       function applyTheme(key) {
         if (isHouse(key)) {
@@ -2655,7 +2707,11 @@
         sloganText.textContent = HOUSES[currentHouse].slogan;
         var canChange = changesLeft > 0;
         changeBtn.hidden = !canChange;
-        chipNote.hidden = canChange;
+        if (canChange) {
+          hideChangeNote();
+        } else {
+          flashChangeNote();
+        }
         enterView(homeView);
         window.scrollTo({ top: 0 });
       }
@@ -2694,6 +2750,21 @@
         changeMode = true;
         clearPending();
         showSelection();
+      });
+
+      // کلیک روی باکس گروه من (به‌جز ایکون لینک خالی): باز سوسو زدن ۱۶ ثانیه پیام
+      chipBox.addEventListener("click", function (event) {
+        if (event.target.closest(".house-chip__note__icon")) {
+          event.preventDefault();
+          return;
+        }
+        if (!isHouse(currentHouse) || changesLeft > 0) return;
+        flashChangeNote();
+      });
+
+      // لینک خالی ایکون: فعلاً جلوگیری از تغییر صفحه
+      document.querySelector(".house-chip__note__icon").addEventListener("click", function (event) {
+        event.preventDefault();
       });
 
       confirmBtn.addEventListener("click", function () {
