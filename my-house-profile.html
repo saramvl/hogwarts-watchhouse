@@ -2192,18 +2192,8 @@
       </script>
 
   <script>
-    /* اعمال رنگ نور گروه ذخیره‌شده روی نوبار */
-    try {
-      var savedHouse = localStorage.getItem("hogwartsMyHouse");
-      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
-      if (savedHouse && knownHouses.indexOf(savedHouse) !== -1) {
-        document.documentElement.dataset.house = savedHouse;
-      }
-    } catch (error) {}
-  </script>
-  <script>
     /* ===== اطلاعات کاربر و دفترچه‌ی یادداشت =====
-       درگاه بک‌اند آینده: داده‌ها فعلاً در localStorage با کلیدهای مشخص ذخیره می‌شوند؛
+       درگاه بک‌اند آینده: فعلاً هیچ داده‌ای ذخیره نمی‌شود (حالت تست؛ با هر رفرش پاک می‌شود) و این کلیدها فقط نام اسلات‌های آینده‌اند؛
        بعداً همین نقاط با API (ثبت‌نام، یکتایی نام کاربری، ورود با گوگل و هم‌گام‌سازی) جایگزین می‌شوند. */
     (function () {
       var PROFILE_KEY = "hogwartsUserProfile";
@@ -2244,16 +2234,13 @@
           el.dispatchEvent(new Event("input", { bubbles: true }));
         });
       }
+      // حالت تست: بدون ذخیره‌سازی؛ داده‌ها فقط در حافظه‌ی همین صفحه می‌مانند
+      var memoryData = {};
       function storeGetJSON(key, fallback) {
-        try {
-          var raw = localStorage.getItem(key);
-          if (!raw) return fallback;
-          var parsed = JSON.parse(raw);
-          return parsed === null || parsed === undefined ? fallback : parsed;
-        } catch (error) { return fallback; }
+        return key in memoryData ? memoryData[key] : fallback;
       }
       function storeSetJSON(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
+        memoryData[key] = value;
       }
       function setError(id, message) {
         var el = $(id);
@@ -2266,10 +2253,8 @@
         if (el) el.textContent = message || "";
       }
 
-      /* اطلاع از انتخاب‌نشدن گروه (برای هماهنگی رنگ‌ها) */
-      var savedHouse = null;
-      try { savedHouse = localStorage.getItem("hogwartsMyHouse"); } catch (error) {}
-      if (!savedHouse) $("noHouseNote").hidden = false;
+      /* حالت تست: گروهی ذخیره نمی‌شود؛ راهنمای انتخاب گروه همیشه نمایش داده می‌شود */
+      $("noHouseNote").hidden = false;
 
       /* ---------- اطلاعات ذخیره‌شده ---------- */
       var profile = storeGetJSON(PROFILE_KEY, {});

@@ -1452,7 +1452,7 @@
           <article
             class="preview-card"
             id="houses"
-            style="--card-image: url('./assets/hogwarts-collage.jpg')"
+            style="--card-image: url('./assets/hogwarts-collage.webp')"
           >
             <div class="preview-card__status">در حال طراحی</div>
             <div class="preview-card__content">
@@ -1465,7 +1465,7 @@
           <article
             class="preview-card"
             id="library"
-            style="--card-image: url('./assets/wizarding-wallpaper.jpg')"
+            style="--card-image: url('./assets/wizarding-wallpaper.webp')"
           >
             <div class="preview-card__status">به‌زودی</div>
             <div class="preview-card__content">
@@ -1579,15 +1579,5 @@
     });
   </script>
 
-<script>
-    /* اعمال رنگ نور گروه ذخیره‌شده روی نوبار */
-    try {
-      var savedHouse = localStorage.getItem("hogwartsMyHouse");
-      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
-      if (savedHouse && knownHouses.indexOf(savedHouse) !== -1) {
-        document.documentElement.dataset.house = savedHouse;
-      }
-    } catch (error) {}
-  </script>
 </body>
 </html>

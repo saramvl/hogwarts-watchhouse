@@ -1980,15 +1980,5 @@
     });
   </script>
 
-<script>
-    /* اعمال رنگ نور گروه ذخیره‌شده روی نوبار */
-    try {
-      var savedHouse = localStorage.getItem("hogwartsMyHouse");
-      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
-      if (savedHouse && knownHouses.indexOf(savedHouse) !== -1) {
-        document.documentElement.dataset.house = savedHouse;
-      }
-    } catch (error) {}
-  </script>
 </body>
 </html>
