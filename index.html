@@ -1592,5 +1592,21 @@
     });
   </script>
 
+  <script>
+    /* خواندن گروه ذخیره‌شده به‌صورت محلی و اعمال تم گروه در کل پروژه */
+    (function () {
+      var KEY = "hogwartsMyHouse";
+      var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      try {
+        var house = window.localStorage.getItem(KEY);
+        if (knownHouses.indexOf(house) !== -1) {
+          document.documentElement.dataset.house = house;
+        }
+      } catch (error) {
+        /* ذخیره‌ی محلی در دسترس نیست */
+      }
+    })();
+  </script>
+
 </body>
 </html>

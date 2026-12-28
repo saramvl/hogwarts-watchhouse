@@ -1740,10 +1740,14 @@
     </style>
 </head>
   <script>
-    /* تم گروه از پارامتر لینک داشبورد؛ پیش از رندر تا صفحه با رنگ درست باز شود */
+    /* تم گروه: اول از پارامتر لینک داشبورد، و در صورت عدم موجودیت از گروه ذخیره‌شده به‌صورت محلی */
     try {
+      var __knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
       var __houseParam = new URLSearchParams(window.location.search).get("house") || "";
-      if (["gryffindor", "hufflepuff", "ravenclaw", "slytherin"].indexOf(__houseParam) !== -1) {
+      if (__knownHouses.indexOf(__houseParam) === -1) {
+        __houseParam = window.localStorage.getItem("hogwartsMyHouse") || "";
+      }
+      if (__knownHouses.indexOf(__houseParam) !== -1) {
         document.documentElement.dataset.house = __houseParam;
       }
     } catch (error) {}
@@ -2218,8 +2222,8 @@
 
   <script>
     /* ===== اطلاعات کاربر و دفترچه‌ی یادداشت =====
-       درگاه بک‌اند آینده: فعلاً هیچ داده‌ای ذخیره نمی‌شود (حالت تست؛ با هر رفرش پاک می‌شود) و این کلیدها فقط نام اسلات‌های آینده‌اند؛
-       بعداً همین نقاط با API (ثبت‌نام، یکتایی نام کاربری، ورود با گوگل و هم‌گام‌سازی) جایگزین می‌شوند. */
+       اطلاعات به‌صورت محلی در localStorage مرورگر ذخیره می‌شوند و با پاک‌سازی داده‌های مرورگر حذف می‌شوند؛
+       درگاه بک‌اند آینده: این کلیدها نام اسلات‌های آینده‌اند و بعداً با API (ثبت‌نام، یکتایی نام کاربری، ورود با گوگل و هم‌گام‌سازی) جایگزین می‌شوند. */
     (function () {
       var PROFILE_KEY = "hogwartsUserProfile";
       var TAKEN_KEY = "hogwartsTakenUsernames";
@@ -2259,13 +2263,23 @@
           el.dispatchEvent(new Event("input", { bubbles: true }));
         });
       }
-      // حالت تست: بدون ذخیره‌سازی؛ داده‌ها فقط در حافظه‌ی همین صفحه می‌مانند
-      var memoryData = {};
+      // ذخیره‌ی محلی مرورگر: اطلاعات روی همین دستگاه و مرورگر نگه‌داری می‌شوند؛
+      // با پاک‌سازی cache/داده‌های مرورگر حذف می‌شوند
       function storeGetJSON(key, fallback) {
-        return key in memoryData ? memoryData[key] : fallback;
+        try {
+          var raw = window.localStorage.getItem(key);
+          if (raw === null) return fallback;
+          return JSON.parse(raw);
+        } catch (error) {
+          return fallback;
+        }
       }
       function storeSetJSON(key, value) {
-        memoryData[key] = value;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+          /* ذخیره ممکن است به‌دلیل حجم یا محدودیت‌های مرورگر ناموفق باشد */
+        }
       }
       function setError(id, message) {
         var el = $(id);
@@ -2278,12 +2292,17 @@
         if (el) el.textContent = message || "";
       }
 
-      /* گروه از پارامتر لینک داشبورد می‌آید (بدون هیچ ذخیره‌سازی) */
+      /* گروه از پارامتر لینک داشبورد می‌آید؛ در صورت عدم موجودیت از گروه ذخیره‌شده محلی استفاده می‌شود */
       var houseParam = "";
       try {
         houseParam = new URLSearchParams(window.location.search).get("house") || "";
       } catch (error) {}
       var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      if (knownHouses.indexOf(houseParam) === -1) {
+        try {
+          houseParam = window.localStorage.getItem("hogwartsMyHouse") || "";
+        } catch (error) {}
+      }
       if (knownHouses.indexOf(houseParam) !== -1) {
         document.documentElement.dataset.house = houseParam;
         $("noHouseNote").hidden = true;
