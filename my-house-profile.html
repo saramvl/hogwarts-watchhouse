@@ -1491,7 +1491,7 @@
         var(--house-pattern);
       background-size: 100% 100%, 100% 100%, 320px auto;
       background-repeat: repeat;
-      background-position: 0 14px, 0 0, 0 0;
+      background-position: 0 -3px, 0 0, 0 0;
       box-shadow:
         inset 0 0 0 1px rgba(60, 45, 20, 0.12),
         inset 0 -18px 30px rgba(90, 70, 30, 0.1),
@@ -1514,8 +1514,9 @@
       width: 100%;
       min-height: 272px;
       padding: 0;
-      padding-top: 14px;
+      margin-top: -21px;
       padding-inline-start: 34px;
+      text-align: start;
       border: 0;
       background: transparent;
       color: var(--house-ink);
@@ -1673,6 +1674,7 @@
 
       .notebook__page textarea {
         min-height: 320px;
+        margin-top: -15px;
         padding-inline-start: 26px;
         font-size: 1rem;
       }
@@ -1994,7 +1996,7 @@
           <label for="interestsInput">علایق</label>
           <textarea
             id="interestsInput"
-            dir="auto"
+            dir="rtl"
             rows="4"
             placeholder="علایق و چیزهایی که دوست داری…"
           ></textarea>
@@ -2006,7 +2008,7 @@
           <label for="skillsInput">تخصص‌ها</label>
           <textarea
             id="skillsInput"
-            dir="auto"
+            dir="rtl"
             rows="3"
             placeholder="تخصص‌ها و مهارت‌هایت…"
           ></textarea>
@@ -2046,7 +2048,7 @@
               <label class="sr-only" for="noteText">متن یادداشت</label>
               <textarea
                 id="noteText"
-                dir="auto"
+                dir="rtl"
                 rows="9"
                 placeholder="یادداشت این صفحه را اینجا بنویسید…"
               ></textarea>
@@ -2223,6 +2225,12 @@
           .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u200E\u200F\u202A-\u202E\u2060\uFEFF]/g, "")
           .replace(/\r\n?/g, "\n");
       }
+      function syncDirection(el) {
+        var value = el.value || "";
+        if (!value.trim()) { el.dir = "rtl"; return; }
+        var first = value.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFFA-Za-z]/);
+        el.dir = first && /[A-Za-z]/.test(first[0]) ? "ltr" : "rtl";
+      }
       function attachPasteCleaner(el) {
         el.addEventListener("paste", function (event) {
           var raw = event.clipboardData && event.clipboardData.getData("text");
@@ -2294,7 +2302,11 @@
       }
       interestsInput.addEventListener("input", refreshTextCounters);
       skillsInput.addEventListener("input", refreshTextCounters);
+      interestsInput.addEventListener("input", function () { syncDirection(interestsInput); });
+      skillsInput.addEventListener("input", function () { syncDirection(skillsInput); });
       refreshTextCounters();
+      syncDirection(interestsInput);
+      syncDirection(skillsInput);
 
       function getTakenUsernames() {
         var list = storeGetJSON(TAKEN_KEY, []);
@@ -2453,6 +2465,7 @@
       function renderPage() {
         var page = pages[currentPage];
         noteText.value = page.text;
+        syncDirection(noteText);
         pageIndicator.textContent =
           "صفحهٔ " + faNum(currentPage + 1) + " از " + faNum(pages.length);
         $("notePrevBtn").disabled = currentPage <= 0;
@@ -2520,6 +2533,7 @@
       });
 
       noteText.addEventListener("input", function () {
+        syncDirection(noteText);
         updateNoteCount();
         scheduleAutosave();
       });
