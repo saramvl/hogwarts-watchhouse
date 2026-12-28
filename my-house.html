@@ -2446,24 +2446,18 @@
         return Object.prototype.hasOwnProperty.call(HOUSES, key || "");
       }
 
+      // حالت تست: هیچ داده‌ای ذخیره نمی‌شود؛ مقادیر فقط در حافظه‌ی همین صفحه می‌مانند و با رفرش پاک می‌شوند
       var memoryStore = {};
       function storeGet(key) {
-        try {
-          return localStorage.getItem(key);
-        } catch (error) {
-          return key in memoryStore ? memoryStore[key] : null;
-        }
+        return key in memoryStore ? memoryStore[key] : null;
       }
       function storeSet(key, value) {
-        try {
-          localStorage.setItem(key, value);
-        } catch (error) {
-          memoryStore[key] = value;
-        }
+        memoryStore[key] = value;
       }
 
       var savedHouse = storeGet(HOUSE_KEY);
       var currentHouse = isHouse(savedHouse) ? savedHouse : null;
+      window.__hogwartsCurrentHouse = currentHouse;
       var changesLeft = parseInt(storeGet(CHANGES_KEY), 10);
       if (isNaN(changesLeft)) changesLeft = 1;
 
@@ -2602,6 +2596,10 @@
           storeSet(CHANGES_KEY, String(changesLeft));
           changeMode = false;
           clearPending();
+          window.__hogwartsCurrentHouse = currentHouse;
+          if (typeof window.__applyDashboardHouse === "function") {
+            window.__applyDashboardHouse(currentHouse);
+          }
           showHome();
         }, 380);
       });
@@ -2638,12 +2636,10 @@
       var grid = document.getElementById("dashboardGrid");
       if (!grid) return;
 
-      var currentHouseKey = null;
-      try {
-        currentHouseKey = localStorage.getItem("hogwartsMyHouse");
-      } catch (error) {}
+      var currentHouseKey = window.__hogwartsCurrentHouse || null;
       var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
       if (knownHouses.indexOf(currentHouseKey) === -1) currentHouseKey = null;
+      var dashboardImages = [];
 
       DASHBOARD_SECTIONS.forEach(function (section) {
         var card = document.createElement("a");
@@ -2657,6 +2653,9 @@
           img.src = "./assets/" + currentHouseKey + "/" + section.imgByHouse;
         } else if (section.img) {
           img.src = section.img;
+        }
+        if (section.imgByHouse) {
+          dashboardImages.push({ section: section, img: img });
         }
         img.alt = section.alt || "";
         img.loading = "lazy";
@@ -2676,6 +2675,15 @@
         card.appendChild(body);
         grid.appendChild(card);
       });
+
+      window.__applyDashboardHouse = function (key) {
+        dashboardImages.forEach(function (item) {
+          if (key && knownHouses.indexOf(key) !== -1) {
+            item.img.src = "./assets/" + key + "/" + item.section.imgByHouse;
+          }
+        });
+      };
+      if (currentHouseKey) window.__applyDashboardHouse(currentHouseKey);
     })();
   </script>
 </body>
