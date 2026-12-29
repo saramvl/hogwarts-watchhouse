@@ -2361,57 +2361,40 @@
 
     .gry-hero__banner {
       justify-self: center;
-      width: min(350px, 100%);
+      width: min(265px, 100%);
       margin: 0;
       text-align: center;
     }
 
-    .gry-banner__frame {
-      aspect-ratio: 7 / 10;
-      overflow: hidden;
-      border: 1px solid rgba(232, 202, 130, 0.35);
-      border-radius: 22px;
-      background: #050505;
-      box-shadow:
-        0 34px 64px -22px rgba(0, 0, 0, 0.85),
-        0 24px 54px -18px rgba(198, 47, 59, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .gry-banner__frame img {
+    .gry-hero__banner img {
       display: block;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
+      height: auto;
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 28px rgba(198, 47, 59, 0.35));
     }
 
     .gry-hero__banner figcaption {
-      margin-top: 14px;
-      color: #cfc4ab;
+      margin-top: 16px;
+      color: #e3d9c2;
       font-size: 0.88rem;
       line-height: 1.9;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
     }
 
     /* نوار پرچم پاننت؛ برش نمی‌خورد و فقط نور آرامی روی آن می‌لغزد */
     .gry-pennant {
       position: relative;
       max-width: 1040px;
-      aspect-ratio: 21 / 9;
       margin: clamp(42px, 6vw, 72px) auto 0;
-      overflow: hidden;
-      border: 1px solid rgba(232, 202, 130, 0.22);
-      border-radius: 24px;
-      background: radial-gradient(circle at 50% 50%, #0b0b0d, #030304 75%);
-      box-shadow: 0 26px 54px -22px rgba(0, 0, 0, 0.85);
     }
 
     .gry-pennant img {
       display: block;
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
+      height: auto;
+      filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.55));
     }
 
     .gry-pennant::after {
@@ -2454,23 +2437,16 @@
 
     .gry-section__seal {
       flex: 0 0 auto;
-      width: 104px;
-      height: 104px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 240, 181, 0.4);
-      border-radius: 50%;
-      background: #050505;
-      box-shadow:
-        0 16px 34px -12px rgba(0, 0, 0, 0.8),
-        0 0 26px -6px rgba(198, 47, 59, 0.65);
+      width: 112px;
     }
 
     .gry-section__seal img {
       display: block;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scale(1.52);
+      height: auto;
+      filter:
+        drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 18px rgba(198, 47, 59, 0.4));
     }
 
     .gry-section h2,
@@ -2609,28 +2585,22 @@
 
     .gry-figure {
       margin: 0;
-      overflow: hidden;
-      border: 1px solid rgba(232, 202, 130, 0.28);
-      border-radius: 26px;
-      background: #050505;
-      box-shadow:
-        0 30px 58px -22px rgba(0, 0, 0, 0.88),
-        0 20px 44px -18px rgba(198, 47, 59, 0.5);
     }
 
     .gry-figure img {
       display: block;
       width: 100%;
       height: auto;
+      filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
     }
 
     .gry-figure figcaption {
-      padding: 15px 20px;
-      border-top: 1px solid rgba(232, 202, 130, 0.16);
-      background: rgba(5, 5, 8, 0.92);
-      color: #cfc4ab;
+      padding: 16px 6px 0;
+      color: #e0d6bd;
       font-size: 0.9rem;
       line-height: 1.95;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
     }
 
     .gry-founder__text {
@@ -2727,10 +2697,6 @@
       margin-top: 22px;
     }
 
-    .gry-stone img {
-      aspect-ratio: 1260 / 768;
-      object-fit: cover;
-    }
 
     .gry-stone figcaption {
       display: flex;
@@ -2800,8 +2766,9 @@
     }
 
     .gry-snitch img {
-      aspect-ratio: 864 / 1157;
-      object-fit: cover;
+      filter:
+        drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 30px rgba(232, 202, 130, 0.28));
       animation: gry-float 7s ease-in-out infinite alternate;
     }
 
@@ -2940,11 +2907,7 @@
       }
 
       .gry-hero__banner {
-        width: min(320px, 86%);
-      }
-
-      .gry-banner__frame {
-        aspect-ratio: 1 / 1.08;
+        width: min(230px, 72%);
       }
 
       .gry-snitch {
@@ -2972,18 +2935,12 @@
         flex: 1 1 100%;
       }
 
-      .gry-pennant {
-        aspect-ratio: 16 / 9;
-        border-radius: 20px;
-      }
-
       .gry-section__head {
         gap: 14px;
       }
 
       .gry-section__seal {
-        width: 78px;
-        height: 78px;
+        width: 84px;
       }
 
       .gry-famous__list {
@@ -3254,24 +3211,22 @@
           </div>
 
           <figure class="gry-hero__banner gry-reveal" style="--gry-delay: 0.12s">
-            <div class="gry-banner__frame">
               <img
-                src="./assets/gryffindor/history/gryffindor-banner.webp"
-                width="900"
-                height="900"
+                src="./assets/gryffindor/history/gryffindor-banner.webp?v=2"
+                width="373"
+                height="892"
                 fetchpriority="high"
                 decoding="async"
                 alt="بنر سرخ و طلایی گریفیندور با سپر شیر و ستاره‌های طلایی"
               />
-            </div>
             <figcaption>بنر گروه تو؛ سرخِ آتش و طلایِ شجاعت</figcaption>
           </figure>
         </section>
 
         <figure class="gry-pennant gry-reveal" aria-label="پرچم پاننت گریفیندور">
           <img
-            src="./assets/gryffindor/history/gryffindor-pennant.webp"
-            width="1400"
+            src="./assets/gryffindor/history/gryffindor-pennant.webp?v=2"
+            width="1374"
             height="558"
             loading="lazy"
             decoding="async"
@@ -3284,9 +3239,9 @@
           <header class="gry-section__head">
             <span class="gry-section__seal" aria-hidden="true">
               <img
-                src="./assets/gryffindor/history/gryffindor-seal.webp"
-                width="800"
-                height="800"
+                src="./assets/gryffindor/history/gryffindor-seal.webp?v=2"
+                width="508"
+                height="515"
                 loading="lazy"
                 decoding="async"
                 alt=""
@@ -3358,9 +3313,9 @@
           <div class="gry-two">
             <figure class="gry-figure gry-figure--logo">
               <img
-                src="./assets/gryffindor/history/gryffindor-ornate-logo.webp"
-                width="960"
-                height="960"
+                src="./assets/gryffindor/history/gryffindor-ornate-logo.webp?v=2"
+                width="903"
+                height="810"
                 loading="lazy"
                 decoding="async"
                 alt="نشان طلایی و سرخ گریفیندور با نوشته‌ی EST. 990"
@@ -3435,7 +3390,7 @@
 
           <figure class="gry-figure gry-stone">
             <img
-              src="./assets/gryffindor/history/gryffindor-brave-at-heart.webp"
+              src="./assets/gryffindor/history/gryffindor-brave-at-heart.webp?v=2"
               width="1200"
               height="731"
               loading="lazy"
@@ -3499,9 +3454,9 @@
 
             <figure class="gry-figure gry-snitch">
               <img
-                src="./assets/gryffindor/history/golden-snitch.webp"
-                width="800"
-                height="1071"
+                src="./assets/gryffindor/history/golden-snitch.webp?v=2"
+                width="620"
+                height="661"
                 loading="lazy"
                 decoding="async"
                 alt="گوی طلایی درخشان با بال‌های طلایی روی زمینه‌ی مشکی"
