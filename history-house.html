@@ -2113,6 +2113,10 @@
       display: none;
     }
 
+    html[data-house="slytherin"] .history-locked {
+      display: none;
+    }
+
     .gry__glow {
       position: absolute;
       z-index: -1;
@@ -2865,6 +2869,839 @@
       transform: none;
     }
 
+    /* ============ تاریخچه‌ی اسلیترین: فقط برای اعضای اسلیترین ============ */
+    .sly-history {
+      --sly-silver: #c9d4df;
+      --sly-silver-soft: #eef3f7;
+      --sly-emerald: #2e9e5b;
+      --sly-card-bg:
+        linear-gradient(165deg, rgba(15, 81, 50, 0.2), rgba(8, 10, 18, 0.78));
+      --sly-card-line: rgba(201, 212, 223, 0.18);
+      position: relative;
+      display: none;
+      isolation: isolate;
+      overflow: hidden;
+      color: #e9edf1;
+    }
+
+    html[data-house="slytherin"] .sly-history {
+      display: block;
+    }
+
+    .gry__glow {
+      position: absolute;
+      z-index: -1;
+      top: -220px;
+      inset-inline-start: 50%;
+      width: min(880px, 120vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translateX(50%);
+      background:
+        radial-gradient(circle, rgba(46, 158, 91, 0.32), transparent 62%),
+        radial-gradient(circle at 68% 38%, rgba(201, 212, 223, 0.16), transparent 55%);
+      pointer-events: none;
+    }
+
+    /* جرقه‌های نور ملایم؛ فقط چند نقطه‌ی سوسوزن، نه شلوغی */
+    .gry__sparks {
+      position: absolute;
+      z-index: 0;
+      inset: 0 0 auto 0;
+      height: 620px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .gry__sparks span {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--sly-silver-soft);
+      box-shadow:
+        0 0 8px 2px rgba(174, 194, 211, 0.55),
+        0 0 18px 4px rgba(95, 224, 138, 0.22);
+      opacity: 0.25;
+      animation: sly-twinkle 3.8s ease-in-out infinite alternate;
+    }
+
+    .gry__sparks span:nth-child(1) { top: 12%; inset-inline-start: 8%; animation-delay: 0s; }
+    .gry__sparks span:nth-child(2) { top: 20%; inset-inline-start: 22%; width: 4px; height: 4px; animation-delay: 1.1s; animation-duration: 4.6s; }
+    .gry__sparks span:nth-child(3) { top: 9%; inset-inline-start: 46%; animation-delay: 0.6s; }
+    .gry__sparks span:nth-child(4) { top: 26%; inset-inline-start: 63%; width: 6px; height: 6px; animation-delay: 1.8s; animation-duration: 5.2s; }
+    .gry__sparks span:nth-child(5) { top: 15%; inset-inline-start: 82%; animation-delay: 0.3s; }
+    .gry__sparks span:nth-child(6) { top: 38%; inset-inline-start: 14%; width: 4px; height: 4px; animation-delay: 2.1s; animation-duration: 4.2s; }
+    .gry__sparks span:nth-child(7) { top: 44%; inset-inline-start: 52%; animation-delay: 1.4s; }
+    .gry__sparks span:nth-child(8) { top: 34%; inset-inline-start: 90%; width: 4px; height: 4px; animation-delay: 0.9s; animation-duration: 5s; }
+    .gry__sparks span:nth-child(9) { top: 56%; inset-inline-start: 30%; width: 6px; height: 6px; animation-delay: 2.5s; animation-duration: 4.4s; }
+    .gry__sparks span:nth-child(10) { top: 60%; inset-inline-start: 74%; animation-delay: 1.7s; }
+
+    @keyframes sly-twinkle {
+      from {
+        opacity: 0.12;
+        transform: scale(0.72);
+      }
+      to {
+        opacity: 0.9;
+        transform: scale(1.18);
+      }
+    }
+
+    .sly-wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, 92%);
+      margin-inline: auto;
+      padding: 142px 0 112px;
+    }
+
+    .sly-eyebrow,
+    .sly-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--sly-silver);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .sly-kicker::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(270deg, var(--sly-silver), transparent);
+    }
+
+    .sly-eyebrow {
+      padding: 7px 16px;
+      border: 1px solid rgba(201, 212, 223, 0.32);
+      border-radius: 999px;
+      background: rgba(15, 81, 50, 0.22);
+      box-shadow: inset 0 1px 0 rgba(238, 243, 247, 0.12);
+    }
+
+    .sly-eyebrow svg,
+    .sly-outro__star svg {
+      flex: 0 0 auto;
+      color: var(--sly-silver-soft);
+      filter: drop-shadow(0 0 6px rgba(174, 194, 211, 0.65));
+      animation: sly-star-pulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes sly-star-pulse {
+      0%,
+      100% {
+        opacity: 0.65;
+        transform: scale(0.92) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.12) rotate(8deg);
+      }
+    }
+
+    /* هرو */
+    .sly-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(270px, 0.68fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 68px);
+    }
+
+    .sly-hero h1 {
+      margin: 20px 0 0;
+      color: #f4f7fa;
+      font-size: clamp(2.7rem, 6vw, 4.3rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 6px 34px rgba(46, 158, 91, 0.35);
+    }
+
+    .sly-hero__latin {
+      display: block;
+      margin-top: 4px;
+      color: var(--sly-silver);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(0.82rem, 1.6vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: 0.42em;
+      line-height: 1.6;
+    }
+
+    .sly-hero__lead {
+      max-width: 60ch;
+      margin: 22px 0 0;
+      color: #ccd6df;
+      font-size: clamp(1rem, 1.7vw, 1.14rem);
+      line-height: 2.15;
+    }
+
+    .sly-hero__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sly-hero__chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border: 1px solid rgba(201, 212, 223, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #e6ebf0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+
+    .sly-hero__chips svg {
+      flex: 0 0 auto;
+      color: var(--sly-silver);
+    }
+
+    .sly-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .sly-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.7;
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease;
+    }
+
+    .sly-btn svg {
+      flex: 0 0 auto;
+    }
+
+    .sly-btn--primary {
+      border: 1px solid rgba(238, 243, 247, 0.45);
+      background: linear-gradient(135deg, #1a7a44, #0f5132);
+      color: var(--sly-silver-soft);
+      box-shadow: 0 14px 30px -12px rgba(46, 158, 91, 0.75);
+    }
+
+    .sly-btn--primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 36px -12px rgba(46, 158, 91, 0.85),
+        0 0 22px -4px rgba(95, 224, 138, 0.55);
+    }
+
+    .sly-btn--ghost {
+      border: 1px solid rgba(201, 212, 223, 0.3);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e9eef3;
+    }
+
+    .sly-btn--ghost:hover {
+      transform: translateY(-2px);
+      border-color: rgba(201, 212, 223, 0.6);
+      background: rgba(201, 212, 223, 0.08);
+    }
+
+    .sly-btn:focus-visible,
+    .history-locked__btn:focus-visible {
+      outline: 2px solid var(--sly-silver-soft);
+      outline-offset: 4px;
+    }
+
+    .sly-hero__note {
+      margin: 20px 0 0;
+      color: #9fb0bf;
+      font-size: 0.9rem;
+      line-height: 2;
+    }
+
+    .sly-hero__banner {
+      justify-self: center;
+      width: min(265px, 100%);
+      margin: 0;
+      text-align: center;
+    }
+
+    .sly-hero__banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 28px rgba(46, 158, 91, 0.35));
+    }
+
+    /* نوار پرچم پاننت؛ برش نمی‌خورد و فقط نور آرامی روی آن می‌لغزد */
+    .sly-pennant {
+      position: relative;
+      width: clamp(240px, 45%, 468px);
+      margin: clamp(42px, 6vw, 72px) auto 0;
+    }
+
+    .sly-pennant img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.55));
+    }
+
+    .sly-pennant::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 42%,
+        rgba(238, 243, 247, 0.1) 50%,
+        transparent 58%
+      );
+      background-size: 240% 100%;
+      background-position: 135% 0;
+      pointer-events: none;
+      animation: sly-sheen 11s ease-in-out infinite;
+    }
+
+    @keyframes sly-sheen {
+      0% {
+        background-position: 135% 0;
+      }
+      42%,
+      100% {
+        background-position: -135% 0;
+      }
+    }
+
+    /* سربرگ بخش‌ها */
+    .sly-section {
+      margin-top: clamp(68px, 9vw, 112px);
+    }
+
+    .sly-section__head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .sly-section__seal {
+      flex: 0 0 auto;
+      width: 112px;
+    }
+
+    .sly-section__seal img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 18px rgba(46, 158, 91, 0.4));
+    }
+
+    .sly-section h2,
+    .sly-outro h2 {
+      margin: 8px 0 0;
+      color: #f4f7fa;
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .sly-section__intro {
+      max-width: 68ch;
+      margin: -10px 0 26px;
+      color: #b4c0cc;
+      font-size: 1rem;
+      line-height: 2.1;
+    }
+
+    /* کارت‌های اطلاعات */
+    .sly-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .sly-fact,
+    .sly-trait,
+    .sly-room-card {
+      padding: 22px;
+      border: 1px solid var(--sly-card-line);
+      border-radius: 22px;
+      background: var(--sly-card-bg);
+      box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .sly-fact:hover,
+    .sly-trait:hover,
+    .sly-room-card:hover,
+    .sly-feature:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201, 212, 223, 0.5);
+      box-shadow:
+        0 24px 42px -18px rgba(0, 0, 0, 0.85),
+        0 0 24px -8px rgba(95, 224, 138, 0.45);
+    }
+
+    .sly-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(201, 212, 223, 0.35);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(201, 212, 223, 0.22), rgba(15, 81, 50, 0.35));
+      color: var(--sly-silver);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .sly-fact h3,
+    .sly-trait h3,
+    .sly-room-card h3,
+    .sly-feature h3 {
+      margin: 15px 0 8px;
+      color: #f4f7fa;
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .sly-fact p,
+    .sly-trait p,
+    .sly-room-card p,
+    .sly-feature p {
+      margin: 0;
+      color: #aebbc7;
+      font-size: 0.93rem;
+      line-height: 2;
+    }
+
+    .sly-fact strong {
+      color: var(--sly-silver-soft);
+      font-weight: 700;
+    }
+
+    .sly-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Cinzel", Georgia, serif;
+    }
+
+    .sly-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .sly-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #dde4ea;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .sly-swatch::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .sly-swatch--emerald::before {
+      background: radial-gradient(circle at 35% 30%, #46c77c, #14663c);
+    }
+
+    .sly-swatch--silver::before {
+      background: radial-gradient(circle at 35% 30%, #dfe8f0, #8fa3b5);
+    }
+
+    /* بنیان‌گذار */
+    .sly-two {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 60px);
+    }
+
+    .sly-figure {
+      margin: 0;
+    }
+
+    .sly-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+    }
+
+    .sly-founder__text {
+      margin: 16px 0 0;
+      color: #ccd6df;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .sly-founder__text .sly-ltr {
+      color: var(--sly-silver-soft);
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .sly-founder__points {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .sly-founder__points li {
+      position: relative;
+      padding-inline-start: 26px;
+      color: #c3ced8;
+      font-size: 0.97rem;
+      line-height: 2;
+    }
+
+    .sly-founder__points li::before {
+      content: "";
+      position: absolute;
+      top: 0.72em;
+      inset-inline-start: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--sly-silver);
+      box-shadow: 0 0 8px rgba(174, 194, 211, 0.7);
+      transform: rotate(45deg);
+    }
+
+    .sly-features {
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .sly-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--sly-card-line);
+      border-radius: 22px;
+      background: var(--sly-card-bg);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .sly-feature .sly-icon {
+      flex: 0 0 auto;
+      width: 50px;
+      height: 50px;
+    }
+
+    .sly-feature h3 {
+      margin-top: 2px;
+    }
+
+    /* صفات */
+    .sly-traits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .sly-trait .sly-icon {
+      color: var(--sly-silver-soft);
+    }
+
+    .sly-trait--note {
+      grid-column: 1 / -1;
+      border-style: dashed;
+      border-color: rgba(201, 212, 223, 0.42);
+      background: linear-gradient(165deg, rgba(201, 212, 223, 0.1), rgba(8, 10, 18, 0.8));
+    }
+
+    .sly-stone {
+      width: clamp(240px, 45%, 522px);
+      margin: 22px auto 0;
+    }
+
+
+    /* سالن عمومی */
+    .sly-rooms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    /* چهره‌های مشهور */
+    .sly-famous__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sly-famous__list li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 72px;
+      padding: 14px 18px;
+      border: 1px solid rgba(201, 212, 223, 0.16);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      line-height: 1.9;
+      text-align: center;
+      transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .sly-famous__list li:hover,
+    .sly-famous__list li:active {
+      transform: translateY(-3px);
+      border-color: rgba(201, 212, 223, 0.75);
+      background: linear-gradient(
+        135deg,
+        rgba(46, 158, 91, 0.38),
+        rgba(15, 81, 50, 0.26)
+      );
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.35),
+        0 0 20px rgba(201, 212, 223, 0.22);
+    }
+
+    .sly-famous__list li:active {
+      transform: translateY(-1px);
+      background: linear-gradient(
+        135deg,
+        rgba(46, 158, 91, 0.55),
+        rgba(201, 212, 223, 0.28)
+      );
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        0 0 26px rgba(201, 212, 223, 0.35);
+    }
+
+    .sly-famous__list strong {
+      color: var(--sly-silver-soft);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .sly-emblem {
+      position: sticky;
+      top: 118px;
+      justify-self: center;
+      width: 31.5%;
+    }
+
+    .sly-emblem__stage {
+      position: relative;
+      display: block;
+    }
+
+    .sly-emblem__btn {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .sly-emblem__btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter:
+        drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 30px rgba(201, 212, 223, 0.28));
+      transition: transform 1.2s cubic-bezier(0.22, 0.8, 0.3, 1);
+      will-change: transform;
+    }
+
+    /* پایان‌بندی */
+    .sly-outro {
+      max-width: 880px;
+      margin: clamp(76px, 10vw, 120px) auto 0;
+      padding: clamp(34px, 6vw, 56px) clamp(22px, 5vw, 56px);
+      border: 1px solid rgba(201, 212, 223, 0.32);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(201, 212, 223, 0.14), transparent 55%),
+        linear-gradient(170deg, rgba(15, 81, 50, 0.28), rgba(8, 10, 18, 0.82));
+      box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .sly-outro__star {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 6px;
+      border: 1px solid rgba(201, 212, 223, 0.4);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 32%, rgba(201, 212, 223, 0.24), rgba(15, 81, 50, 0.32));
+    }
+
+    .sly-outro p {
+      max-width: 64ch;
+      margin: 18px auto 0;
+      color: #c3ced8;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .sly-outro .sly-btn {
+      margin-top: 28px;
+    }
+
+    /* ورود نرم هنگام اسکرول؛ فقط وقتی JS فعال و حرکت مجاز است */
+    .sly-reveal--armed {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+      transition-delay: var(--sly-delay, 0s);
+    }
+
+    .sly-reveal--armed.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+@media (max-width: 980px) {
+      .sly-hero,
+      .sly-two {
+        grid-template-columns: 1fr;
+      }
+
+      .sly-hero__banner {
+        width: min(230px, 72%);
+      }
+
+      .sly-emblem {
+        position: static;
+        width: min(119.7px, 31.5%);
+        margin-inline: auto;
+      }
+
+      .sly-figure--logo {
+        width: min(480px, 100%);
+        margin-inline: auto;
+      }
+    }
+
+@media (max-width: 640px) {
+      .sly-wrap {
+        padding: 122px 0 88px;
+      }
+
+      .sly-hero h1 {
+        font-size: clamp(2.3rem, 11vw, 3rem);
+      }
+
+      .sly-hero__actions .sly-btn {
+        flex: 1 1 100%;
+      }
+
+      .sly-section__head {
+        gap: 14px;
+      }
+
+      .sly-section__seal {
+        width: 84px;
+      }
+
+      .sly-famous__list {
+        grid-template-columns: 1fr;
+      }
+
+      .sly-feature {
+        padding: 18px;
+      }
+
+      .gry__sparks span:nth-child(n) {
+        animation-duration: 5s;
+      }
+    }
+
+@media (prefers-reduced-motion: reduce) {
+      .gry__sparks span {
+        animation: none;
+        opacity: 0.55;
+      }
+
+      .sly-eyebrow svg,
+      .sly-outro__star svg,
+      .sly-pennant::after,
+      .sly-emblem img {
+        animation: none;
+      }
+
+      .sly-reveal--armed {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .sly-fact:hover,
+      .sly-trait:hover,
+      .sly-room-card:hover,
+      .sly-feature:hover,
+      .sly-famous__list li:hover,
+      .sly-famous__list li:active,
+      .sly-btn:hover {
+        transform: none;
+      }
+    }
+
     /* صفحه‌ی قفل برای گروه‌های دیگر و حالت بدون گروه */
     .history-locked {
       min-height: 100svh;
@@ -3514,14 +4351,337 @@
       </div>
     </article>
 
+    <!-- تاریخچه‌ی اسلیترین؛ این بخش فقط وقتی نمایش داده می‌شود که گروه کاربر اسلیترین باشد -->
+    <article class="sly-history" id="slyHistory" aria-label="تاریخچه‌ی گروه اسلیترین">
+      <div class="sly__glow" aria-hidden="true"></div>
+      <div class="sly__sparks" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="sly-wrap">
+        <!-- هرو -->
+        <section class="sly-hero sly-reveal">
+          <div class="sly-hero__copy">
+            <p class="sly-eyebrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+              به خانه‌ی مارها خوش اومدی
+            </p>
+            <h1>
+              اسلیترین
+              <span class="sly-hero__latin sly-ltr" dir="ltr">SLYTHERIN</span>
+            </h1>
+            <p class="sly-hero__lead">
+              اگه کلاه گروه‌بندی یه روزی اسمت رو با صدای آروم و مطمئن صدا زده، بدون که اینجا خونه‌ی خودته؛ جایی که سبزِ عمیقِ سیاه‌چال با نقره‌ی سرد قاطی می‌شه و بچه‌های مار، راهشون رو به سمت بزرگی پیدا می‌کنن. بیا قصه‌ی خانه‌ات رو از اول، زیر نور سبز چراغ‌ها ورق بزنیم
+            </p>
+            <ul class="sly-hero__chips">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><path d="m9 11.6 2.1 2.1L15.3 9.5"/></svg>
+                جاه‌طلبی، زیرکی و اراده‌ی قوی
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>
+                سبز زمردی و نقره‌ای؛ رنگ‌های خانه‌ی تو
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c6 0 4.5-8 9-8 3.8 0 3.5-4.5 6.5-5.5"/><circle cx="18" cy="5.5" r="1.7"/><path d="M19.6 4.8 21.5 3M19.8 7.2l2 1.2"/></svg>
+                مار؛ نماد همیشگی اسلیترین
+              </li>
+            </ul>
+            <div class="sly-hero__actions">
+              <a class="sly-btn sly-btn--primary" href="#sly-founder">
+                آشنایی با سالازار
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+              </a>
+              <a class="sly-btn sly-btn--ghost" href="#sly-common">دیدن سالن عمومی</a>
+            </div>
+            <p class="sly-hero__note">این گوشه‌ی دنجِ قصه‌ها فقط برای بچه‌های اسلیترینه؛ پس صندلی‌ات رو انتخاب کن و راحت باش، مثل همیشه با برنامه جلو می‌ریم</p>
+          </div>
+
+          <figure class="sly-hero__banner sly-reveal" style="--sly-delay: 0.12s">
+              <img
+                src="./assets/slytherin/history/slytherin-banner.webp?v=2"
+                width="424"
+                height="1015"
+                fetchpriority="high"
+                decoding="async"
+                alt="بنر سبز زمردی اسلیترین با سپر مار و نقش‌های نقره‌ای"
+              />
+          </figure>
+        </section>
+
+        <figure class="sly-pennant sly-reveal" aria-label="پیکره‌ی سیاه شناور اسلیترین">
+          <img
+            src="./assets/slytherin/history/slytherin-figure.webp?v=2"
+            width="1015"
+            height="853"
+            loading="lazy"
+            decoding="async"
+            alt="پیکره‌ی سیاه و نقره‌ای شناور با ردایی موج‌دار، نمادی مرموز از اسلیترین"
+          />
+        </figure>
+
+        <!-- شناسنامه‌ی گروه -->
+        <section class="sly-section sly-reveal" id="sly-identity">
+          <header class="sly-section__head">
+            <span class="sly-section__seal" aria-hidden="true">
+              <img
+                src="./assets/slytherin/history/slytherin-seal.webp?v=2"
+                width="950"
+                height="958"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+            </span>
+            <div>
+              <p class="sly-kicker">شناسنامه‌ی گروهت</p>
+              <h2>این‌ها مشخصات خانه‌ی توست</h2>
+            </div>
+          </header>
+
+          <div class="sly-facts">
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.2.2-12 5.8-13.2 12.8L4 20l3.2-1C14 17.8 19.8 11.4 20 4Z"/><path d="M7 17 17 7"/></svg></span>
+              <h3>نام اصلی</h3>
+              <p><strong class="sly-ltr" dir="ltr">Slytherin</strong> از واژه‌ی انگلیسی <span class="sly-ltr" dir="ltr">slither</span> میاد؛ یعنی «خزیدن» و اشاره‌ای زیرکانه به حرکت مار دارد</p>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+              <h3>بنیان‌گذار</h3>
+              <p><strong>سالازار اسلیترین</strong>؛ مردی بلندپرواز که بزرگی را حقِ تلاش‌کننده‌ها می‌دانست</p>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c6 0 4.5-8 9-8 3.8 0 3.5-4.5 6.5-5.5"/><circle cx="18" cy="5.5" r="1.7"/><path d="M19.6 4.8 21.5 3M19.8 7.2l2 1.2"/></svg></span>
+              <h3>حیوان نماد</h3>
+              <p><strong>مار</strong>؛ آرام و دقیق، و همیشه چند قدم جلوتر از بقیه فکر می‌کند</p>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span>
+              <h3>رنگ‌های گروه</h3>
+              <p><strong>سبز زمردی و نقره‌ای</strong>؛ درست مثل نورِ زیرِ آبِ دریاچه‌ی سیاه</p>
+              <span class="sly-swatches" aria-hidden="true">
+                <span class="sly-swatch sly-swatch--emerald">سبز</span>
+                <span class="sly-swatch sly-swatch--silver">نقره‌ای</span>
+              </span>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 5.2 5.5 10a5.5 5.5 0 0 1-11 0C6.5 8.2 12 3 12 3Z"/><path d="M12 21a3.2 3.2 0 0 1-3.2-3.2c0-1.8 1.8-3.6 3.2-5A3.2 3.2 0 0 1 12 21Z"/></svg></span>
+              <h3>عنصر مرتبط</h3>
+              <p><strong>آب</strong>؛ آرام روی سطح، اما عمیق و پر از رمز و راز در زیر پوستش</p>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4c2 0 3 1.5 3 3 0 1.2-.7 2-1.5 2.6C13 10.4 14 12 14 14c0 4-3 6-6 6s-4-2-4-5c0-2.4 1.4-4.2 3-5.2"/></svg></span>
+              <h3>سرپرست گروه</h3>
+              <p><strong>پروفسور سوروس اسنیپ</strong>؛ و بعد از او پروفسور هوریس اسلاگهورن، هر دو استادِ معجون‌سازی و نگهبانِ مارها</p>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21v-8a6 6 0 0 1 12 0v8l-3-2.2-3 2.2-3-2.2L6 21Z"/><circle cx="9.6" cy="11" r="0.6" fill="currentColor"/><circle cx="14.4" cy="11" r="0.6" fill="currentColor"/></svg></span>
+              <h3>روح مقیم</h3>
+              <p><strong>بارون خونین</strong>؛ همان روحِ باشکوه و ترسناکِ سالن‌های زیرین اسلیترین</p>
+            </article>
+
+            <article class="sly-fact">
+              <span class="sly-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8.5h2.5V5h3v3.5h3V5h3v3.5H19V21H5Z"/><path d="M9.8 21v-4.2a2.2 2.2 0 0 1 4.4 0V21"/></svg></span>
+              <h3>مکان سالن عمومی</h3>
+              <p><strong>سیاه‌چال‌های هاگوارتز، در اعماق زیرین دریاچه‌ی سیاه</strong>؛ جایی که قصه‌ها در نور سبز ادامه پیدا می‌کنند</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- بنیان‌گذار -->
+        <section class="sly-section sly-reveal" id="sly-founder">
+          <div class="sly-two">
+            <figure class="sly-figure sly-figure--logo">
+              <img
+                src="./assets/slytherin/history/slytherin-ornate-logo.webp?v=2"
+                width="959"
+                height="840"
+                loading="lazy"
+                decoding="async"
+                alt="نشان سبز و طلایی اسلیترین با نوشته‌ی EST. 990"
+              />
+            </figure>
+
+            <div>
+              <p class="sly-kicker">بنیان‌گذار گروه</p>
+              <h2>سالازار اسلیترین</h2>
+              <p class="sly-founder__text">
+                سالازار یکی از چهار جادوگر بزرگ قرن دهم میلادی بود که از سرزمین‌های باتلاقی شرق انگلستان می‌آمد؛ همان‌جا که کمک کرد هاگوارتز روی همین تپه‌های جادویی ساخته شود
+              </p>
+              <ul class="sly-founder__points">
+                <li>از نخستین مارزبانان تاریخ و استادی ماهر در ذهن‌خوانی بود؛ با مارها حرف می‌زد و ذهن آدم‌ها را مثل کتاب می‌خواند</li>
+                <li>به ماگل‌ها بی‌اعتماد بود و باور داشت آموزش جادو باید فقط برای اصیل‌زاده‌ها باشد؛ اختلافی که در نهایت او را از گودریک جدا کرد و به ترک هاگوارتز رساند</li>
+              </ul>
+
+              <div class="sly-features">
+                <article class="sly-feature">
+                  <span class="sly-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><circle cx="12" cy="13" r="1.6"/></svg></span>
+                  <div>
+                    <h3>تالار اسرار</h3>
+                    <p>تالاری مخفی در اعماق هاگوارتز که سالازار پیش از رفتنش ساخت و باسیلیسک را در آن پنهان کرد تا فقط وارث حقیقی‌اش بتواند درش را باز کند</p>
+                  </div>
+                </article>
+
+                <article class="sly-feature">
+                  <span class="sly-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l6 8 6-8"/><circle cx="12" cy="16.5" r="4"/><path d="M12 14v1.6"/></svg></span>
+                  <div>
+                    <h3>آویز اسلیترین</h3>
+                    <p>گردنبندی طلایی و سنگین با نشان <span class="sly-ltr" dir="ltr">«S»</span> از سنگ‌های زمرد که نسل‌به‌نسل دست وارثانش چرخید و بعدها ولدمورت آن را به جان‌پیچ تبدیل کرد</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- صفات -->
+        <section class="sly-section sly-reveal" id="sly-traits">
+          <p class="sly-kicker">صفات اسلیترینی‌ها</p>
+          <h2>دلِ مارها چطور می‌تپد</h2>
+          <p class="sly-section__intro">کلاه گروه‌بندی دنبال بچه‌هایی می‌گردد که این ویژگی‌ها در دلشان روشن است؛ یا دست‌کم آن‌ها را مثل گنج، عزیز نگه می‌دارند</p>
+
+          <div class="sly-traits">
+            <article class="sly-trait">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/></svg></span>
+              <h3>جاه‌طلبی و هدفمندی</h3>
+              <p>موفقیت را هدف می‌گیرد و برای رسیدن به قله‌ی انتخابش، با اراده‌ای محکم جلو می‌رود و از پا نمی‌نشیند</p>
+            </article>
+
+            <article class="sly-trait">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m16.5 5.5 3 3M13.5 8.5l3 3"/></svg></span>
+              <h3>زیرکی و کاردانی</h3>
+              <p>راه‌حل‌های هوشمند پیدا می‌کند، شرایط را می‌سنجد و از هر ابزاری درست و به‌موقع استفاده می‌کند</p>
+            </article>
+
+            <article class="sly-trait">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><path d="m9 11.6 2.1 2.1 4.2-4.2"/></svg></span>
+              <h3>بقا و خودمحافظتی</h3>
+              <p>پیش از هر حرکت، همه‌ی جوانب را می‌سنجد و بی‌گدار به آب نمی‌زند؛ درست مثل ماری که آرام دور هدفش می‌چرخد</p>
+            </article>
+
+            <article class="sly-trait">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span>
+              <h3>وفاداری درون‌گروهی</h3>
+              <p>مارها هوای همدیگر را دارند؛ پشت هم می‌ایستند و مثل یک خانواده‌ی منسجم از خانه‌شان دفاع می‌کنند</p>
+            </article>
+
+            <article class="sly-trait sly-trait--note">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/></svg></span>
+              <h3>و یک تذکر دوستانه از طرف کلاه</h3>
+              <p>اسلیترینی‌ها گاهی آن‌قدر درگیر هدف می‌شوند که خودخواه و مغرور می‌شوند، یا در اصالت خون گیر می‌کنند و برای رسیدن به خواسته‌شان بعضی قانون‌های اخلاقی را نادیده می‌گیرند. جاه‌طلبی قشنگ است؛ یک کم انصاف هم بد نیست رفیق</p>
+            </article>
+          </div>
+
+          <figure class="sly-figure sly-stone">
+            <img
+              src="./assets/slytherin/history/slytherin-greatness-stone.webp?v=2"
+              width="1260"
+              height="768"
+              loading="lazy"
+              decoding="async"
+              alt="سنگ‌نوشته‌ی اسلیترین، در راه بزرگی به تو کمک می‌کند"
+            />
+          </figure>
+        </section>
+
+        <!-- سالن عمومی -->
+        <section class="sly-section sly-reveal" id="sly-common">
+          <p class="sly-kicker">خانه‌ی مرموز تو</p>
+          <h2>پشت دیوار سنگی سیاه‌چال</h2>
+          <p class="sly-section__intro">سالن عمومی اسلیترین فقط یک اتاق نیست؛ همان جایی است که زیر دریاچه، در نور سبز چراغ‌ها، دلت می‌خواهد بنشینی و به هدف بعدی‌ات فکر کنی</p>
+
+          <div class="sly-rooms">
+            <article class="sly-room-card">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 9h16M4 15h16M12 3v6M12 15v6"/></svg></span>
+              <h3>ورودی مخفی</h3>
+              <p>پشت یک دیوار سنگی ساده و مرطوب در سیاه‌چال‌ها پنهان شده. فقط کافی است رمز درست مثل «اصیل‌زاده» را بگویی تا دیوار برایت کنار برود</p>
+            </article>
+
+            <article class="sly-room-card">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-2-4H5L3 8Z"/><path d="M6 8v10M10 8v10M14 8v10M18 8v10"/><path d="M4 21h16"/></svg></span>
+              <h3>تالاری باشکوه و ساکت</h3>
+              <p>تالاری طولانی و کم‌نور با سقف سنگی، چراغ‌های آویز سبز، مبل‌های چرمی سیاه و سبز و پرده‌هایی از قصه‌ی اسلیترینی‌های مشهور؛ با شومینه‌ای که حکاکی‌های ظریفی دارد</p>
+            </article>
+
+            <article class="sly-room-card">
+              <span class="sly-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/><path d="M3 16c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/><path d="M8 4c0 2 2 2.4 2 4M15.5 3.5c0 2 2 2.4 2 4"/></svg></span>
+              <h3>چشم‌انداز زیر آب</h3>
+              <p>چون سالن درست زیر دریاچه‌ی سیاه است، نور سبزی از پنجره‌ها می‌تابد و گاهی می‌توانی عبور ماهی مرکب غول‌پیکر را از پشت شیشه تماشا کنی</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- چهره‌های مشهور -->
+        <section class="sly-section sly-reveal" id="sly-famous">
+          <div class="sly-two">
+            <div>
+              <p class="sly-kicker">چهره‌های آشنا</p>
+              <h2>از همین راهروها گذشتند</h2>
+              <p class="sly-founder__text">بعضی اسم‌ها آن‌قدر در راهروهای تاریک سیاه‌چال پیچیده‌اند که هنوز هم وقتی از کنار نور سبز دریاچه رد می‌شوی، حس می‌کنی دارند قصه تعریف می‌کنند</p>
+
+              <ul class="sly-famous__list">
+                <li><strong>مرلین</strong></li>
+                <li><strong>سوروس اسنیپ</strong></li>
+                <li><strong>تام ریدل</strong></li>
+                <li><strong>هوریس اسلاگهورن</strong></li>
+                <li><strong>رگولوس بلک</strong></li>
+                <li><strong>دراکو مالفوی</strong></li>
+                <li><strong>لوسیوس مالفوی</strong></li>
+                <li><strong>نارسیسا مالفوی</strong></li>
+                <li><strong>بلاتریکس لسترنج</strong></li>
+                <li><strong>آندرومدا تانکس</strong></li>
+              </ul>
+            </div>
+
+            <figure class="sly-figure sly-emblem">
+              <span class="sly-emblem__stage">
+                <button class="sly-emblem__btn" id="slyEmblemBtn" type="button" aria-label="نشان پرفکت اسلیترین را بچرخان">
+                  <img
+                    src="./assets/slytherin/history/slytherin-prefect-badge.webp?v=2"
+                    width="605"
+                    height="665"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    alt="نشان پرفکت سبز و نقره‌ای اسلیترین"
+                  />
+                </button>
+              </span>
+            </figure>
+          </div>
+        </section>
+
+        <!-- پایان‌بندی -->
+        <section class="sly-outro sly-reveal">
+          <span class="sly-outro__star" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+          </span>
+          <h2>حالا نوبت توست</h2>
+          <p>قصه‌ی اسلیترین با اسم‌های بزرگ تمام نمی‌شود؛ با انتخاب‌های کوچک و زیرکانه‌ی روزانه‌ی تو ادامه پیدا می‌کند. هر بار که هدفت را انتخاب می‌کنی، هر بار که با دقت راهت را می‌سنجی و هر بار که برای بزرگی تلاش می‌کنی، یک بخش تازه به این قصه اضافه می‌کنی</p>
+          <p>پس سر را بالا بگیر رفیق؛ مارها راه بزرگی را خوب بلدند</p>
+          <a class="sly-btn sly-btn--primary" href="./my-house.html">
+            برگشت به خانه‌ی من
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </a>
+        </section>
+      </div>
+    </article>
+
     <!-- برای اعضای گروه‌های دیگر و حالت پیش از انتخاب گروه -->
     <section class="history-locked" aria-label="تاریخچه‌ی گروه">
       <div class="history-locked__card">
         <span class="history-locked__icon" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><circle cx="12" cy="10.5" r="1.6"/><path d="M12 12.1v3.4"/></svg>
         </span>
-        <h1>این قصه فعلاً برای گریفیندوری‌هاست</h1>
-        <p>تاریخچه‌ی هر گروه برای اعضای همان گروه نوشته شده. این درِ سرخ و طلایی هنوز برای گروه تو باز نشده؛ برگرد به خانه‌ی خودت و قصه‌ات را از آنجا ادامه بده</p>
+        <h1>این قصه فعلاً برای گروه تو نیست</h1>
+        <p>تاریخچه‌ی هر گروه برای اعضای همان گروه نوشته شده؛ این در هنوز برای گروه تو باز نشده، برگرد به خانه‌ی خودت و قصه‌ات را از آنجا ادامه بده</p>
         <a class="history-locked__btn" href="./my-house.html">
           رفتن به خانه‌ی من
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
@@ -3631,9 +4791,9 @@
       if (window.innerWidth > 920) closeMenu();
     });
 
-    /* ورود نرم بخش‌های تاریخچه‌ی گریفیندور هنگام اسکرول */
+    /* ورود نرم بخش‌های تاریخچه‌ی گروه‌ها هنگام اسکرول */
     if (!reducedMotion && "IntersectionObserver" in window) {
-      const revealItems = document.querySelectorAll(".gry-reveal");
+      const revealItems = document.querySelectorAll(".gry-reveal, .sly-reveal");
 
       if (revealItems.length) {
         const revealObserver = new IntersectionObserver(
@@ -3649,7 +4809,11 @@
         );
 
         revealItems.forEach((item) => {
-          item.classList.add("gry-reveal--armed");
+          item.classList.add(
+            item.classList.contains("sly-reveal")
+              ? "sly-reveal--armed"
+              : "gry-reveal--armed",
+          );
           revealObserver.observe(item);
         });
       }
@@ -3695,6 +4859,24 @@
         spinSnitch(2);
         playSnitchFx();
       });
+    }
+    /* نشان پرفکت اسلیترین: چرخش با هاور و کلیک، بدون ویدیو */
+    const slyEmblemBtn = document.querySelector("#slyEmblemBtn");
+    const slyEmblemImg = slyEmblemBtn ? slyEmblemBtn.querySelector("img") : null;
+
+    if (slyEmblemBtn && slyEmblemImg) {
+      let slyRotation = 0;
+
+      function spinSlyEmblem(turns) {
+        slyRotation += 360 * turns;
+        slyEmblemImg.style.transform = "rotate(" + slyRotation + "deg)";
+      }
+
+      if (finePointer) {
+        slyEmblemBtn.addEventListener("mouseenter", () => spinSlyEmblem(1));
+      }
+
+      slyEmblemBtn.addEventListener("click", () => spinSlyEmblem(2));
     }
     </script>
 
