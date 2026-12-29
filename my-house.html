@@ -2046,7 +2046,87 @@
       }
     }
 
-    </style>
+        /* افکت ورود بانوی چاق به سالن عمومی */
+    .fat-lady {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      overflow: hidden;
+      background: #070a12;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+    }
+
+    .fat-lady.is-playing {
+      opacity: 1;
+      visibility: visible;
+      transition: none;
+    }
+
+    .fat-lady__img {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform, filter, opacity;
+    }
+
+    .fat-lady__wave {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 240, 181, 0.1) 45%,
+        rgba(232, 202, 130, 0.16) 50%,
+        transparent 65%
+      );
+      background-size: 250% 100%;
+      background-position: 130% 0;
+      mix-blend-mode: screen;
+    }
+
+    .fat-lady.is-playing .fat-lady__wave {
+      animation: fatLadyShine 6s linear both;
+    }
+
+    .fat-lady::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 55%,
+        rgba(3, 5, 10, 0.55) 100%
+      );
+    }
+
+    @keyframes fatLadyShine {
+      0% { background-position: 130% 0; opacity: 0.9; }
+      50% { background-position: 35% 0; opacity: 0.55; }
+      66% { background-position: 20% 0; opacity: 0.25; }
+      100% { background-position: -60% 0; opacity: 0.8; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fat-lady__wave {
+        animation: none;
+      }
+    }
+</style>
 </head>
 
 <body>
@@ -2909,5 +2989,130 @@
       });
     })();
   </script>
+  <!-- افکت ورود بانوی چاق -->
+  <div class="fat-lady" id="fatLady" aria-hidden="true">
+    <picture>
+      <source media="(orientation: portrait)" srcset="./assets/gryffindor/hori-passwoman-gryffindor.webp" />
+      <img
+        class="fat-lady__img"
+        id="fatLadyImg"
+        src="./assets/gryffindor/passwoman-gryffindor.webp"
+        alt=""
+        draggable="false"
+      />
+    </picture>
+    <span class="fat-lady__wave"></span>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <filter id="fatLadyWaveFilter" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap id="fatLadyDisplace" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  </div>
+
+  <script>
+    /* افکت بانوی چاق: ۳ ثانیه ورود موجی، ۱ ثانیه ماندن، ۲ ثانیه خروج موجی */
+    (function () {
+      var overlay = document.getElementById("fatLady");
+      var img = document.getElementById("fatLadyImg");
+      var displace = document.getElementById("fatLadyDisplace");
+      if (!overlay || !img) return;
+
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var ENTER = 3000;
+      var HOLD = 1000;
+      var EXIT = 2000;
+      var TOTAL = ENTER + HOLD + EXIT;
+      var playing = false;
+      var rafId = null;
+
+      function easeInOut(t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function applyFrame(elapsed) {
+        var opacity, scale, blur, disp, wobble;
+        if (elapsed < ENTER) {
+          var p = easeInOut(elapsed / ENTER);
+          opacity = p;
+          scale = 1.08 - 0.08 * p;
+          blur = 16 * (1 - p);
+          disp = 26 - 21 * p;
+          wobble = 1 - 0.6 * p;
+        } else if (elapsed < ENTER + HOLD) {
+          var holdP = (elapsed - ENTER) / HOLD;
+          opacity = 1;
+          scale = 1 + 0.015 * holdP;
+          blur = 0;
+          disp = 5 - 2 * holdP;
+          wobble = 0.25;
+        } else {
+          var exitP = easeInOut((elapsed - ENTER - HOLD) / EXIT);
+          opacity = 1 - exitP;
+          scale = 1.015 + 0.06 * exitP;
+          blur = 18 * exitP;
+          disp = 3 + 27 * exitP;
+          wobble = 0.4 + 0.6 * exitP;
+        }
+        var sway = Math.sin(elapsed / 420) * wobble;
+        var tilt = Math.cos(elapsed / 560) * wobble;
+        img.style.opacity = opacity.toFixed(3);
+        img.style.transform =
+          "scale(" + scale.toFixed(4) + ") rotate(" + (sway * 0.6).toFixed(3) + "deg) skewY(" + (tilt * 0.8).toFixed(3) + "deg)";
+        img.style.filter = "blur(" + blur.toFixed(2) + "px) url(#fatLadyWaveFilter)";
+        if (displace) displace.setAttribute("scale", disp.toFixed(1));
+      }
+
+      function cleanup() {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null;
+        img.style.opacity = "";
+        img.style.transform = "";
+        img.style.filter = "";
+        if (displace) displace.setAttribute("scale", "0");
+        overlay.classList.remove("is-playing");
+        playing = false;
+      }
+
+      function playFatLady(onDone) {
+        if (reduced) {
+          if (onDone) onDone();
+          return false;
+        }
+        if (playing) return false;
+        playing = true;
+        overlay.classList.add("is-playing");
+        if (img.decode) img.decode().catch(function () {});
+        var start = performance.now();
+        function frame(now) {
+          var elapsed = now - start;
+          if (elapsed >= TOTAL) {
+            cleanup();
+            if (onDone) onDone();
+            return;
+          }
+          applyFrame(elapsed);
+          rafId = requestAnimationFrame(frame);
+        }
+        rafId = requestAnimationFrame(frame);
+        return true;
+      }
+
+      var FLAG = "hogwartsFatLadyPlayed";
+      var fromIndex = false;
+      try {
+        fromIndex = window.sessionStorage.getItem(FLAG) === "1";
+        if (fromIndex) window.sessionStorage.removeItem(FLAG);
+      } catch (e) {}
+      if (!fromIndex) {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", function () { playFatLady(); });
+        } else {
+          playFatLady();
+        }
+      }
+    })();
+  </script>
+
 </body>
 </html>
