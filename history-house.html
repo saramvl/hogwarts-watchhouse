@@ -2143,6 +2143,10 @@
       display: none;
     }
 
+    html[data-house="hufflepuff"] .history-locked {
+      display: none;
+    }
+
     .gry-wrap {
       position: relative;
       z-index: 1;
@@ -4363,6 +4367,819 @@
       }
     }
 
+    /* ============ تاریخچه‌ی هافلپاف: فقط برای اعضای هافلپاف ============ */
+    .huf-history {
+      --huf-gold: #c9a227;
+      --huf-gold-soft: #fdf0d0;
+      --huf-yellow: #f0b90b;
+      --huf-card-bg:
+        linear-gradient(165deg, rgba(52, 40, 6, 0.2), rgba(14, 12, 6, 0.78));
+      --huf-card-line: rgba(201, 162, 39, 0.18);
+      position: relative;
+      display: none;
+      isolation: isolate;
+      overflow: hidden;
+      color: #faf0d2;
+    }
+
+    html[data-house="hufflepuff"] .huf-history {
+      display: block;
+    }
+
+    .huf-wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, 92%);
+      margin-inline: auto;
+      padding: 142px 0 112px;
+    }
+
+    .huf-eyebrow,
+    .huf-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--huf-gold);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .huf-kicker::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(270deg, var(--huf-gold), transparent);
+    }
+
+    .huf-eyebrow {
+      padding: 7px 16px;
+      border: 1px solid rgba(201, 162, 39, 0.32);
+      border-radius: 999px;
+      background: rgba(52, 40, 6, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12);
+    }
+
+    .huf-eyebrow svg,
+    .huf-outro__star svg {
+      flex: 0 0 auto;
+      color: var(--huf-gold-soft);
+      filter: drop-shadow(0 0 6px rgba(240, 200, 90, 0.65));
+      animation: huf-star-pulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes huf-star-pulse {
+      0%,
+      100% {
+        opacity: 0.65;
+        transform: scale(0.92) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.12) rotate(8deg);
+      }
+    }
+
+    /* هرو */
+    .huf-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(270px, 0.68fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 68px);
+    }
+
+    .huf-hero h1 {
+      margin: 20px 0 0;
+      color: #fff8e6;
+      font-size: clamp(2.7rem, 6vw, 4.3rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 6px 34px rgba(240, 185, 11, 0.35);
+    }
+
+    .huf-hero__latin {
+      display: block;
+      margin-top: 4px;
+      color: var(--huf-gold);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(0.82rem, 1.6vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: 0.42em;
+      line-height: 1.6;
+    }
+
+    .huf-hero__lead {
+      max-width: 60ch;
+      margin: 22px 0 0;
+      color: #e0d3ae;
+      font-size: clamp(1rem, 1.7vw, 1.14rem);
+      line-height: 2.15;
+    }
+
+    .huf-hero__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .huf-hero__chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border: 1px solid rgba(201, 162, 39, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #f5eac4;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+
+    .huf-hero__chips svg {
+      flex: 0 0 auto;
+      color: var(--huf-gold);
+    }
+
+    .huf-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .huf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.7;
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease;
+    }
+
+    .huf-btn svg {
+      flex: 0 0 auto;
+    }
+
+    .huf-btn--primary {
+      border: 1px solid rgba(255, 240, 200, 0.45);
+      background: linear-gradient(135deg, #d9a406, #6e5203);
+      color: var(--huf-gold-soft);
+      box-shadow: 0 14px 30px -12px rgba(240, 185, 11, 0.75);
+    }
+
+    .huf-btn--primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 36px -12px rgba(240, 185, 11, 0.85),
+        0 0 22px -4px rgba(255, 214, 90, 0.55);
+    }
+
+    .huf-btn--ghost {
+      border: 1px solid rgba(201, 162, 39, 0.3);
+      background: rgba(255, 255, 255, 0.03);
+      color: #faf3d8;
+    }
+
+    .huf-btn--ghost:hover {
+      transform: translateY(-2px);
+      border-color: rgba(201, 162, 39, 0.6);
+      background: rgba(201, 162, 39, 0.08);
+    }
+
+    .huf-btn:focus-visible,
+    .history-locked__btn:focus-visible {
+      outline: 2px solid var(--huf-gold-soft);
+      outline-offset: 4px;
+    }
+
+    .huf-hero__note {
+      margin: 20px 0 0;
+      color: #b3a284;
+      font-size: 0.9rem;
+      line-height: 2;
+    }
+
+    .huf-hero__banner {
+      justify-self: center;
+      width: min(265px, 100%);
+      margin: 0;
+      text-align: center;
+    }
+
+    .huf-hero__banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 28px rgba(240, 185, 11, 0.35));
+    }
+
+    /* نوار پرچم پاننت */
+    .huf-pennant {
+      position: relative;
+      width: clamp(240px, 45%, 468px);
+      margin: clamp(42px, 6vw, 72px) auto 0;
+    }
+
+    .huf-pennant img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.55));
+    }
+
+
+
+    /* سربرگ بخش‌ها */
+    .huf-section {
+      margin-top: clamp(68px, 9vw, 112px);
+    }
+
+    .huf-section__head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .huf-section__seal {
+      flex: 0 0 auto;
+      width: 112px;
+    }
+
+    .huf-section__seal img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 18px rgba(240, 185, 11, 0.4));
+    }
+
+    .huf-section h2,
+    .huf-outro h2 {
+      margin: 8px 0 0;
+      color: #fff8e6;
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .huf-section__intro {
+      max-width: 68ch;
+      margin: -10px 0 26px;
+      color: #c9bb9c;
+      font-size: 1rem;
+      line-height: 2.1;
+    }
+
+    /* کارت‌های اطلاعات */
+    .huf-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .huf-fact,
+    .huf-trait,
+    .huf-room-card {
+      padding: 22px;
+      border: 1px solid var(--huf-card-line);
+      border-radius: 22px;
+      background: var(--huf-card-bg);
+      box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .huf-fact:hover,
+    .huf-trait:hover,
+    .huf-room-card:hover,
+    .huf-feature:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201, 162, 39, 0.5);
+      box-shadow:
+        0 24px 42px -18px rgba(0, 0, 0, 0.85),
+        0 0 24px -8px rgba(255, 214, 90, 0.45);
+    }
+
+    .huf-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(201, 162, 39, 0.35);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(201, 162, 39, 0.22), rgba(52, 40, 6, 0.35));
+      color: var(--huf-gold);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .huf-fact h3,
+    .huf-trait h3,
+    .huf-room-card h3,
+    .huf-feature h3 {
+      margin: 15px 0 8px;
+      color: #fff8e6;
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .huf-fact p,
+    .huf-trait p,
+    .huf-room-card p,
+    .huf-feature p {
+      margin: 0;
+      color: #c2b294;
+      font-size: 0.93rem;
+      line-height: 2;
+    }
+
+    .huf-fact strong {
+      color: var(--huf-gold-soft);
+      font-weight: 700;
+    }
+
+    .huf-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Cinzel", Georgia, serif;
+    }
+
+    .huf-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .huf-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #eee0b8;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .huf-swatch::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .huf-swatch--yellow::before {
+      background: radial-gradient(circle at 35% 30%, #ffd34d, #a87b04);
+    }
+
+    .huf-swatch--black::before {
+      background: radial-gradient(circle at 35% 30%, #453a24, #100c05);
+    }
+
+    /* بنیان‌گذار */
+    .huf-two {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 60px);
+    }
+
+    .huf-figure {
+      margin: 0;
+    }
+
+    .huf-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+    }
+
+    .huf-founder__text {
+      margin: 16px 0 0;
+      color: #e0d3ae;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .huf-founder__text .huf-ltr {
+      color: var(--huf-gold-soft);
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .huf-founder__points {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .huf-founder__points li {
+      position: relative;
+      padding-inline-start: 26px;
+      color: #d6c9a8;
+      font-size: 0.97rem;
+      line-height: 2;
+    }
+
+    .huf-founder__points li::before {
+      content: "";
+      position: absolute;
+      top: 0.72em;
+      inset-inline-start: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--huf-gold);
+      box-shadow: 0 0 8px rgba(240, 200, 90, 0.7);
+      transform: rotate(45deg);
+    }
+
+    .huf-features {
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .huf-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--huf-card-line);
+      border-radius: 22px;
+      background: var(--huf-card-bg);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .huf-feature .huf-icon {
+      flex: 0 0 auto;
+      width: 50px;
+      height: 50px;
+    }
+
+    .huf-feature h3 {
+      margin-top: 2px;
+    }
+
+    /* صفات */
+    .huf-traits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .huf-trait .huf-icon {
+      color: var(--huf-gold-soft);
+    }
+
+    .huf-trait--note {
+      grid-column: 1 / -1;
+      border-style: dashed;
+      border-color: rgba(201, 162, 39, 0.42);
+      background: linear-gradient(165deg, rgba(201, 162, 39, 0.1), rgba(14, 12, 6, 0.8));
+    }
+
+    .huf-stone {
+      width: clamp(240px, 45%, 522px);
+      margin: 22px auto 0;
+    }
+
+
+    /* سالن عمومی */
+    .huf-rooms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    /* چهره‌های مشهور */
+    .huf-famous__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .huf-famous__list li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 72px;
+      padding: 14px 18px;
+      border: 1px solid rgba(201, 162, 39, 0.16);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      line-height: 1.9;
+      text-align: center;
+      transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .huf-famous__list li:hover,
+    .huf-famous__list li:active {
+      transform: translateY(-3px);
+      border-color: rgba(201, 162, 39, 0.75);
+      background: linear-gradient(
+        135deg,
+        rgba(240, 185, 11, 0.45),
+        rgba(15, 12, 3, 0.6)
+      );
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.35),
+        0 0 20px rgba(201, 162, 39, 0.22);
+    }
+
+    .huf-famous__list li:active {
+      transform: translateY(-1px);
+      background: linear-gradient(
+        135deg,
+        rgba(240, 185, 11, 0.58),
+        rgba(15, 12, 3, 0.72)
+      );
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        0 0 26px rgba(201, 162, 39, 0.35);
+    }
+
+    .huf-famous__list strong {
+      color: var(--huf-gold-soft);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .huf-emblem {
+      position: sticky;
+      top: 118px;
+      justify-self: center;
+      width: 31.5%;
+    }
+
+    .huf-emblem__stage {
+      position: relative;
+      display: block;
+    }
+
+    .huf-emblem__btn {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .huf-emblem__btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+      transition: transform 1.2s cubic-bezier(0.22, 0.8, 0.3, 1);
+      will-change: transform;
+    }
+
+    /* انفجار پشت گورکن هافلپاف؛ مثل افکت گوی طلایی و آویز اسلیترین */
+    .huf-emblem__fx {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 50%;
+      width: 260%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, calc(-50% - 10px));
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .huf-emblem__fx.is-playing {
+      opacity: 0.7;
+      visibility: visible;
+    }
+
+    /* پایان‌بندی */
+    .huf-outro {
+      max-width: 880px;
+      margin: clamp(76px, 10vw, 120px) auto 0;
+      padding: clamp(34px, 6vw, 56px) clamp(22px, 5vw, 56px);
+      border: 1px solid rgba(201, 162, 39, 0.32);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(201, 162, 39, 0.14), transparent 55%),
+        linear-gradient(170deg, rgba(52, 40, 6, 0.28), rgba(14, 12, 6, 0.82));
+      box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .huf-outro__star {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 6px;
+      border: 1px solid rgba(201, 162, 39, 0.4);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 32%, rgba(201, 162, 39, 0.24), rgba(52, 40, 6, 0.32));
+    }
+
+    .huf-outro p {
+      max-width: 64ch;
+      margin: 18px auto 0;
+      color: #d6c9a8;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .huf-outro .huf-btn {
+      margin-top: 28px;
+    }
+
+    /* ورود نرم هنگام اسکرول؛ فقط وقتی JS فعال و حرکت مجاز است */
+    .huf-reveal--armed {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+      transition-delay: var(--huf-delay, 0s);
+    }
+
+    .huf-reveal--armed.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* هاور نور دور بنر هافلپاف؛ پخش و محو شدن هاله با رنگ گروه */
+    .huf-hero__banner {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .huf-hero__banner::before {
+      content: "";
+      position: absolute;
+      inset: -6% -22%;
+      z-index: 0;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 226, 140, 0.32),
+        rgba(240, 185, 11, 0.2) 55%,
+        transparent 72%
+      );
+      filter: blur(18px);
+      opacity: 0;
+      transform: scale(0.92);
+      transition:
+        opacity 0.7s ease,
+        transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .huf-hero__banner img {
+      position: relative;
+      z-index: 1;
+      transition: filter 0.7s ease;
+    }
+
+    .huf-hero__banner:hover::before,
+    .huf-hero__banner:focus-within::before {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    .huf-hero__banner:hover img {
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 42px rgba(240, 185, 11, 0.55));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .huf-hero__banner::before {
+        transform: none;
+      }
+    }
+
+
+@media (max-width: 980px) {
+      .huf-hero,
+      .huf-two {
+        grid-template-columns: 1fr;
+      }
+
+      .huf-hero__banner {
+        width: min(230px, 72%);
+      }
+
+      .huf-emblem {
+        position: static;
+        width: min(119.7px, 31.5%);
+        margin-inline: auto;
+      }
+
+      .huf-figure--logo {
+        width: min(480px, 100%);
+        margin-inline: auto;
+      }
+    }
+
+@media (max-width: 640px) {
+      .huf-wrap {
+        padding: 122px 0 88px;
+      }
+
+      .huf-hero h1 {
+        font-size: clamp(2.3rem, 11vw, 3rem);
+      }
+
+      .huf-hero__actions .huf-btn {
+        flex: 1 1 100%;
+      }
+
+      .huf-section__head {
+        gap: 14px;
+      }
+
+      .huf-section__seal {
+        width: 84px;
+      }
+
+      .huf-famous__list {
+        grid-template-columns: 1fr;
+      }
+
+      .huf-feature {
+        padding: 18px;
+      }
+    }
+
+@media (prefers-reduced-motion: reduce) {
+      .huf-eyebrow svg,
+      .huf-outro__star svg,
+      .huf-emblem img {
+        animation: none;
+      }
+
+      .huf-reveal--armed {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .huf-fact:hover,
+      .huf-trait:hover,
+      .huf-room-card:hover,
+      .huf-feature:hover,
+      .huf-famous__list li:hover,
+      .huf-famous__list li:active,
+      .huf-btn:hover {
+        transform: none;
+      }
+    }
+
     /* صفحه‌ی قفل برای گروه‌های دیگر و حالت بدون گروه */
     .history-locked {
       min-height: 100svh;
@@ -4535,7 +5352,8 @@
     @media (orientation: landscape) {
       .gry-stone,
       .sly-stone,
-      .rav-stone {
+      .rav-stone,
+      .huf-stone {
         width: clamp(204px, 38.25%, 443.7px);
       }
     }
@@ -4628,9 +5446,11 @@
     .gry-hero__latin,
     .sly-hero__latin,
     .rav-hero__latin,
+    .huf-hero__latin,
     .gry-fact strong.gry-ltr,
     .sly-fact strong.sly-ltr,
-    .rav-fact strong.rav-ltr {
+    .rav-fact strong.rav-ltr,
+    .huf-fact strong.huf-ltr {
       font-family: "Harry P", "Cinzel", Georgia, serif;
       font-weight: 400;
     }
@@ -5773,6 +6593,323 @@
       </div>
     </article>
 
+    <!-- تاریخچه‌ی هافلپاف؛ این بخش فقط وقتی نمایش داده می‌شود که گروه کاربر هافلپاف باشد -->
+    <article class="huf-history" id="hufHistory" aria-label="تاریخچه‌ی گروه هافلپاف">
+      <div class="huf-wrap">
+        <!-- هرو -->
+        <section class="huf-hero huf-reveal">
+          <div class="huf-hero__copy">
+            <p class="huf-eyebrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+              به خانه‌ی گورکن‌ها خوش اومدی
+            </p>
+            <h1>
+              هافلپاف
+              <span class="huf-hero__latin huf-ltr" dir="ltr">HUFFLEPUFF</span>
+            </h1>
+            <p class="huf-hero__lead">
+              اگه کلاه گروه‌بندی اسم تو رو با صدای گرم و مهربون صدا زده، بدون که اینجا خونه‌ی خودته؛ جایی که زردِ آفتاب با سیاهِ خاک قاطی می‌شه و بچه‌های گورکن، با دلِ بزرگ و دست‌های پرکار جلو می‌رن. بیا قصه‌ی خانه‌ات رو از اول، کنار شومینه‌ی گرم سالن ورق بزنیم
+            </p>
+            <ul class="huf-hero__chips">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><path d="m9 11.6 2.1 2.1L15.3 9.5"/></svg>
+                وفاداری، مهربانی و سخت‌کوشی
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>
+                زرد و مشکی؛ رنگ‌های خانه‌ی تو
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.5.7-11.8 6-13.2 12.6L4 20l3.2-1.4C14 17.3 19.3 11.5 20 4Z"/><path d="M7.5 16.5 16.5 8"/></svg>
+                گورکن؛ نماد همیشگی هافلپاف
+              </li>
+            </ul>
+            <div class="huf-hero__actions">
+              <a class="huf-btn huf-btn--primary" href="#huf-founder">
+                آشنایی با هلگا
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+              </a>
+              <a class="huf-btn huf-btn--ghost" href="#huf-common">دیدن سالن عمومی</a>
+            </div>
+            <p class="huf-hero__note">این گوشه‌ی دنجِ قصه‌ها فقط برای بچه‌های هافلپافه؛ پس چای تازه‌ای بردار و راحت باش، اینجا همه دور همن</p>
+          </div>
+
+          <figure class="huf-hero__banner huf-reveal" style="--huf-delay: 0.12s">
+              <img
+                src="./assets/hufflepuff/history/hufflepuff-banner.webp?v=2"
+                width="405"
+                height="994"
+                fetchpriority="high"
+                decoding="async"
+                alt="بنر زرد و مشکی هافلپاف با سپر گورکن"
+              />
+          </figure>
+        </section>
+
+        <figure class="huf-pennant huf-reveal" aria-label="پرچم مثلثی هافلپاف">
+          <img
+            src="./assets/hufflepuff/history/hufflepuff-pennant.webp?v=2"
+            width="1728"
+            height="576"
+            loading="lazy"
+            decoding="async"
+            alt="پرچم مثلثی زرد هافلپاف با نوشته‌ی مشکی گروه"
+          />
+        </figure>
+
+        <!-- شناسنامه‌ی گروه -->
+        <section class="huf-section huf-reveal" id="huf-identity">
+          <header class="huf-section__head">
+            <span class="huf-section__seal" aria-hidden="true">
+              <img
+                src="./assets/hufflepuff/history/hufflepuff-seal.webp?v=2"
+                width="1006"
+                height="932"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+            </span>
+            <div>
+              <p class="huf-kicker">شناسنامه‌ی گروهت</p>
+              <h2>این‌ها مشخصات خانه‌ی توست</h2>
+            </div>
+          </header>
+
+          <div class="huf-facts">
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.2.2-12 5.8-13.2 12.8L4 20l3.2-1C14 17.8 19.8 11.4 20 4Z"/><path d="M7 17 17 7"/></svg></span>
+              <h3>نام اصلی</h3>
+              <p><strong class="huf-ltr" dir="ltr">Hufflepuff</strong> از دو بخش huffle و puff میاد؛ یعنی کسی که با نفس‌نفس و پشتکار راهش رو جلو می‌ره و هیچ‌وقت از تلاش دست نمی‌کشه</p>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+              <h3>بنیان‌گذار</h3>
+              <p><strong>هلگا هافلپاف</strong>؛ زنی مهربان که باور داشت همه‌ی بچه‌ها، با هر سطحی از استعداد، لایق یاد گرفتنن</p>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.5.7-11.8 6-13.2 12.6L4 20l3.2-1.4C14 17.3 19.3 11.5 20 4Z"/><path d="M7.5 16.5 16.5 8"/></svg></span>
+              <h3>حیوان نماد</h3>
+              <p><strong>گورکن</strong>؛ آرام و صبور، اما وقتی پای دوستانش وسطه، محکم و بی‌باک می‌ایسته</p>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span>
+              <h3>رنگ‌های گروه</h3>
+              <p><strong>زرد و مشکی</strong>؛ درست مثل نور آفتاب روی خاک حاصلخیز و گرم</p>
+              <span class="huf-swatches" aria-hidden="true">
+                <span class="huf-swatch huf-swatch--yellow">زرد</span>
+                <span class="huf-swatch huf-swatch--black">مشکی</span>
+              </span>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M2 12h14a3 3 0 1 1-3 3"/><path d="M3 16h6a2.5 2.5 0 1 1-2.5 2.5"/></svg></span>
+              <h3>عنصر مرتبط</h3>
+              <p><strong>خاک</strong>؛ پایدار، سخاوتمند و پربرکت، درست مثل دلِ گرم هافلپاف‌ها</p>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 14 10"/><path d="M15 3l.9 2.6 2.6.9-2.6.9L15 10l-.9-2.6-2.6-.9 2.6-.9L15 3Z"/></svg></span>
+              <h3>سرپرست گروه</h3>
+              <p><strong>پروفسور پومونا اسپراوت</strong>؛ استاد گیاه‌شناسی با دست‌های خاکی و قلبی به بزرگی کل قلعه</p>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21v-8a6 6 0 0 1 12 0v8l-3-2.2-3 2.2-3-2.2L6 21Z"/><circle cx="9.6" cy="11" r="0.6" fill="currentColor"/><circle cx="14.4" cy="11" r="0.6" fill="currentColor"/></svg></span>
+              <h3>روح مقیم</h3>
+              <p><strong>راهب چاق</strong>؛ مهربان‌ترین روح قلعه که هنوز هم دنبال خوراکی و هم‌صحبتی خوب می‌گرده</p>
+            </article>
+
+            <article class="huf-fact">
+              <span class="huf-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8.5h2.5V5h3v3.5h3V5h3v3.5H19V21H5Z"/><path d="M9.8 21v-4.2a2.2 2.2 0 0 1 4.4 0V21"/></svg></span>
+              <h3>مکان سالن عمومی</h3>
+              <p><strong>کنار آشپزخانه‌های هاگوارتز، طبقه‌ی زیرین قلعه</strong>؛ جایی که همیشه بوی غذای تازه میاد</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- بنیان‌گذار -->
+        <section class="huf-section huf-reveal" id="huf-founder">
+          <div class="huf-two">
+            <figure class="huf-figure huf-figure--logo">
+              <img
+                src="./assets/hufflepuff/history/hufflepuff-ornate-logo.webp?v=2"
+                width="941"
+                height="844"
+                loading="lazy"
+                decoding="async"
+                alt="نشان طلایی و سیاه هافلپاف با نوشته‌ی EST. 990"
+              />
+            </figure>
+
+            <div>
+              <p class="huf-kicker">بنیان‌گذار گروه</p>
+              <h2>هلگا هافلپاف</h2>
+              <p class="huf-founder__text">
+                هلگا یکی از چهار جادوگر بزرگ قرن دهم میلادی بود و از دره‌های ولز می‌آمد؛ کسی که باور داشت وفاداری و سخت‌کوشی، به اندازه‌ی استعداد ارزش دارن. او بچه‌هایی را که سه بنیان‌گذار دیگه نمی‌پذیرفتن، با دل باز قبول می‌کرد و کمک کرد هاگوارتز با همین سفره‌ی گرم و باز ساخته شود
+              </p>
+              <ul class="huf-founder__points">
+                <li>همه‌ی دانش‌آموزان را با هر سطحی از استعداد پذیرفت و خانه‌اش را پناهگاه مهربانی، کار و وفاداری کرد</li>
+                <li>به آشپزخانه‌ها و مهمان‌نوازی قلعه عشق می‌ورزید و با الف‌های خانگی با احترام رفتار می‌کرد</li>
+              </ul>
+
+              <div class="huf-features">
+                <article class="huf-feature">
+                  <span class="huf-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M5 18 4 9l5 4 3-6 3 6 5-4-1 9Z"/><circle cx="12" cy="15" r="1.2"/></svg></span>
+                  <div>
+                    <h3>جام هافلپاف</h3>
+                    <p>جامی طلایی و افسانه‌ای که سال‌ها گنج خانه‌ی هلگا بود و قرن‌ها گم ماند؛ بعدها سرنوشتش با تاریکی گره خورد و داستانش هنوز هم شنیدنی است</p>
+                  </div>
+                </article>
+
+                <article class="huf-feature">
+                  <span class="huf-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><circle cx="12" cy="10" r="2"/></svg></span>
+                  <div>
+                    <h3>درِ بشکه‌ای سالن</h3>
+                    <p>ورودی سالن عمومی پشت بشکه‌ای در راهروی آشپزخانه پنهان شده؛ باید با ریتم درست به آن ضربه بزنی وگرنه سرکه می‌پاشه روت</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- صفات -->
+        <section class="huf-section huf-reveal" id="huf-traits">
+          <p class="huf-kicker">صفات هافلپاف‌ها</p>
+          <h2>دلِ گورکن‌ها چطور می‌تپد</h2>
+          <p class="huf-section__intro">کلاه گروه‌بندی دنبال بچه‌هایی می‌گردد که این ویژگی‌ها در دلشان روشن است؛ یا دست‌کم آن‌ها را مثل گنج، عزیز نگه می‌دارند</p>
+
+          <div class="huf-traits">
+            <article class="huf-trait">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg></span>
+              <h3>وفاداری و پایبندی</h3>
+              <p>تا آخر کنار دوستانش می‌ماند و هیچ‌وقت تنهایی‌شان نمی‌گذارد؛ قولش، قول است و رفیقش، خانواده‌اش</p>
+            </article>
+
+            <article class="huf-trait">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.1-1 2.1h-5c0-1-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg></span>
+              <h3>مهربانی و نوع‌دوستی</h3>
+              <p>دلش بزرگ است و همیشه آماده‌ی کمک؛ حتی به کسی که کمتر از همه دوستش دارد، دست یاری دراز می‌کند</p>
+            </article>
+
+            <article class="huf-trait">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg></span>
+              <h3>سخت‌کوشی و پشتکار</h3>
+              <p>از تلاش خسته نمی‌شود و قدم‌به‌قدم جلو می‌رود تا به نتیجه برسد؛ راه‌های میان‌بُر مال دیگران، راه گورکن کار است</p>
+            </article>
+
+            <article class="huf-trait">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span>
+              <h3>عدالت و انصاف</h3>
+              <p>حق را برای همه می‌خواهد و اهل تقلب و میان‌بُر نیست؛ کار درست، کار درست است، حتی وقتی سخت‌ترین راه باشد</p>
+            </article>
+
+            <article class="huf-trait huf-trait--note">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/></svg></span>
+              <h3>و یک تذکر دوستانه از طرف کلاه</h3>
+              <p>هافلپاف‌ها گاهی آن‌قدر مهربان و فداکار می‌شوند که از حق خودشان می‌گذرند، یا آن‌قدر به خانه و دوستانشان وفادار می‌مانند که تغییر برایشان سخت می‌شود. مهربانی قشنگ است؛ کمی هم به خودت توجه کن رفیق</p>
+            </article>
+          </div>
+
+          <figure class="huf-figure huf-stone">
+            <img
+              src="./assets/hufflepuff/history/hufflepuff-just-stone.webp?v=2"
+              width="1260"
+              height="768"
+              loading="lazy"
+              decoding="async"
+              alt="سنگ‌نوشته‌ی هافلپاف، عادل و شاهانه"
+            />
+          </figure>
+        </section>
+
+        <!-- سالن عمومی -->
+        <section class="huf-section huf-reveal" id="huf-common">
+          <p class="huf-kicker">خانه‌ی گرم تو</p>
+          <h2>پشت درِ بشکه‌ای آشپزخانه</h2>
+          <p class="huf-section__intro">سالن عمومی هافلپاف فقط یک اتاق نیست؛ گرم‌ترین جای قلعه است، جایی که بوی غذای تازه، صدای خنده و یک صندلی خالی برای هر تازه‌واردی پیدا می‌شود</p>
+
+          <div class="huf-rooms">
+            <article class="huf-room-card">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><circle cx="12" cy="12" r="1.8"/></svg></span>
+              <h3>ورودی با ریتم</h3>
+              <p>پشت بشکه‌ای در راهروی آشپزخانه پنهان شده؛ باید با ریتم درست به آن ضربه بزنی و اگر اشتباه کنی، سرکه می‌پاشه روت</p>
+            </article>
+
+            <article class="huf-room-card">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-2-4H5L3 8Z"/><path d="M6 8v10M10 8v10M14 8v10M18 8v10"/><path d="M4 21h16"/></svg></span>
+              <h3>سالنی گرم و دنج</h3>
+              <p>اتاقی با مبل‌های زرد و مشکی، شومینه‌ای روشن، پنجره‌های گرد با چشم‌انداز سبزه‌ها و گیاهانی که همه‌جا روییده‌اند</p>
+            </article>
+
+            <article class="huf-room-card">
+              <span class="huf-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 10 6l4 7 2-3 4 10Z"/><circle cx="17.5" cy="5.5" r="1.6"/></svg></span>
+              <h3>کنار آشپزخانه‌ها</h3>
+              <p>همیشه صدای خنده و بوی غذای تازه میاد؛ جایی که هر کسی، هر وقت از روز، یک صندلی گرم و یک بشقاب مهمان دارد</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- چهره‌های مشهور -->
+        <section class="huf-section huf-reveal" id="huf-famous">
+          <div class="huf-two">
+            <div>
+              <p class="huf-kicker">چهره‌های آشنا</p>
+              <h2>از همین راهروها گذشتند</h2>
+              <p class="huf-founder__text">بعضی اسم‌ها آن‌قدر در راهروهای نزدیک آشپزخانه پیچیده‌اند که هنوز هم وقتی بوی نان تازه میاد، حس می‌کنی دارند قصه تعریف می‌کنند</p>
+
+              <ul class="huf-famous__list">
+                <li><strong>سدریک دیگوری</strong></li>
+                <li><strong>نیوت اسکامندر</strong></li>
+                <li><strong>پومونا اسپراوت</strong></li>
+                <li><strong>آرتمیسیا لافکین</strong></li>
+                <li><strong>بریجت ونلاک</strong></li>
+                <li><strong>هپزیبا اسمیت</strong></li>
+                <li><strong>جاستین فینچ‌فلچلی</strong></li>
+                <li><strong>ارنی مک‌میلان</strong></li>
+                <li><strong>هانا ابوت</strong></li>
+              </ul>
+            </div>
+
+            <figure class="huf-figure huf-emblem">
+              <span class="huf-emblem__stage">
+                <img class="huf-emblem__fx" id="hufFx" data-src="./assets/hufflepuff/history/hufflepuff-vid1.webp" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="400" height="400" alt="" aria-hidden="true" draggable="false" />
+                <button class="huf-emblem__btn" id="hufEmblemBtn" type="button" aria-label="گورکن هافلپاف را بچرخان">
+                  <img
+                    src="./assets/hufflepuff/history/hufflepuff-badger-cup.webp?v=2"
+                    width="444"
+                    height="1151"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    alt="گورکن سیاه هافلپاف با جام طلایی روی روبان نام گروه"
+                  />
+                </button>
+              </span>
+            </figure>
+          </div>
+        </section>
+
+        <!-- پایان‌بندی -->
+        <section class="huf-outro huf-reveal">
+          <span class="huf-outro__star" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+          </span>
+          <h2>حالا نوبت توست</h2>
+          <p>قصه‌ی هافلپاف با اسم‌های بزرگ تمام نمی‌شود؛ با کارهای کوچک و مهربان روزانه‌ی تو ادامه پیدا می‌کند. هر بار که کنار دوستت می‌ایستی، هر بار که با پشتکار کارت را به آخر می‌رسانی و هر بار که بی‌هیاهو دست کسی را می‌گیری، یک بخش تازه به این قصه اضافه می‌کنی</p>
+          <p>پس دستت رو بده رفیق؛ گورکن‌ها هوای همدیگر رو همیشه دارن</p>
+          <a class="huf-btn huf-btn--primary" href="./my-house.html">
+            برگشت به خانه‌ی من
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </a>
+        </section>
+      </div>
+    </article>
+
     <!-- برای اعضای گروه‌های دیگر و حالت پیش از انتخاب گروه -->
     <section class="history-locked" aria-label="تاریخچه‌ی گروه">
       <div class="history-locked__card">
@@ -5892,7 +7029,7 @@
 
     /* ورود نرم بخش‌های تاریخچه‌ی گروه‌ها هنگام اسکرول */
     if (!reducedMotion && "IntersectionObserver" in window) {
-      const revealItems = document.querySelectorAll(".gry-reveal, .sly-reveal, .rav-reveal");
+      const revealItems = document.querySelectorAll(".gry-reveal, .sly-reveal, .rav-reveal, .huf-reveal");
 
       if (revealItems.length) {
         const revealObserver = new IntersectionObserver(
@@ -5909,11 +7046,13 @@
 
         revealItems.forEach((item) => {
           item.classList.add(
-            item.classList.contains("rav-reveal")
-              ? "rav-reveal--armed"
-              : item.classList.contains("sly-reveal")
-                ? "sly-reveal--armed"
-                : "gry-reveal--armed",
+            item.classList.contains("huf-reveal")
+              ? "huf-reveal--armed"
+              : item.classList.contains("rav-reveal")
+                ? "rav-reveal--armed"
+                : item.classList.contains("sly-reveal")
+                  ? "sly-reveal--armed"
+                  : "gry-reveal--armed",
           );
           revealObserver.observe(item);
         });
@@ -6067,6 +7206,54 @@
       ravEmblemBtn.addEventListener("click", () => {
         spinRavEmblem(2);
         playRavFx();
+      });
+    }
+    /* گورکن هافلپاف: چرخش با هاور و کلیک + افکت انفجار پشت گورکن */
+    const hufEmblemBtn = document.querySelector("#hufEmblemBtn");
+    const hufEmblemImg = hufEmblemBtn ? hufEmblemBtn.querySelector("img") : null;
+    const hufFx = document.querySelector("#hufFx");
+
+    if (hufEmblemBtn && hufEmblemImg && hufFx) {
+      let hufRotation = 0;
+      let hufLastPlayAt = -10000;
+      let hufFxReady = false;
+
+      const hufFxProbe = new Image();
+      hufFxProbe.onload = () => {
+        hufFxReady = true;
+      };
+      hufFxProbe.src = hufFx.dataset.src;
+
+      function spinHufEmblem(turns) {
+        hufRotation += 360 * turns;
+        hufEmblemImg.style.transform = "rotate(" + hufRotation + "deg)";
+      }
+
+      let hufFxTimer = null;
+
+      function playHufFx() {
+        if (reducedMotion || !hufFx || !hufFxReady) return;
+        const now = performance.now();
+        if (now - hufLastPlayAt < 7000) return;
+        hufLastPlayAt = now;
+
+        hufFx.src = hufFx.dataset.src + "?t=" + now;
+        hufFx.classList.add("is-playing");
+        window.clearTimeout(hufFxTimer);
+        hufFxTimer = window.setTimeout(() => {
+          hufFx.classList.remove("is-playing");
+          hufFx.src =
+            "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        }, 8200);
+      }
+
+      if (finePointer) {
+        hufEmblemBtn.addEventListener("mouseenter", () => spinHufEmblem(1));
+      }
+
+      hufEmblemBtn.addEventListener("click", () => {
+        spinHufEmblem(2);
+        playHufFx();
       });
     }
     </script>
