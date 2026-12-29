@@ -2085,7 +2085,950 @@
         var(--house-pattern);
     }
 
-    </style>
+  
+    /* ============ تاریخچه‌ی گریفیندور: فقط برای اعضای گریفیندور ============ */
+    .gry-history {
+      --gry-gold: #e8ca82;
+      --gry-gold-soft: #fff0b5;
+      --gry-red: #c62f3b;
+      --gry-card-bg:
+        linear-gradient(165deg, rgba(124, 22, 38, 0.2), rgba(8, 10, 18, 0.78));
+      --gry-card-line: rgba(232, 202, 130, 0.18);
+      position: relative;
+      display: none;
+      isolation: isolate;
+      overflow: hidden;
+      color: #efe9dc;
+    }
+
+    html[data-house="gryffindor"] .gry-history {
+      display: block;
+    }
+
+    .history-locked {
+      display: block;
+    }
+
+    html[data-house="gryffindor"] .history-locked {
+      display: none;
+    }
+
+    .gry__glow {
+      position: absolute;
+      z-index: -1;
+      top: -220px;
+      inset-inline-start: 50%;
+      width: min(880px, 120vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translateX(50%);
+      background:
+        radial-gradient(circle, rgba(198, 47, 59, 0.32), transparent 62%),
+        radial-gradient(circle at 68% 38%, rgba(232, 202, 130, 0.16), transparent 55%);
+      pointer-events: none;
+    }
+
+    /* جرقه‌های نور ملایم؛ فقط چند نقطه‌ی سوسوزن، نه شلوغی */
+    .gry__sparks {
+      position: absolute;
+      z-index: 0;
+      inset: 0 0 auto 0;
+      height: 620px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .gry__sparks span {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gry-gold-soft);
+      box-shadow:
+        0 0 8px 2px rgba(255, 214, 126, 0.55),
+        0 0 18px 4px rgba(255, 122, 102, 0.22);
+      opacity: 0.25;
+      animation: gry-twinkle 3.8s ease-in-out infinite alternate;
+    }
+
+    .gry__sparks span:nth-child(1) { top: 12%; inset-inline-start: 8%; animation-delay: 0s; }
+    .gry__sparks span:nth-child(2) { top: 20%; inset-inline-start: 22%; width: 4px; height: 4px; animation-delay: 1.1s; animation-duration: 4.6s; }
+    .gry__sparks span:nth-child(3) { top: 9%; inset-inline-start: 46%; animation-delay: 0.6s; }
+    .gry__sparks span:nth-child(4) { top: 26%; inset-inline-start: 63%; width: 6px; height: 6px; animation-delay: 1.8s; animation-duration: 5.2s; }
+    .gry__sparks span:nth-child(5) { top: 15%; inset-inline-start: 82%; animation-delay: 0.3s; }
+    .gry__sparks span:nth-child(6) { top: 38%; inset-inline-start: 14%; width: 4px; height: 4px; animation-delay: 2.1s; animation-duration: 4.2s; }
+    .gry__sparks span:nth-child(7) { top: 44%; inset-inline-start: 52%; animation-delay: 1.4s; }
+    .gry__sparks span:nth-child(8) { top: 34%; inset-inline-start: 90%; width: 4px; height: 4px; animation-delay: 0.9s; animation-duration: 5s; }
+    .gry__sparks span:nth-child(9) { top: 56%; inset-inline-start: 30%; width: 6px; height: 6px; animation-delay: 2.5s; animation-duration: 4.4s; }
+    .gry__sparks span:nth-child(10) { top: 60%; inset-inline-start: 74%; animation-delay: 1.7s; }
+
+    @keyframes gry-twinkle {
+      from {
+        opacity: 0.12;
+        transform: scale(0.72);
+      }
+      to {
+        opacity: 0.9;
+        transform: scale(1.18);
+      }
+    }
+
+    .gry-wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, 92%);
+      margin-inline: auto;
+      padding: 142px 0 112px;
+    }
+
+    .gry-eyebrow,
+    .gry-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--gry-gold);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .gry-kicker::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(270deg, var(--gry-gold), transparent);
+    }
+
+    .gry-eyebrow {
+      padding: 7px 16px;
+      border: 1px solid rgba(232, 202, 130, 0.32);
+      border-radius: 999px;
+      background: rgba(124, 22, 38, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 181, 0.12);
+    }
+
+    .gry-eyebrow svg,
+    .gry-outro__star svg {
+      flex: 0 0 auto;
+      color: var(--gry-gold-soft);
+      filter: drop-shadow(0 0 6px rgba(255, 214, 126, 0.65));
+      animation: gry-star-pulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gry-star-pulse {
+      0%,
+      100% {
+        opacity: 0.65;
+        transform: scale(0.92) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.12) rotate(8deg);
+      }
+    }
+
+    /* هرو */
+    .gry-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(270px, 0.68fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 68px);
+    }
+
+    .gry-hero h1 {
+      margin: 20px 0 0;
+      color: #fff6e3;
+      font-size: clamp(2.7rem, 6vw, 4.3rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 6px 34px rgba(198, 47, 59, 0.35);
+    }
+
+    .gry-hero__latin {
+      display: block;
+      margin-top: 4px;
+      color: var(--gry-gold);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(0.82rem, 1.6vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: 0.42em;
+      line-height: 1.6;
+    }
+
+    .gry-hero__lead {
+      max-width: 60ch;
+      margin: 22px 0 0;
+      color: #ddd5c4;
+      font-size: clamp(1rem, 1.7vw, 1.14rem);
+      line-height: 2.15;
+    }
+
+    .gry-hero__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .gry-hero__chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border: 1px solid rgba(232, 202, 130, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #efe6d2;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+
+    .gry-hero__chips svg {
+      flex: 0 0 auto;
+      color: var(--gry-gold);
+    }
+
+    .gry-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .gry-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.7;
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease;
+    }
+
+    .gry-btn svg {
+      flex: 0 0 auto;
+    }
+
+    .gry-btn--primary {
+      border: 1px solid rgba(255, 240, 181, 0.45);
+      background: linear-gradient(135deg, #a31f2c, #7c1626);
+      color: var(--gry-gold-soft);
+      box-shadow: 0 14px 30px -12px rgba(198, 47, 59, 0.75);
+    }
+
+    .gry-btn--primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 36px -12px rgba(198, 47, 59, 0.85),
+        0 0 22px -4px rgba(255, 122, 102, 0.55);
+    }
+
+    .gry-btn--ghost {
+      border: 1px solid rgba(232, 202, 130, 0.3);
+      background: rgba(255, 255, 255, 0.03);
+      color: #f0e7d3;
+    }
+
+    .gry-btn--ghost:hover {
+      transform: translateY(-2px);
+      border-color: rgba(232, 202, 130, 0.6);
+      background: rgba(232, 202, 130, 0.08);
+    }
+
+    .gry-btn:focus-visible,
+    .history-locked__btn:focus-visible {
+      outline: 2px solid var(--gry-gold-soft);
+      outline-offset: 4px;
+    }
+
+    .gry-hero__note {
+      margin: 20px 0 0;
+      color: #b9b09c;
+      font-size: 0.9rem;
+      line-height: 2;
+    }
+
+    .gry-hero__banner {
+      justify-self: center;
+      width: min(350px, 100%);
+      margin: 0;
+      text-align: center;
+    }
+
+    .gry-banner__frame {
+      aspect-ratio: 7 / 10;
+      overflow: hidden;
+      border: 1px solid rgba(232, 202, 130, 0.35);
+      border-radius: 22px;
+      background: #050505;
+      box-shadow:
+        0 34px 64px -22px rgba(0, 0, 0, 0.85),
+        0 24px 54px -18px rgba(198, 47, 59, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .gry-banner__frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .gry-hero__banner figcaption {
+      margin-top: 14px;
+      color: #cfc4ab;
+      font-size: 0.88rem;
+      line-height: 1.9;
+    }
+
+    /* نوار پرچم پاننت؛ برش نمی‌خورد و فقط نور آرامی روی آن می‌لغزد */
+    .gry-pennant {
+      position: relative;
+      max-width: 1040px;
+      aspect-ratio: 21 / 9;
+      margin: clamp(42px, 6vw, 72px) auto 0;
+      overflow: hidden;
+      border: 1px solid rgba(232, 202, 130, 0.22);
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 50%, #0b0b0d, #030304 75%);
+      box-shadow: 0 26px 54px -22px rgba(0, 0, 0, 0.85);
+    }
+
+    .gry-pennant img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    .gry-pennant::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 42%,
+        rgba(255, 240, 181, 0.1) 50%,
+        transparent 58%
+      );
+      background-size: 240% 100%;
+      background-position: 135% 0;
+      pointer-events: none;
+      animation: gry-sheen 11s ease-in-out infinite;
+    }
+
+    @keyframes gry-sheen {
+      0% {
+        background-position: 135% 0;
+      }
+      42%,
+      100% {
+        background-position: -135% 0;
+      }
+    }
+
+    /* سربرگ بخش‌ها */
+    .gry-section {
+      margin-top: clamp(68px, 9vw, 112px);
+    }
+
+    .gry-section__head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .gry-section__seal {
+      flex: 0 0 auto;
+      width: 104px;
+      height: 104px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 240, 181, 0.4);
+      border-radius: 50%;
+      background: #050505;
+      box-shadow:
+        0 16px 34px -12px rgba(0, 0, 0, 0.8),
+        0 0 26px -6px rgba(198, 47, 59, 0.65);
+    }
+
+    .gry-section__seal img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.52);
+    }
+
+    .gry-section h2,
+    .gry-outro h2 {
+      margin: 8px 0 0;
+      color: #fff6e3;
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .gry-section__intro {
+      max-width: 68ch;
+      margin: -10px 0 26px;
+      color: #c9c0ab;
+      font-size: 1rem;
+      line-height: 2.1;
+    }
+
+    /* کارت‌های اطلاعات */
+    .gry-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .gry-fact,
+    .gry-trait,
+    .gry-room-card {
+      padding: 22px;
+      border: 1px solid var(--gry-card-line);
+      border-radius: 22px;
+      background: var(--gry-card-bg);
+      box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .gry-fact:hover,
+    .gry-trait:hover,
+    .gry-room-card:hover,
+    .gry-feature:hover {
+      transform: translateY(-4px);
+      border-color: rgba(232, 202, 130, 0.5);
+      box-shadow:
+        0 24px 42px -18px rgba(0, 0, 0, 0.85),
+        0 0 24px -8px rgba(255, 122, 102, 0.45);
+    }
+
+    .gry-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(232, 202, 130, 0.35);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(232, 202, 130, 0.22), rgba(124, 22, 38, 0.35));
+      color: var(--gry-gold);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .gry-fact h3,
+    .gry-trait h3,
+    .gry-room-card h3,
+    .gry-feature h3 {
+      margin: 15px 0 8px;
+      color: #fff3d6;
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .gry-fact p,
+    .gry-trait p,
+    .gry-room-card p,
+    .gry-feature p {
+      margin: 0;
+      color: #c4bba6;
+      font-size: 0.93rem;
+      line-height: 2;
+    }
+
+    .gry-fact strong {
+      color: var(--gry-gold-soft);
+      font-weight: 700;
+    }
+
+    .gry-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Cinzel", Georgia, serif;
+    }
+
+    .gry-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .gry-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #e8dfca;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .gry-swatch::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .gry-swatch--red::before {
+      background: radial-gradient(circle at 35% 30%, #e0525f, #8e1622);
+    }
+
+    .gry-swatch--gold::before {
+      background: radial-gradient(circle at 35% 30%, #ffe9a8, #c39a3f);
+    }
+
+    /* بنیان‌گذار */
+    .gry-two {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 60px);
+    }
+
+    .gry-figure {
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid rgba(232, 202, 130, 0.28);
+      border-radius: 26px;
+      background: #050505;
+      box-shadow:
+        0 30px 58px -22px rgba(0, 0, 0, 0.88),
+        0 20px 44px -18px rgba(198, 47, 59, 0.5);
+    }
+
+    .gry-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .gry-figure figcaption {
+      padding: 15px 20px;
+      border-top: 1px solid rgba(232, 202, 130, 0.16);
+      background: rgba(5, 5, 8, 0.92);
+      color: #cfc4ab;
+      font-size: 0.9rem;
+      line-height: 1.95;
+    }
+
+    .gry-founder__text {
+      margin: 16px 0 0;
+      color: #ddd5c4;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .gry-founder__text .gry-ltr {
+      color: var(--gry-gold-soft);
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .gry-founder__points {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .gry-founder__points li {
+      position: relative;
+      padding-inline-start: 26px;
+      color: #d8cfba;
+      font-size: 0.97rem;
+      line-height: 2;
+    }
+
+    .gry-founder__points li::before {
+      content: "";
+      position: absolute;
+      top: 0.72em;
+      inset-inline-start: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--gry-gold);
+      box-shadow: 0 0 8px rgba(255, 214, 126, 0.7);
+      transform: rotate(45deg);
+    }
+
+    .gry-features {
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .gry-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--gry-card-line);
+      border-radius: 22px;
+      background: var(--gry-card-bg);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .gry-feature .gry-icon {
+      flex: 0 0 auto;
+      width: 50px;
+      height: 50px;
+    }
+
+    .gry-feature h3 {
+      margin-top: 2px;
+    }
+
+    /* صفات */
+    .gry-traits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .gry-trait .gry-icon {
+      color: var(--gry-gold-soft);
+    }
+
+    .gry-trait--note {
+      grid-column: 1 / -1;
+      border-style: dashed;
+      border-color: rgba(232, 202, 130, 0.42);
+      background: linear-gradient(165deg, rgba(232, 202, 130, 0.1), rgba(8, 10, 18, 0.8));
+    }
+
+    .gry-stone {
+      margin-top: 22px;
+    }
+
+    .gry-stone img {
+      aspect-ratio: 1260 / 768;
+      object-fit: cover;
+    }
+
+    .gry-stone figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 20px;
+    }
+
+    .gry-stone__en {
+      color: var(--gry-gold-soft);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* سالن عمومی */
+    .gry-rooms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    /* چهره‌های مشهور */
+    .gry-famous__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .gry-famous__list li {
+      padding: 16px 18px;
+      border: 1px solid rgba(232, 202, 130, 0.16);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      line-height: 1.95;
+      transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease;
+    }
+
+    .gry-famous__list li:hover {
+      transform: translateY(-3px);
+      border-color: rgba(232, 202, 130, 0.45);
+      background: rgba(124, 22, 38, 0.16);
+    }
+
+    .gry-famous__list strong {
+      display: block;
+      color: var(--gry-gold-soft);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .gry-famous__list span {
+      color: #bfb59e;
+      font-size: 0.9rem;
+    }
+
+    .gry-snitch {
+      position: sticky;
+      top: 118px;
+    }
+
+    .gry-snitch img {
+      aspect-ratio: 864 / 1157;
+      object-fit: cover;
+      animation: gry-float 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes gry-float {
+      from {
+        transform: translateY(6px) rotate(-0.6deg);
+      }
+      to {
+        transform: translateY(-8px) rotate(0.8deg);
+      }
+    }
+
+    /* پایان‌بندی */
+    .gry-outro {
+      max-width: 880px;
+      margin: clamp(76px, 10vw, 120px) auto 0;
+      padding: clamp(34px, 6vw, 56px) clamp(22px, 5vw, 56px);
+      border: 1px solid rgba(232, 202, 130, 0.32);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(232, 202, 130, 0.14), transparent 55%),
+        linear-gradient(170deg, rgba(124, 22, 38, 0.28), rgba(8, 10, 18, 0.82));
+      box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .gry-outro__star {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 6px;
+      border: 1px solid rgba(232, 202, 130, 0.4);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 32%, rgba(232, 202, 130, 0.24), rgba(124, 22, 38, 0.32));
+    }
+
+    .gry-outro p {
+      max-width: 64ch;
+      margin: 18px auto 0;
+      color: #d8cfba;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .gry-outro .gry-btn {
+      margin-top: 28px;
+    }
+
+    /* ورود نرم هنگام اسکرول؛ فقط وقتی JS فعال و حرکت مجاز است */
+    .gry-reveal--armed {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+      transition-delay: var(--gry-delay, 0s);
+    }
+
+    .gry-reveal--armed.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* صفحه‌ی قفل برای گروه‌های دیگر و حالت بدون گروه */
+    .history-locked {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 150px 20px 100px;
+    }
+
+    .history-locked__card {
+      width: min(560px, 100%);
+      padding: clamp(30px, 6vw, 48px);
+      border: 1px solid rgba(232, 202, 130, 0.28);
+      border-radius: 28px;
+      background: linear-gradient(165deg, rgba(124, 22, 38, 0.2), rgba(8, 10, 18, 0.82));
+      box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .history-locked__icon {
+      display: grid;
+      place-items: center;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto;
+      border: 1px solid rgba(232, 202, 130, 0.4);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 32%, rgba(232, 202, 130, 0.22), rgba(124, 22, 38, 0.3));
+      color: var(--gold);
+    }
+
+    .history-locked h1 {
+      margin: 20px 0 0;
+      color: #fff6e3;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 800;
+      line-height: 1.6;
+    }
+
+    .history-locked p {
+      margin: 16px 0 0;
+      color: #c9c0ab;
+      line-height: 2.1;
+    }
+
+    .history-locked__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 26px;
+      padding: 12px 26px;
+      border: 1px solid rgba(255, 240, 181, 0.45);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #a31f2c, #7c1626);
+      color: #fff0b5;
+      font-weight: 700;
+      line-height: 1.7;
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .history-locked__btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -12px rgba(198, 47, 59, 0.8);
+    }
+
+    @media (max-width: 980px) {
+      .gry-hero,
+      .gry-two {
+        grid-template-columns: 1fr;
+      }
+
+      .gry-hero__banner {
+        width: min(320px, 86%);
+      }
+
+      .gry-banner__frame {
+        aspect-ratio: 1 / 1.08;
+      }
+
+      .gry-snitch {
+        position: static;
+        width: min(380px, 100%);
+        margin-inline: auto;
+      }
+
+      .gry-figure--logo {
+        width: min(480px, 100%);
+        margin-inline: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .gry-wrap {
+        padding: 122px 0 88px;
+      }
+
+      .gry-hero h1 {
+        font-size: clamp(2.3rem, 11vw, 3rem);
+      }
+
+      .gry-hero__actions .gry-btn {
+        flex: 1 1 100%;
+      }
+
+      .gry-pennant {
+        aspect-ratio: 16 / 9;
+        border-radius: 20px;
+      }
+
+      .gry-section__head {
+        gap: 14px;
+      }
+
+      .gry-section__seal {
+        width: 78px;
+        height: 78px;
+      }
+
+      .gry-famous__list {
+        grid-template-columns: 1fr;
+      }
+
+      .gry-feature {
+        padding: 18px;
+      }
+
+      .gry__sparks span:nth-child(n) {
+        animation-duration: 5s;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gry__sparks span {
+        animation: none;
+        opacity: 0.55;
+      }
+
+      .gry-eyebrow svg,
+      .gry-outro__star svg,
+      .gry-pennant::after,
+      .gry-snitch img {
+        animation: none;
+      }
+
+      .gry-reveal--armed {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .gry-fact:hover,
+      .gry-trait:hover,
+      .gry-room-card:hover,
+      .gry-feature:hover,
+      .gry-famous__list li:hover,
+      .gry-btn:hover,
+      .history-locked__btn:hover {
+        transform: none;
+      }
+    }
+  </style>
   <script>
     /* تم گروه: اول از پارامتر لینک داشبورد، و در صورت عدم موجودیت از گروه ذخیره‌شده به‌صورت محلی */
     try {
@@ -2263,7 +3206,341 @@
   </header>
 
   <main class="history-main">
-    <!-- بخش تاریخچه؛ محتوای آن در آینده در همین‌جا ساخته می‌شود -->
+    <!-- تاریخچه‌ی گریفیندور؛ این بخش فقط وقتی نمایش داده می‌شود که گروه کاربر گریفیندور باشد -->
+    <article class="gry-history" id="gryHistory" aria-label="تاریخچه‌ی گروه گریفیندور">
+      <div class="gry__glow" aria-hidden="true"></div>
+      <div class="gry__sparks" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="gry-wrap">
+        <!-- هرو -->
+        <section class="gry-hero gry-reveal">
+          <div class="gry-hero__copy">
+            <p class="gry-eyebrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+              به خانه‌ی شیرها خوش اومدی
+            </p>
+            <h1>
+              گریفیندور
+              <span class="gry-hero__latin gry-ltr" dir="ltr">GRYFFINDOR</span>
+            </h1>
+            <p class="gry-hero__lead">
+              اگه کلاه گروه‌بندی یه روز اسم تو رو با صدای بلند صدا زده، بدون که اینجا خونه‌ی خودته؛ جایی که سرخِ آتش با طلای شجاعت قاطی می‌شه و بچه‌های شیر، اولین قدم رو با دلِ شیر برمی‌دارن. بیا قصه‌ی خانه‌ات رو از اول، آروم‌آروم و کنار شومینه ورق بزنیم
+            </p>
+            <ul class="gry-hero__chips">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><path d="m9 11.6 2.1 2.1L15.3 9.5"/></svg>
+                شجاعت، جسارت و جوانمردی
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5c3.9 0 6.5-2.5 6.5-6 0-2.8-1.8-5-3.3-6.8C13.9 7 13 5.1 13 2.5c-2.8 1.9-4.7 4.5-4.7 7.5-.9-.5-1.7-1.3-2.1-2.4-.4 1.4-.7 2.9-.7 4.4 0 5.4 2.4 9.5 6.5 9.5Z"/></svg>
+                سرخ و طلایی؛ رنگ‌های خانه‌ی تو
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16.5" rx="5.2" ry="4.2"/><circle cx="4.8" cy="10.2" r="2"/><circle cx="8.6" cy="6.6" r="2.1"/><circle cx="15.4" cy="6.6" r="2.1"/><circle cx="19.2" cy="10.2" r="2"/></svg>
+                شیر؛ نماد همیشگی گریفیندور
+              </li>
+            </ul>
+            <div class="gry-hero__actions">
+              <a class="gry-btn gry-btn--primary" href="#gry-founder">
+                آشنایی با گودریک
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+              </a>
+              <a class="gry-btn gry-btn--ghost" href="#gry-common">دیدن سالن عمومی</a>
+            </div>
+            <p class="gry-hero__note">این گوشه‌ی دنجِ قصه‌ها فقط برای بچه‌های گریفیندوره؛ پس چای‌ات رو بردار و راحت باش</p>
+          </div>
+
+          <figure class="gry-hero__banner gry-reveal" style="--gry-delay: 0.12s">
+            <div class="gry-banner__frame">
+              <img
+                src="./assets/gryffindor/history/gryffindor-banner.webp"
+                width="900"
+                height="900"
+                fetchpriority="high"
+                decoding="async"
+                alt="بنر سرخ و طلایی گریفیندور با سپر شیر و ستاره‌های طلایی"
+              />
+            </div>
+            <figcaption>بنر گروه تو؛ سرخِ آتش و طلایِ شجاعت</figcaption>
+          </figure>
+        </section>
+
+        <figure class="gry-pennant gry-reveal" aria-label="پرچم پاننت گریفیندور">
+          <img
+            src="./assets/gryffindor/history/gryffindor-pennant.webp"
+            width="1400"
+            height="558"
+            loading="lazy"
+            decoding="async"
+            alt="پرچم پاننت سرخ گریفیندور با سر شیر طلایی و نوشته‌ی هاگوارتز"
+          />
+        </figure>
+
+        <!-- شناسنامه‌ی گروه -->
+        <section class="gry-section gry-reveal" id="gry-identity">
+          <header class="gry-section__head">
+            <span class="gry-section__seal" aria-hidden="true">
+              <img
+                src="./assets/gryffindor/history/gryffindor-seal.webp"
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+            </span>
+            <div>
+              <p class="gry-kicker">شناسنامه‌ی گروهت</p>
+              <h2>این‌ها مشخصات خانه‌ی توست</h2>
+            </div>
+          </header>
+
+          <div class="gry-facts">
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.2.2-12 5.8-13.2 12.8L4 20l3.2-1C14 17.8 19.8 11.4 20 4Z"/><path d="M7 17 17 7"/></svg></span>
+              <h3>نام اصلی</h3>
+              <p><strong class="gry-ltr" dir="ltr">Gryffindor</strong> از واژه‌های قدیمی فرانسوی <span class="gry-ltr" dir="ltr">griffin d'or</span> میاد و یعنی «شیردال طلایی»؛ نامی که از همون اول برق طلا داره</p>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M5 19 4.2 8.5 9.5 13 12 6.5 14.5 13l5.3-4.5L19 19Z"/></svg></span>
+              <h3>بنیان‌گذار</h3>
+              <p><strong>گودریک گریفیندور</strong>؛ مردی که باور داشت شجاعت، درِ هر قلبی را باز می‌کند</p>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16.5" rx="5.2" ry="4.2"/><circle cx="4.8" cy="10.2" r="2"/><circle cx="8.6" cy="6.6" r="2.1"/><circle cx="15.4" cy="6.6" r="2.1"/><circle cx="19.2" cy="10.2" r="2"/></svg></span>
+              <h3>حیوان نماد</h3>
+              <p><strong>شیر</strong>؛ با غرورش از دوستانش محافظت می‌کند و هیچ‌وقت وسط راه، تنهایی‌شان نمی‌گذارد</p>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s5.5 5.2 5.5 10a5.5 5.5 0 0 1-11 0C6.5 8.2 12 3 12 3Z"/><path d="M12 21a3.2 3.2 0 0 1-3.2-3.2c0-1.8 1.8-3.6 3.2-5 1.4 1.4 3.2 3.2 3.2 5A3.2 3.2 0 0 1 12 21Z"/></svg></span>
+              <h3>رنگ‌های گروه</h3>
+              <p><strong>سرخ مخملی و طلایی</strong>؛ درست مثل غروبِ اتاقِ بالای برج</p>
+              <span class="gry-swatches" aria-hidden="true">
+                <span class="gry-swatch gry-swatch--red">سرخ</span>
+                <span class="gry-swatch gry-swatch--gold">طلایی</span>
+              </span>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5c3.9 0 6.5-2.5 6.5-6 0-2.8-1.8-5-3.3-6.8C13.9 7 13 5.1 13 2.5c-2.8 1.9-4.7 4.5-4.7 7.5-.9-.5-1.7-1.3-2.1-2.4-.4 1.4-.7 2.9-.7 4.4 0 5.4 2.4 9.5 6.5 9.5Z"/></svg></span>
+              <h3>عنصر مرتبط</h3>
+              <p><strong>آتش</strong>؛ گرم، زنده و کمی هم بی‌قرار؛ درست مثل دلِ گریفیندوری‌ها</p>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+              <h3>سرپرست گروه</h3>
+              <p><strong>پروفسور مینروا مک‌گونگال</strong>؛ سخت‌گیر اما مهربان، کسی که پشت بچه‌هایش مثل کوه می‌ایستد</p>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21v-8a6 6 0 0 1 12 0v8l-3-2.2-3 2.2-3-2.2L6 21Z"/><circle cx="9.6" cy="11" r="0.6" fill="currentColor"/><circle cx="14.4" cy="11" r="0.6" fill="currentColor"/></svg></span>
+              <h3>روح مقیم</h3>
+              <p><strong>سر نیکلاس د میمزی-پورپینگتون</strong>؛ همان «نیک بی‌سرِ» دوست‌داشتنیِ برج گریفیندور</p>
+            </article>
+
+            <article class="gry-fact">
+              <span class="gry-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8.5h2.5V5h3v3.5h3V5h3v3.5H19V21H5Z"/><path d="M9.8 21v-4.2a2.2 2.2 0 0 1 4.4 0V21"/></svg></span>
+              <h3>مکان سالن عمومی</h3>
+              <p><strong>برج گریفیندور، طبقه‌ی هفتم قلعه</strong>؛ آن بالا، جایی که قصه‌های شبانه تازه شروع می‌شوند</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- بنیان‌گذار -->
+        <section class="gry-section gry-reveal" id="gry-founder">
+          <div class="gry-two">
+            <figure class="gry-figure gry-figure--logo">
+              <img
+                src="./assets/gryffindor/history/gryffindor-ornate-logo.webp"
+                width="960"
+                height="960"
+                loading="lazy"
+                decoding="async"
+                alt="نشان طلایی و سرخ گریفیندور با نوشته‌ی EST. 990"
+              />
+              <figcaption>نشانی کهنه و پرزرق‌وبرق از خانه‌ی تو؛ همان‌قدر قدیمی که قصه‌هایش پُراند</figcaption>
+            </figure>
+
+            <div>
+              <p class="gry-kicker">بنیان‌گذار گروه</p>
+              <h2>گودریک گریفیندور</h2>
+              <p class="gry-founder__text">
+                گودریک یکی از چهار جادوگر بزرگ قرن دهم میلادی بود؛ کسی که کمک کرد هاگوارتز روی همین تپه‌های جادویی ساخته شود. او در دهکده‌ای به دنیا آمد که بعدها مردم به افتخارش نامش را گذاشتند
+                <span class="gry-ltr" dir="ltr">Godric's Hollow</span>
+              </p>
+              <ul class="gry-founder__points">
+                <li>ماهرترین دوئل‌باز زمان خودش بود و جلوی ترس هیچ‌وقت عقب‌نشینی نمی‌کرد</li>
+                <li>برخلاف سالازار اسلیترین، باور داشت جادوگرها و ماگل‌زاده‌ها شانه‌به‌شانه حق یکسانی برای یاد گرفتن جادو دارند</li>
+              </ul>
+
+              <div class="gry-features">
+                <article class="gry-feature">
+                  <span class="gry-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19.2c5 1.5 13 1.5 18 0-.9-3.2-3.6-5.3-7.2-5.8 2-3 2.8-7-.2-9.6-2.6-2.3-6.5-1.8-7.4 1.2-.7 2.3.4 4.3 1.2 6.2C5.9 12.2 3.8 15 3 19.2Z"/><path d="M7 16.8c3.2.9 6.8.9 10 0"/></svg></span>
+                  <div>
+                    <h3>کلاه گروه‌بندی</h3>
+                    <p>در اصل کلاه خود گودریک بود. هر چهار بنیان‌گذار کمی از هوش و معیارهایشان را در آن دمیدند تا سال‌ها بعد هم بچه‌ها را به خانه‌ی درست راهنمایی کند</p>
+                  </div>
+                </article>
+
+                <article class="gry-feature">
+                  <span class="gry-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 17.5-11-11V3h3.5l11 11"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></span>
+                  <div>
+                    <h3>شمشیر گریفیندور</h3>
+                    <p>ساخته‌ی اجنه از نقره‌ی خالص، مزین به یاقوت و با نام گودریک روی تیغه‌اش. این شمشیر وفادار است؛ وقتی یک گریفیندوری واقعاً به آن نیاز دارد، از دل کلاه خودش را به دستش می‌رساند</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- صفات -->
+        <section class="gry-section gry-reveal" id="gry-traits">
+          <p class="gry-kicker">صفات گریفیندوری‌ها</p>
+          <h2>دلِ شیرها چطور می‌تپد</h2>
+          <p class="gry-section__intro">کلاه گروه‌بندی دنبال بچه‌هایی می‌گردد که این ویژگی‌ها در دلشان روشن است؛ یا دست‌کم آن‌ها را مثل گنج، عزیز نگه می‌دارند</p>
+
+          <div class="gry-traits">
+            <article class="gry-trait">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><path d="m9 11.6 2.1 2.1 4.2-4.2"/></svg></span>
+              <h3>شجاعت و دلیری</h3>
+              <p>می‌ایستد جلوی ترس و از حق دفاع می‌کند؛ حتی وقتی تنها مانده و بازی نابرابر است</p>
+            </article>
+
+            <article class="gry-trait">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.3-7-9.8A4 4 0 0 1 12 7.6a4 4 0 0 1 7 3.1c0 5.5-7 9.8-7 9.8Z"/></svg></span>
+              <h3>جوانمردی</h3>
+              <p>به قولش پایبند است، به دوستانش وفادار می‌ماند و دست آدم‌های ضعیف‌تر را می‌گیرد</p>
+            </article>
+
+            <article class="gry-trait">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 14H11l-1.8 7.5L18.5 10H12l1-7.5Z"/></svg></span>
+              <h3>جسارت و ریسک‌پذیری</h3>
+              <p>وقتی می‌داند راه درست کدام است، از شکستن یک قانونِ بی‌خطر هم نمی‌ترسد</p>
+            </article>
+
+            <article class="gry-trait gry-trait--note">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/></svg></span>
+              <h3>و یک تذکر دوستانه از طرف کلاه</h3>
+              <p>گریفیندوری‌ها گاهی آن‌قدر جلو می‌روند که بی‌پروا، کله‌شق و تندخو می‌شوند؛ یا پیش از فکر کردن دست به کار می‌زنند و غرور گاهی از پشت صندلی‌شان سرک می‌کشد. بله، شجاعت قشنگ است؛ یک مکثِ کوچک هم بد نیست رفیق</p>
+            </article>
+          </div>
+
+          <figure class="gry-figure gry-stone">
+            <img
+              src="./assets/gryffindor/history/gryffindor-brave-at-heart.webp"
+              width="1200"
+              height="731"
+              loading="lazy"
+              decoding="async"
+              alt="سنگ‌نوشته‌ی گریفیندور، شجاع در قلب"
+            />
+            <figcaption>
+              <span class="gry-stone__en gry-ltr" dir="ltr">Gryffindor, brave at heart</span>
+              <span>«گریفیندور؛ شجاع در قلب»</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- سالن عمومی -->
+        <section class="gry-section gry-reveal" id="gry-common">
+          <p class="gry-kicker">خانه‌ی گرم تو</p>
+          <h2>پشت تابلوی بانوی چاق</h2>
+          <p class="gry-section__intro">سالن عمومی گریفیندور فقط یک اتاق نیست؛ همان جایی است که بعد از یک روز طولانیِ کلاس و شیطنت، دلت می‌خواهد آنجا لم بدهی و گرم شوی</p>
+
+          <div class="gry-rooms">
+            <article class="gry-room-card">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="2.4"/><path d="M7.5 20c.9-2.8 2.6-4.2 4.5-4.2s3.6 1.4 4.5 4.2"/></svg></span>
+              <h3>ورودی مخفی</h3>
+              <p>در طبقه‌ی هفتم، پشت تابلوی بانوی چاق پنهان شده. فقط کافی است رمز درست را بگویی تا راه برایت باز شود</p>
+            </article>
+
+            <article class="gry-room-card">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><path d="M4 13a2 2 0 0 1 4 0v1h8v-1a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4Z"/><path d="M6 21v-3M18 21v-3"/></svg></span>
+              <h3>سالنی گرم و دنج</h3>
+              <p>یک سالن دایره‌ای با شومینه‌ای بزرگ، مبل‌های راحتی سرخ، میزهای مطالعه و پنجره‌هایی رو به محوطه‌ی هاگوارتز؛ جایی برای چای، تکلیف و قصه‌های نصف‌شب</p>
+            </article>
+
+            <article class="gry-room-card">
+              <span class="gry-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/><path d="M17 3l4 2-4 2"/></svg></span>
+              <h3>پله‌های خوابگاه</h3>
+              <p>پله‌های خوابگاه دختران طلسم شده‌اند؛ اگر پسری تلاش کند بالا برود، پله‌ها زیر پایش سرسره می‌شوند. بنیان‌گذاران دختران را قابل‌اعتمادتر می‌دانستند و این قانون از همان روزها مانده</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- چهره‌های مشهور -->
+        <section class="gry-section gry-reveal" id="gry-famous">
+          <div class="gry-two">
+            <div>
+              <p class="gry-kicker">چهره‌های آشنا</p>
+              <h2>از همین راهروها گذشتند</h2>
+              <p class="gry-founder__text">بعضی اسم‌ها آن‌قدر در راهروهای برج گریفیندور پیچیده‌اند که هنوز هم وقتی از کنار شومینه رد می‌شوی، حس می‌کنی دارند قصه تعریف می‌کنند</p>
+
+              <ul class="gry-famous__list">
+                <li><strong>آلبوس دامبلدور</strong><span>مدیر هاگوارتز و یکی از قدرتمندترین جادوگران تاریخ</span></li>
+                <li><strong>هری پاتر</strong><span>پسری که با همان قلب گریفیندوری‌اش جلوی تاریکی ایستاد</span></li>
+                <li><strong>هرماینی گرنجر</strong><span>باهوش، شجاع و همیشه آماده‌ی نجات دادن دوستانش</span></li>
+                <li><strong>رون ویزلی</strong><span>رفیق وفادار روزهای سخت و نورِ لحظه‌های خنده</span></li>
+                <li><strong>مینروا مک‌گونگال</strong><span>استاد تغییر شکل، سرپرست گروه و بعدها مدیر هاگوارتز</span></li>
+                <li><strong>غارتگران</strong><span>جیمز پاتر، سیریوس بلک، ریموس لوپین و پیتر پتی‌گرو؛ پتی‌گرو همان استثنای تلخ گروه است که از ترس به دوستانش خیانت کرد</span></li>
+                <li><strong>خانواده‌ی ویزلی</strong><span>آرتور، مالی و همه‌ی فرزندانشان؛ از بیل و چارلی تا پرسی، فرد، جرج، رون و جینی</span></li>
+                <li><strong>نویل لانگ‌باتم</strong><span>نماد شجاعت پنهان؛ در نبرد نهایی شمشیر گریفیندور را از کلاه بیرون کشید</span></li>
+                <li><strong>روبیوس هاگرید و لیلی اوانز پاتر</strong><span>دو قلب بزرگ دیگر از همین خانه‌ی سرخ و طلایی</span></li>
+              </ul>
+            </div>
+
+            <figure class="gry-figure gry-snitch">
+              <img
+                src="./assets/gryffindor/history/golden-snitch.webp"
+                width="800"
+                height="1071"
+                loading="lazy"
+                decoding="async"
+                alt="گوی طلایی درخشان با بال‌های طلایی روی زمینه‌ی مشکی"
+              />
+              <figcaption>گوی طلایی ما؛ سریع، بازیگوش و همیشه یک قدم جلوتر از ترس پرواز می‌کند</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- پایان‌بندی -->
+        <section class="gry-outro gry-reveal">
+          <span class="gry-outro__star" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+          </span>
+          <h2>حالا نوبت توست</h2>
+          <p>قصه‌ی گریفیندور با اسم‌های بزرگ تمام نمی‌شود؛ با انتخاب‌های کوچک روزانه‌ی تو ادامه پیدا می‌کند. هر بار که از کسی دفاع می‌کنی، هر بار که با ترس روبه‌رو می‌شوی و هر بار که کار درست را حتی به سختی انتخاب می‌کنی، یک بخش تازه به این قصه اضافه می‌کنی</p>
+          <p>پس سینه را سپر کن رفیق؛ شیرها کارت را خوب بلدند</p>
+          <a class="gry-btn gry-btn--primary" href="./my-house.html">
+            برگشت به خانه‌ی من
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </a>
+        </section>
+      </div>
+    </article>
+
+    <!-- برای اعضای گروه‌های دیگر و حالت پیش از انتخاب گروه -->
+    <section class="history-locked" aria-label="تاریخچه‌ی گروه">
+      <div class="history-locked__card">
+        <span class="history-locked__icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><circle cx="12" cy="10.5" r="1.6"/><path d="M12 12.1v3.4"/></svg>
+        </span>
+        <h1>این قصه فعلاً برای گریفیندوری‌هاست</h1>
+        <p>تاریخچه‌ی هر گروه برای اعضای همان گروه نوشته شده. این درِ سرخ و طلایی هنوز برای گروه تو باز نشده؛ برگرد به خانه‌ی خودت و قصه‌ات را از آنجا ادامه بده</p>
+        <a class="history-locked__btn" href="./my-house.html">
+          رفتن به خانه‌ی من
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+        </a>
+      </div>
+    </section>
   </main>
 
   <div class="house-flash" id="houseFlash" aria-hidden="true"></div>
@@ -2366,6 +3643,30 @@
     window.addEventListener("resize", () => {
       if (window.innerWidth > 920) closeMenu();
     });
+
+    /* ورود نرم بخش‌های تاریخچه‌ی گریفیندور هنگام اسکرول */
+    if (!reducedMotion && "IntersectionObserver" in window) {
+      const revealItems = document.querySelectorAll(".gry-reveal");
+
+      if (revealItems.length) {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+        );
+
+        revealItems.forEach((item) => {
+          item.classList.add("gry-reveal--armed");
+          revealObserver.observe(item);
+        });
+      }
+    }
     </script>
 
 </body>
