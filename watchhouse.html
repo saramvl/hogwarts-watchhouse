@@ -1492,6 +1492,21 @@
       color: var(--house-glow);
     }
 
+    html[data-house] .nav-glass.is-open .nav-links .mobile-cta {
+      border: 1px solid color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: linear-gradient(
+        135deg,
+        var(--house-glow),
+        color-mix(in srgb, var(--house-main) 72%, var(--house-glow))
+      );
+      color: #17150f;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--house-main) 32%, transparent);
+    }
+
+    html[data-house] .nav-glass.is-open .nav-links .mobile-cta:hover {
+      filter: brightness(1.07);
+    }
+
     html[data-house] .nav-crescent__base {
       stroke: var(--house-main);
       stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);

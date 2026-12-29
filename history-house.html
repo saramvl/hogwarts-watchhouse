@@ -17,6 +17,13 @@
   />
 
   <style>
+    /* فونت هری‌پاتر برای نام لاتین گروه‌ها */
+    @font-face {
+      font-family: "Harry P";
+      src: url("./assets/HARRYP__.TTF") format("truetype");
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
       --night: #070a12;
@@ -1790,6 +1797,21 @@
       color: var(--house-glow);
     }
 
+    html[data-house] .nav-glass.is-open .nav-links .mobile-cta {
+      border: 1px solid color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: linear-gradient(
+        135deg,
+        var(--house-glow),
+        color-mix(in srgb, var(--house-main) 72%, var(--house-glow))
+      );
+      color: #17150f;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--house-main) 32%, transparent);
+    }
+
+    html[data-house] .nav-glass.is-open .nav-links .mobile-cta:hover {
+      filter: brightness(1.07);
+    }
+
     html[data-house] .nav-crescent__base {
       stroke: var(--house-main);
       stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);
@@ -2379,7 +2401,7 @@
         drop-shadow(0 0 28px rgba(198, 47, 59, 0.35));
     }
 
-    /* نوار پرچم پاننت؛ برش نمی‌خورد و فقط نور آرامی روی آن می‌لغزد */
+    /* نوار پرچم پاننت */
     .gry-pennant {
       position: relative;
       width: clamp(240px, 45%, 468px);
@@ -2393,31 +2415,7 @@
       filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.55));
     }
 
-    .gry-pennant::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        115deg,
-        transparent 42%,
-        rgba(255, 240, 181, 0.1) 50%,
-        transparent 58%
-      );
-      background-size: 240% 100%;
-      background-position: 135% 0;
-      pointer-events: none;
-      animation: gry-sheen 11s ease-in-out infinite;
-    }
 
-    @keyframes gry-sheen {
-      0% {
-        background-position: 135% 0;
-      }
-      42%,
-      100% {
-        background-position: -135% 0;
-      }
-    }
 
     /* سربرگ بخش‌ها */
     .gry-section {
@@ -3150,10 +3148,10 @@
         drop-shadow(0 0 28px rgba(46, 158, 91, 0.35));
     }
 
-    /* نوار پرچم پاننت؛ برش نمی‌خورد و فقط نور آرامی روی آن می‌لغزد */
+    /* نوار پرچم پاننت */
     .sly-pennant {
       position: relative;
-      width: clamp(240px, 45%, 468px);
+      width: clamp(180px, 33.75%, 351px);
       margin: clamp(42px, 6vw, 72px) auto 0;
     }
 
@@ -3164,31 +3162,7 @@
       filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.55));
     }
 
-    .sly-pennant::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        115deg,
-        transparent 42%,
-        rgba(238, 243, 247, 0.1) 50%,
-        transparent 58%
-      );
-      background-size: 240% 100%;
-      background-position: 135% 0;
-      pointer-events: none;
-      animation: sly-sheen 11s ease-in-out infinite;
-    }
 
-    @keyframes sly-sheen {
-      0% {
-        background-position: 135% 0;
-      }
-      42%,
-      100% {
-        background-position: -135% 0;
-      }
-    }
 
     /* سربرگ بخش‌ها */
     .sly-section {
@@ -3680,7 +3654,6 @@
 
       .sly-eyebrow svg,
       .sly-outro__star svg,
-      .sly-pennant::after,
       .sly-emblem img {
         animation: none;
       }
@@ -3833,7 +3806,6 @@
 
       .gry-eyebrow svg,
       .gry-outro__star svg,
-      .gry-pennant::after,
       .gry-snitch img {
         animation: none;
       }
@@ -3853,6 +3825,142 @@
       .gry-btn:hover,
       .history-locked__btn:hover {
         transform: none;
+      }
+    }
+    /* انفجار پشت نشان پرفکت اسلیترین؛ مثل افکت گوی طلایی */
+    .sly-emblem__fx {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 50%;
+      width: 190%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sly-emblem__fx.is-playing {
+      opacity: 0.85;
+      visibility: visible;
+    }
+
+    /* عکس‌های متن در حالت افقی ۱۵٪ کوچک‌تر */
+    @media (orientation: landscape) {
+      .gry-stone,
+      .sly-stone {
+        width: clamp(204px, 38.25%, 443.7px);
+      }
+    }
+
+    /* هاور نور دور بنرهای عمودی؛ هاله با رنگ گروه از دور بنر پخش و محو می‌شود */
+    .gry-hero__banner,
+    .sly-hero__banner {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .gry-hero__banner::before,
+    .sly-hero__banner::before {
+      content: "";
+      position: absolute;
+      inset: -6% -22%;
+      z-index: 0;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(232, 202, 130, 0.34),
+        rgba(198, 47, 59, 0.18) 55%,
+        transparent 72%
+      );
+      filter: blur(18px);
+      opacity: 0;
+      transform: scale(0.92);
+      transition:
+        opacity 0.7s ease,
+        transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .sly-hero__banner::before {
+      background: radial-gradient(
+        ellipse at center,
+        rgba(201, 212, 223, 0.32),
+        rgba(46, 158, 91, 0.2) 55%,
+        transparent 72%
+      );
+    }
+
+    .gry-hero__banner img,
+    .sly-hero__banner img {
+      position: relative;
+      z-index: 1;
+      transition: filter 0.7s ease;
+    }
+
+    .gry-hero__banner:hover::before,
+    .gry-hero__banner:focus-within::before,
+    .sly-hero__banner:hover::before,
+    .sly-hero__banner:focus-within::before {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    .gry-hero__banner:hover img {
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 42px rgba(232, 202, 130, 0.5));
+    }
+
+    .sly-hero__banner:hover img {
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 42px rgba(46, 158, 91, 0.55));
+    }
+
+    /* پیکره‌ی سیاه اسلیترین: تاب خوردن آرام ۲۰ پیکسلی در ۴ ثانیه */
+    .sly-pennant.is-swaying img {
+      animation: slySway 4s ease-in-out both;
+    }
+
+    @keyframes slySway {
+      0% {
+        transform: translateX(0);
+      }
+      35% {
+        transform: translateX(20px);
+      }
+      65% {
+        transform: translateX(-20px);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+
+    /* نام لاتین گروه‌ها با فونت هری‌پاتر */
+    .gry-hero__latin,
+    .sly-hero__latin,
+    .gry-fact strong.gry-ltr,
+    .sly-fact strong.sly-ltr {
+      font-family: "Harry P", "Cinzel", Georgia, serif;
+      font-weight: 400;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gry-hero__banner::before,
+      .sly-hero__banner::before {
+        transform: none;
+      }
+
+      .sly-pennant.is-swaying img {
+        animation: none;
       }
     }
   </style>
@@ -4642,6 +4750,7 @@
 
             <figure class="sly-figure sly-emblem">
               <span class="sly-emblem__stage">
+                <img class="sly-emblem__fx" id="slyFx" data-src="./assets/slytherin/history/slytherin-vid1.webp" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="400" height="400" alt="" aria-hidden="true" draggable="false" />
                 <button class="sly-emblem__btn" id="slyEmblemBtn" type="button" aria-label="نشان پرفکت اسلیترین را بچرخان">
                   <img
                     src="./assets/slytherin/history/slytherin-prefect-badge.webp?v=2"
@@ -4860,23 +4969,65 @@
         playSnitchFx();
       });
     }
-    /* نشان پرفکت اسلیترین: چرخش با هاور و کلیک، بدون ویدیو */
+    /* نشان پرفکت اسلیترین: چرخش با هاور و کلیک و انفجار حداکثر هر ۷ ثانیه */
     const slyEmblemBtn = document.querySelector("#slyEmblemBtn");
     const slyEmblemImg = slyEmblemBtn ? slyEmblemBtn.querySelector("img") : null;
+    const slyFx = document.querySelector("#slyFx");
 
-    if (slyEmblemBtn && slyEmblemImg) {
+    if (slyEmblemBtn && slyEmblemImg && slyFx) {
       let slyRotation = 0;
+      let slyLastPlayAt = -10000;
 
       function spinSlyEmblem(turns) {
         slyRotation += 360 * turns;
         slyEmblemImg.style.transform = "rotate(" + slyRotation + "deg)";
       }
 
+      let slyFxTimer = null;
+
+      function playSlyFx() {
+        if (reducedMotion || !slyFx) return;
+        const now = performance.now();
+        if (now - slyLastPlayAt < 7000) return;
+        slyLastPlayAt = now;
+
+        slyFx.src = slyFx.dataset.src + "?t=" + now;
+        slyFx.classList.add("is-playing");
+        window.clearTimeout(slyFxTimer);
+        slyFxTimer = window.setTimeout(() => {
+          slyFx.classList.remove("is-playing");
+          slyFx.src =
+            "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        }, 8200);
+      }
+
       if (finePointer) {
         slyEmblemBtn.addEventListener("mouseenter", () => spinSlyEmblem(1));
       }
 
-      slyEmblemBtn.addEventListener("click", () => spinSlyEmblem(2));
+      slyEmblemBtn.addEventListener("click", () => {
+        spinSlyEmblem(2);
+        playSlyFx();
+      });
+    }
+    /* پیکره‌ی سیاه اسلیترین: تاب خوردن آرام با هاور و کلیک؛ در ۴ ثانیه ریست نمی‌شود */
+    const slyFigure = document.querySelector(".sly-pennant");
+
+    if (slyFigure && !reducedMotion) {
+      let slySwaying = false;
+
+      function swaySlyFigure() {
+        if (slySwaying) return;
+        slySwaying = true;
+        slyFigure.classList.add("is-swaying");
+        window.setTimeout(() => {
+          slyFigure.classList.remove("is-swaying");
+          slySwaying = false;
+        }, 4000);
+      }
+
+      slyFigure.addEventListener("mouseenter", swaySlyFigure);
+      slyFigure.addEventListener("click", swaySlyFigure);
     }
     </script>
 
