@@ -2741,13 +2741,29 @@
       display: block;
     }
 
-    .gry-snitch__burst {
+    .gry-snitch__vid {
       position: absolute;
       z-index: 0;
-      inset: -56px;
-      width: calc(100% + 112px);
-      height: calc(100% + 112px);
+      top: 50%;
+      left: 50%;
+      width: 190%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+      mix-blend-mode: screen;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
       pointer-events: none;
+    }
+
+    .gry-snitch__vid.is-playing {
+      opacity: 0.8;
+      visibility: visible;
     }
 
     .gry-snitch__btn {
@@ -3445,7 +3461,9 @@
 
             <figure class="gry-figure gry-snitch">
               <span class="gry-snitch__stage">
-                <canvas class="gry-snitch__burst" id="snitchBurst" aria-hidden="true"></canvas>
+                <video class="gry-snitch__vid" id="snitchVid" width="1280" height="720" muted playsinline preload="metadata" aria-hidden="true">
+                  <source src="./assets/gryffindor/history/gryffindor-vid1.mp4" type="video/mp4" />
+                </video>
                 <button class="gry-snitch__btn" id="snitchBtn" type="button" aria-label="گوی طلایی را بچرخان">
                   <img
                     src="./assets/gryffindor/history/golden-snitch.webp?v=2"
@@ -3619,78 +3637,43 @@
       }
     }
 
-    /* گوی طلایی: چرخش با هاور و کلیک، ترقه حداکثر هر ۷ ثانیه */
+    /* گوی طلایی: چرخش با هاور و کلیک، ویدیو حداکثر هر ۷ ثانیه */
     const snitchBtn = document.querySelector("#snitchBtn");
     const snitchImg = snitchBtn ? snitchBtn.querySelector("img") : null;
-    const snitchCanvas = document.querySelector("#snitchBurst");
+    const snitchVideo = document.querySelector("#snitchVid");
 
-    if (snitchBtn && snitchImg && snitchCanvas) {
+    if (snitchBtn && snitchImg && snitchVideo) {
       let snitchRotation = 0;
-      let lastBoomAt = -10000;
-      const burstContext = snitchCanvas.getContext("2d");
+      let lastPlayAt = -10000;
 
       function spinSnitch(turns) {
         snitchRotation += 360 * turns;
         snitchImg.style.transform = "rotate(" + snitchRotation + "deg)";
       }
 
-      function firecracker() {
-        if (reducedMotion || !burstContext) return;
+      function playSnitchVideo() {
+        if (reducedMotion || !snitchVideo) return;
         const now = performance.now();
-        if (now - lastBoomAt < 7000) return;
-        lastBoomAt = now;
+        if (now - lastPlayAt < 7000) return;
+        lastPlayAt = now;
 
-        const box = snitchImg.getBoundingClientRect();
-        const view = snitchCanvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        snitchCanvas.width = Math.round(view.width * dpr);
-        snitchCanvas.height = Math.round(view.height * dpr);
-        burstContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const centerX = view.width / 2;
-        const centerY = view.height / 2;
-        const targetLength = Math.min(box.width, box.height) / 2 + 10;
-        const lineCount = 500;
-        const colors = ["#fff176", "#ffee58", "#fff59d"];
-        const rays = [];
-        for (let i = 0; i < lineCount; i++) {
-          rays.push((i / lineCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.02);
+        snitchVideo.muted = true;
+        snitchVideo.currentTime = 0;
+        snitchVideo.classList.add("is-playing");
+        const playPromise = snitchVideo.play();
+        if (playPromise && playPromise.catch) {
+          playPromise.catch(() => {
+            snitchVideo.classList.remove("is-playing");
+          });
         }
+      }
 
-        const duration = 780;
-        const startedAt = performance.now();
-
-        function drawBurst(timestamp) {
-          const progress = Math.min((timestamp - startedAt) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const length = targetLength * eased;
-
-          burstContext.clearRect(0, 0, view.width, view.height);
-          burstContext.lineWidth = 1;
-          burstContext.globalAlpha =
-            progress < 0.55 ? 1 : 1 - (progress - 0.55) / 0.45;
-
-          for (let i = 0; i < rays.length; i++) {
-            const angle = rays[i];
-            burstContext.strokeStyle = colors[i % colors.length];
-            burstContext.beginPath();
-            burstContext.moveTo(centerX, centerY);
-            burstContext.lineTo(
-              centerX + Math.cos(angle) * length,
-              centerY + Math.sin(angle) * length
-            );
-            burstContext.stroke();
-          }
-
-          if (progress < 1) {
-            window.requestAnimationFrame(drawBurst);
-          } else {
-            burstContext.clearRect(0, 0, view.width, view.height);
-            burstContext.globalAlpha = 1;
-          }
-        }
-
-        window.requestAnimationFrame(drawBurst);
+      if (snitchVideo) {
+        snitchVideo.addEventListener("ended", () => {
+          snitchVideo.classList.remove("is-playing");
+          snitchVideo.pause();
+          snitchVideo.currentTime = 0;
+        });
       }
 
       if (finePointer) {
@@ -3699,7 +3682,7 @@
 
       snitchBtn.addEventListener("click", () => {
         spinSnitch(2);
-        firecracker();
+        playSnitchVideo();
       });
     }
     </script>
