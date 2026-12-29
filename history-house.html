@@ -4314,7 +4314,7 @@
       position: sticky;
       top: 118px;
       justify-self: center;
-      width: 31.5%;
+      width: 34.65%;
     }
 
     .rav-emblem__stage {
@@ -4348,6 +4348,31 @@
         drop-shadow(0 0 30px rgba(207, 161, 95, 0.28));
       transition: transform 1.2s cubic-bezier(0.22, 0.8, 0.3, 1);
       will-change: transform;
+    }
+
+    /* انفجار پشت عقاب ریونکلاو؛ مثل افکت گوی طلایی و آویز اسلیترین */
+    .rav-emblem__fx {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 50%;
+      width: 190%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, calc(-50% - 10px));
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .rav-emblem__fx.is-playing {
+      opacity: 0.7;
+      visibility: visible;
     }
 
     /* پایان‌بندی */
@@ -4465,7 +4490,7 @@
 
       .rav-emblem {
         position: static;
-        width: min(119.7px, 31.5%);
+        width: min(131.67px, 34.65%);
         margin-inline: auto;
       }
 
@@ -4798,10 +4823,10 @@
         transform: translateX(0);
       }
       35% {
-        transform: translateX(20px);
+        transform: translateX(35px);
       }
       65% {
-        transform: translateX(-20px);
+        transform: translateX(-35px);
       }
       100% {
         transform: translateX(0);
@@ -5009,11 +5034,6 @@
   <main class="history-main">
     <!-- تاریخچه‌ی گریفیندور؛ این بخش فقط وقتی نمایش داده می‌شود که گروه کاربر گریفیندور باشد -->
     <article class="gry-history" id="gryHistory" aria-label="تاریخچه‌ی گروه گریفیندور">
-      <div class="gry__glow" aria-hidden="true"></div>
-      <div class="gry__sparks" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
 
       <div class="gry-wrap">
         <!-- هرو -->
@@ -5939,6 +5959,7 @@
 
             <figure class="rav-figure rav-emblem">
               <span class="rav-emblem__stage">
+                <img class="rav-emblem__fx" id="ravFx" data-src="./assets/ravenclaw/history/ravenclaw-vid1.webp" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="400" height="400" alt="" aria-hidden="true" draggable="false" />
                 <button class="rav-emblem__btn" id="ravEmblemBtn" type="button" aria-label="عقاب ریونکلاو را بچرخان">
                   <img
                     src="./assets/ravenclaw/history/ravenclaw-eagle.webp?v=2"
@@ -6219,23 +6240,53 @@
       slyFigure.addEventListener("mouseenter", swaySlyFigure);
       slyFigure.addEventListener("click", swaySlyFigure);
     }
-    /* عقاب ریونکلاو: چرخش با هاور و کلیک، فعلاً بدون افکت انفجار */
+    /* عقاب ریونکلاو: چرخش با هاور و کلیک + افکت انفجار پشت عقاب */
     const ravEmblemBtn = document.querySelector("#ravEmblemBtn");
     const ravEmblemImg = ravEmblemBtn ? ravEmblemBtn.querySelector("img") : null;
+    const ravFx = document.querySelector("#ravFx");
 
-    if (ravEmblemBtn && ravEmblemImg) {
+    if (ravEmblemBtn && ravEmblemImg && ravFx) {
       let ravRotation = 0;
+      let ravLastPlayAt = -10000;
+      let ravFxReady = false;
+
+      const ravFxProbe = new Image();
+      ravFxProbe.onload = () => {
+        ravFxReady = true;
+      };
+      ravFxProbe.src = ravFx.dataset.src;
 
       function spinRavEmblem(turns) {
         ravRotation += 360 * turns;
         ravEmblemImg.style.transform = "rotate(" + ravRotation + "deg)";
       }
 
+      let ravFxTimer = null;
+
+      function playRavFx() {
+        if (reducedMotion || !ravFx || !ravFxReady) return;
+        const now = performance.now();
+        if (now - ravLastPlayAt < 7000) return;
+        ravLastPlayAt = now;
+
+        ravFx.src = ravFx.dataset.src + "?t=" + now;
+        ravFx.classList.add("is-playing");
+        window.clearTimeout(ravFxTimer);
+        ravFxTimer = window.setTimeout(() => {
+          ravFx.classList.remove("is-playing");
+          ravFx.src =
+            "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        }, 8200);
+      }
+
       if (finePointer) {
         ravEmblemBtn.addEventListener("mouseenter", () => spinRavEmblem(1));
       }
 
-      ravEmblemBtn.addEventListener("click", () => spinRavEmblem(2));
+      ravEmblemBtn.addEventListener("click", () => {
+        spinRavEmblem(2);
+        playRavFx();
+      });
     }
     </script>
 
