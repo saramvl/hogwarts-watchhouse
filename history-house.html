@@ -2139,6 +2139,10 @@
       display: none;
     }
 
+    html[data-house="ravenclaw"] .history-locked {
+      display: none;
+    }
+
     .gry__glow {
       position: absolute;
       z-index: -1;
@@ -2725,8 +2729,8 @@
       border-color: rgba(232, 202, 130, 0.75);
       background: linear-gradient(
         135deg,
-        rgba(198, 47, 59, 0.38),
-        rgba(124, 22, 38, 0.26)
+        rgba(195, 154, 63, 0.42),
+        rgba(198, 47, 59, 0.4)
       );
       box-shadow:
         0 12px 26px rgba(0, 0, 0, 0.35),
@@ -2737,8 +2741,8 @@
       transform: translateY(-1px);
       background: linear-gradient(
         135deg,
-        rgba(198, 47, 59, 0.55),
-        rgba(232, 202, 130, 0.28)
+        rgba(195, 154, 63, 0.58),
+        rgba(198, 47, 59, 0.52)
       );
       box-shadow:
         0 6px 16px rgba(0, 0, 0, 0.35),
@@ -3472,8 +3476,8 @@
       border-color: rgba(201, 212, 223, 0.75);
       background: linear-gradient(
         135deg,
-        rgba(46, 158, 91, 0.38),
-        rgba(15, 81, 50, 0.26)
+        rgba(201, 212, 223, 0.38),
+        rgba(46, 158, 91, 0.42)
       );
       box-shadow:
         0 12px 26px rgba(0, 0, 0, 0.35),
@@ -3484,8 +3488,8 @@
       transform: translateY(-1px);
       background: linear-gradient(
         135deg,
-        rgba(46, 158, 91, 0.55),
-        rgba(201, 212, 223, 0.28)
+        rgba(201, 212, 223, 0.5),
+        rgba(46, 158, 91, 0.55)
       );
       box-shadow:
         0 6px 16px rgba(0, 0, 0, 0.35),
@@ -3675,6 +3679,865 @@
       }
     }
 
+    /* ============ تاریخچه‌ی ریونکلاو: فقط برای اعضای ریونکلاو ============ */
+    .rav-history {
+      --rav-bronze: #cfa15f;
+      --rav-bronze-soft: #f3e3c3;
+      --rav-blue: #3a7bd5;
+      --rav-card-bg:
+        linear-gradient(165deg, rgba(23, 58, 107, 0.2), rgba(8, 10, 18, 0.78));
+      --rav-card-line: rgba(207, 161, 95, 0.18);
+      position: relative;
+      display: none;
+      isolation: isolate;
+      overflow: hidden;
+      color: #e9edf1;
+    }
+
+    html[data-house="ravenclaw"] .rav-history {
+      display: block;
+    }
+
+    .rav__glow {
+      position: absolute;
+      z-index: -1;
+      top: -220px;
+      inset-inline-start: 50%;
+      width: min(880px, 120vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      transform: translateX(50%);
+      background:
+        radial-gradient(circle, rgba(58, 123, 213, 0.32), transparent 62%),
+        radial-gradient(circle at 68% 38%, rgba(207, 161, 95, 0.16), transparent 55%);
+      pointer-events: none;
+    }
+
+    /* جرقه‌های نور ملایم؛ فقط چند نقطه‌ی سوسوزن، نه شلوغی */
+    .rav__sparks {
+      position: absolute;
+      z-index: 0;
+      inset: 0 0 auto 0;
+      height: 620px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .rav__sparks span {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--rav-bronze-soft);
+      box-shadow:
+        0 0 8px 2px rgba(222, 184, 120, 0.55),
+        0 0 18px 4px rgba(125, 181, 255, 0.22);
+      opacity: 0.25;
+      animation: rav-twinkle 3.8s ease-in-out infinite alternate;
+    }
+
+    .rav__sparks span:nth-child(1) { top: 12%; inset-inline-start: 8%; animation-delay: 0s; }
+    .rav__sparks span:nth-child(2) { top: 20%; inset-inline-start: 22%; width: 4px; height: 4px; animation-delay: 1.1s; animation-duration: 4.6s; }
+    .rav__sparks span:nth-child(3) { top: 9%; inset-inline-start: 46%; animation-delay: 0.6s; }
+    .rav__sparks span:nth-child(4) { top: 26%; inset-inline-start: 63%; width: 6px; height: 6px; animation-delay: 1.8s; animation-duration: 5.2s; }
+    .rav__sparks span:nth-child(5) { top: 15%; inset-inline-start: 82%; animation-delay: 0.3s; }
+    .rav__sparks span:nth-child(6) { top: 38%; inset-inline-start: 14%; width: 4px; height: 4px; animation-delay: 2.1s; animation-duration: 4.2s; }
+    .rav__sparks span:nth-child(7) { top: 44%; inset-inline-start: 52%; animation-delay: 1.4s; }
+    .rav__sparks span:nth-child(8) { top: 34%; inset-inline-start: 90%; width: 4px; height: 4px; animation-delay: 0.9s; animation-duration: 5s; }
+    .rav__sparks span:nth-child(9) { top: 56%; inset-inline-start: 30%; width: 6px; height: 6px; animation-delay: 2.5s; animation-duration: 4.4s; }
+    .rav__sparks span:nth-child(10) { top: 60%; inset-inline-start: 74%; animation-delay: 1.7s; }
+
+    @keyframes rav-twinkle {
+      from {
+        opacity: 0.12;
+        transform: scale(0.72);
+      }
+      to {
+        opacity: 0.9;
+        transform: scale(1.18);
+      }
+    }
+
+    .rav-wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, 92%);
+      margin-inline: auto;
+      padding: 142px 0 112px;
+    }
+
+    .rav-eyebrow,
+    .rav-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      color: var(--rav-bronze);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .rav-kicker::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(270deg, var(--rav-bronze), transparent);
+    }
+
+    .rav-eyebrow {
+      padding: 7px 16px;
+      border: 1px solid rgba(207, 161, 95, 0.32);
+      border-radius: 999px;
+      background: rgba(23, 58, 107, 0.22);
+      box-shadow: inset 0 1px 0 rgba(243, 227, 195, 0.12);
+    }
+
+    .rav-eyebrow svg,
+    .rav-outro__star svg {
+      flex: 0 0 auto;
+      color: var(--rav-bronze-soft);
+      filter: drop-shadow(0 0 6px rgba(222, 184, 120, 0.65));
+      animation: rav-star-pulse 3.2s ease-in-out infinite;
+    }
+
+    @keyframes rav-star-pulse {
+      0%,
+      100% {
+        opacity: 0.65;
+        transform: scale(0.92) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.12) rotate(8deg);
+      }
+    }
+
+    /* هرو */
+    .rav-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(270px, 0.68fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 68px);
+    }
+
+    .rav-hero h1 {
+      margin: 20px 0 0;
+      color: #f4f7fa;
+      font-size: clamp(2.7rem, 6vw, 4.3rem);
+      font-weight: 800;
+      line-height: 1.25;
+      text-shadow: 0 6px 34px rgba(58, 123, 213, 0.35);
+    }
+
+    .rav-hero__latin {
+      display: block;
+      margin-top: 4px;
+      color: var(--rav-bronze);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(0.82rem, 1.6vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: 0.42em;
+      line-height: 1.6;
+    }
+
+    .rav-hero__lead {
+      max-width: 60ch;
+      margin: 22px 0 0;
+      color: #ccd6df;
+      font-size: clamp(1rem, 1.7vw, 1.14rem);
+      line-height: 2.15;
+    }
+
+    .rav-hero__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rav-hero__chips li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border: 1px solid rgba(207, 161, 95, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #e6ebf0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+
+    .rav-hero__chips svg {
+      flex: 0 0 auto;
+      color: var(--rav-bronze);
+    }
+
+    .rav-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .rav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.7;
+      transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease;
+    }
+
+    .rav-btn svg {
+      flex: 0 0 auto;
+    }
+
+    .rav-btn--primary {
+      border: 1px solid rgba(243, 227, 195, 0.45);
+      background: linear-gradient(135deg, #2b5fb8, #173a6b);
+      color: var(--rav-bronze-soft);
+      box-shadow: 0 14px 30px -12px rgba(58, 123, 213, 0.75);
+    }
+
+    .rav-btn--primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 18px 36px -12px rgba(58, 123, 213, 0.85),
+        0 0 22px -4px rgba(125, 181, 255, 0.55);
+    }
+
+    .rav-btn--ghost {
+      border: 1px solid rgba(207, 161, 95, 0.3);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e9eef3;
+    }
+
+    .rav-btn--ghost:hover {
+      transform: translateY(-2px);
+      border-color: rgba(207, 161, 95, 0.6);
+      background: rgba(207, 161, 95, 0.08);
+    }
+
+    .rav-btn:focus-visible,
+    .history-locked__btn:focus-visible {
+      outline: 2px solid var(--rav-bronze-soft);
+      outline-offset: 4px;
+    }
+
+    .rav-hero__note {
+      margin: 20px 0 0;
+      color: #9fb0bf;
+      font-size: 0.9rem;
+      line-height: 2;
+    }
+
+    .rav-hero__banner {
+      justify-self: center;
+      width: min(265px, 100%);
+      margin: 0;
+      text-align: center;
+    }
+
+    .rav-hero__banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 28px rgba(58, 123, 213, 0.35));
+    }
+
+    /* نوار پرچم پاننت */
+    .rav-pennant {
+      position: relative;
+      width: clamp(240px, 45%, 468px);
+      margin: clamp(42px, 6vw, 72px) auto 0;
+    }
+
+    .rav-pennant img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 26px rgba(0, 0, 0, 0.55));
+    }
+
+
+
+    /* سربرگ بخش‌ها */
+    .rav-section {
+      margin-top: clamp(68px, 9vw, 112px);
+    }
+
+    .rav-section__head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .rav-section__seal {
+      flex: 0 0 auto;
+      width: 112px;
+    }
+
+    .rav-section__seal img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter:
+        drop-shadow(0 14px 20px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 18px rgba(58, 123, 213, 0.4));
+    }
+
+    .rav-section h2,
+    .rav-outro h2 {
+      margin: 8px 0 0;
+      color: #f4f7fa;
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    .rav-section__intro {
+      max-width: 68ch;
+      margin: -10px 0 26px;
+      color: #b4c0cc;
+      font-size: 1rem;
+      line-height: 2.1;
+    }
+
+    /* کارت‌های اطلاعات */
+    .rav-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .rav-fact,
+    .rav-trait,
+    .rav-room-card {
+      padding: 22px;
+      border: 1px solid var(--rav-card-line);
+      border-radius: 22px;
+      background: var(--rav-card-bg);
+      box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.75);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .rav-fact:hover,
+    .rav-trait:hover,
+    .rav-room-card:hover,
+    .rav-feature:hover {
+      transform: translateY(-4px);
+      border-color: rgba(207, 161, 95, 0.5);
+      box-shadow:
+        0 24px 42px -18px rgba(0, 0, 0, 0.85),
+        0 0 24px -8px rgba(125, 181, 255, 0.45);
+    }
+
+    .rav-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid rgba(207, 161, 95, 0.35);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(207, 161, 95, 0.22), rgba(23, 58, 107, 0.35));
+      color: var(--rav-bronze);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .rav-fact h3,
+    .rav-trait h3,
+    .rav-room-card h3,
+    .rav-feature h3 {
+      margin: 15px 0 8px;
+      color: #f4f7fa;
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .rav-fact p,
+    .rav-trait p,
+    .rav-room-card p,
+    .rav-feature p {
+      margin: 0;
+      color: #aebbc7;
+      font-size: 0.93rem;
+      line-height: 2;
+    }
+
+    .rav-fact strong {
+      color: var(--rav-bronze-soft);
+      font-weight: 700;
+    }
+
+    .rav-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Cinzel", Georgia, serif;
+    }
+
+    .rav-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .rav-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #dde4ea;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .rav-swatch::before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .rav-swatch--blue::before {
+      background: radial-gradient(circle at 35% 30%, #6aa5e8, #1d4b8f);
+    }
+
+    .rav-swatch--bronze::before {
+      background: radial-gradient(circle at 35% 30%, #ecd3a3, #9c7c46);
+    }
+
+    /* بنیان‌گذار */
+    .rav-two {
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 60px);
+    }
+
+    .rav-figure {
+      margin: 0;
+    }
+
+    .rav-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55));
+    }
+
+    .rav-founder__text {
+      margin: 16px 0 0;
+      color: #ccd6df;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .rav-founder__text .rav-ltr {
+      color: var(--rav-bronze-soft);
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .rav-founder__points {
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .rav-founder__points li {
+      position: relative;
+      padding-inline-start: 26px;
+      color: #c3ced8;
+      font-size: 0.97rem;
+      line-height: 2;
+    }
+
+    .rav-founder__points li::before {
+      content: "";
+      position: absolute;
+      top: 0.72em;
+      inset-inline-start: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--rav-bronze);
+      box-shadow: 0 0 8px rgba(222, 184, 120, 0.7);
+      transform: rotate(45deg);
+    }
+
+    .rav-features {
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .rav-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--rav-card-line);
+      border-radius: 22px;
+      background: var(--rav-card-bg);
+      transition:
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .rav-feature .rav-icon {
+      flex: 0 0 auto;
+      width: 50px;
+      height: 50px;
+    }
+
+    .rav-feature h3 {
+      margin-top: 2px;
+    }
+
+    /* صفات */
+    .rav-traits {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    .rav-trait .rav-icon {
+      color: var(--rav-bronze-soft);
+    }
+
+    .rav-trait--note {
+      grid-column: 1 / -1;
+      border-style: dashed;
+      border-color: rgba(207, 161, 95, 0.42);
+      background: linear-gradient(165deg, rgba(207, 161, 95, 0.1), rgba(8, 10, 18, 0.8));
+    }
+
+    .rav-stone {
+      width: clamp(240px, 45%, 522px);
+      margin: 22px auto 0;
+    }
+
+
+    /* سالن عمومی */
+    .rav-rooms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    /* چهره‌های مشهور */
+    .rav-famous__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rav-famous__list li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 72px;
+      padding: 14px 18px;
+      border: 1px solid rgba(207, 161, 95, 0.16);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      line-height: 1.9;
+      text-align: center;
+      transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+    }
+
+    .rav-famous__list li:hover,
+    .rav-famous__list li:active {
+      transform: translateY(-3px);
+      border-color: rgba(207, 161, 95, 0.75);
+      background: linear-gradient(
+        135deg,
+        rgba(201, 212, 223, 0.38),
+        rgba(58, 123, 213, 0.42)
+      );
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.35),
+        0 0 20px rgba(207, 161, 95, 0.22);
+    }
+
+    .rav-famous__list li:active {
+      transform: translateY(-1px);
+      background: linear-gradient(
+        135deg,
+        rgba(201, 212, 223, 0.5),
+        rgba(58, 123, 213, 0.55)
+      );
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        0 0 26px rgba(207, 161, 95, 0.35);
+    }
+
+    .rav-famous__list strong {
+      color: var(--rav-bronze-soft);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .rav-emblem {
+      position: sticky;
+      top: 118px;
+      justify-self: center;
+      width: 31.5%;
+    }
+
+    .rav-emblem__stage {
+      position: relative;
+      display: block;
+    }
+
+    .rav-emblem__btn {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .rav-emblem__btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter:
+        drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 30px rgba(207, 161, 95, 0.28));
+      transition: transform 1.2s cubic-bezier(0.22, 0.8, 0.3, 1);
+      will-change: transform;
+    }
+
+    /* پایان‌بندی */
+    .rav-outro {
+      max-width: 880px;
+      margin: clamp(76px, 10vw, 120px) auto 0;
+      padding: clamp(34px, 6vw, 56px) clamp(22px, 5vw, 56px);
+      border: 1px solid rgba(207, 161, 95, 0.32);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(207, 161, 95, 0.14), transparent 55%),
+        linear-gradient(170deg, rgba(23, 58, 107, 0.28), rgba(8, 10, 18, 0.82));
+      box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    .rav-outro__star {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 6px;
+      border: 1px solid rgba(207, 161, 95, 0.4);
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 32%, rgba(207, 161, 95, 0.24), rgba(23, 58, 107, 0.32));
+    }
+
+    .rav-outro p {
+      max-width: 64ch;
+      margin: 18px auto 0;
+      color: #c3ced8;
+      font-size: 1rem;
+      line-height: 2.15;
+    }
+
+    .rav-outro .rav-btn {
+      margin-top: 28px;
+    }
+
+    /* ورود نرم هنگام اسکرول؛ فقط وقتی JS فعال و حرکت مجاز است */
+    .rav-reveal--armed {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.22, 0.8, 0.3, 1);
+      transition-delay: var(--rav-delay, 0s);
+    }
+
+    .rav-reveal--armed.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* هاور نور دور بنر ریونکلاو؛ پخش و محو شدن هاله با رنگ گروه */
+    .rav-hero__banner {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .rav-hero__banner::before {
+      content: "";
+      position: absolute;
+      inset: -6% -22%;
+      z-index: 0;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(201, 212, 223, 0.32),
+        rgba(58, 123, 213, 0.2) 55%,
+        transparent 72%
+      );
+      filter: blur(18px);
+      opacity: 0;
+      transform: scale(0.92);
+      transition:
+        opacity 0.7s ease,
+        transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .rav-hero__banner img {
+      position: relative;
+      z-index: 1;
+      transition: filter 0.7s ease;
+    }
+
+    .rav-hero__banner:hover::before,
+    .rav-hero__banner:focus-within::before {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    .rav-hero__banner:hover img {
+      filter:
+        drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 42px rgba(58, 123, 213, 0.55));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rav-hero__banner::before {
+        transform: none;
+      }
+    }
+
+
+@media (max-width: 980px) {
+      .rav-hero,
+      .rav-two {
+        grid-template-columns: 1fr;
+      }
+
+      .rav-hero__banner {
+        width: min(230px, 72%);
+      }
+
+      .rav-emblem {
+        position: static;
+        width: min(119.7px, 31.5%);
+        margin-inline: auto;
+      }
+
+      .rav-figure--logo {
+        width: min(480px, 100%);
+        margin-inline: auto;
+      }
+    }
+
+@media (max-width: 640px) {
+      .rav-wrap {
+        padding: 122px 0 88px;
+      }
+
+      .rav-hero h1 {
+        font-size: clamp(2.3rem, 11vw, 3rem);
+      }
+
+      .rav-hero__actions .rav-btn {
+        flex: 1 1 100%;
+      }
+
+      .rav-section__head {
+        gap: 14px;
+      }
+
+      .rav-section__seal {
+        width: 84px;
+      }
+
+      .rav-famous__list {
+        grid-template-columns: 1fr;
+      }
+
+      .rav-feature {
+        padding: 18px;
+      }
+
+      .rav__sparks span:nth-child(n) {
+        animation-duration: 5s;
+      }
+    }
+
+@media (prefers-reduced-motion: reduce) {
+      .rav__sparks span {
+        animation: none;
+        opacity: 0.55;
+      }
+
+      .rav-eyebrow svg,
+      .rav-outro__star svg,
+      .rav-emblem img {
+        animation: none;
+      }
+
+      .rav-reveal--armed {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .rav-fact:hover,
+      .rav-trait:hover,
+      .rav-room-card:hover,
+      .rav-feature:hover,
+      .rav-famous__list li:hover,
+      .rav-famous__list li:active,
+      .rav-btn:hover {
+        transform: none;
+      }
+    }
+
     /* صفحه‌ی قفل برای گروه‌های دیگر و حالت بدون گروه */
     .history-locked {
       min-height: 100svh;
@@ -3855,7 +4718,8 @@
     /* عکس‌های متن در حالت افقی ۱۵٪ کوچک‌تر */
     @media (orientation: landscape) {
       .gry-stone,
-      .sly-stone {
+      .sly-stone,
+      .rav-stone {
         width: clamp(204px, 38.25%, 443.7px);
       }
     }
@@ -3947,8 +4811,10 @@
     /* نام لاتین گروه‌ها با فونت هری‌پاتر */
     .gry-hero__latin,
     .sly-hero__latin,
+    .rav-hero__latin,
     .gry-fact strong.gry-ltr,
-    .sly-fact strong.sly-ltr {
+    .sly-fact strong.sly-ltr,
+    .rav-fact strong.rav-ltr {
       font-family: "Harry P", "Cinzel", Georgia, serif;
       font-weight: 400;
     }
@@ -4783,6 +5649,328 @@
       </div>
     </article>
 
+    <!-- تاریخچه‌ی ریونکلاو؛ این بخش فقط وقتی نمایش داده می‌شود که گروه کاربر ریونکلاو باشد -->
+    <article class="rav-history" id="ravHistory" aria-label="تاریخچه‌ی گروه ریونکلاو">
+      <div class="rav__glow" aria-hidden="true"></div>
+      <div class="rav__sparks" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="rav-wrap">
+        <!-- هرو -->
+        <section class="rav-hero rav-reveal">
+          <div class="rav-hero__copy">
+            <p class="rav-eyebrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+              به خانه‌ی عقاب‌ها خوش اومدی
+            </p>
+            <h1>
+              ریونکلاو
+              <span class="rav-hero__latin rav-ltr" dir="ltr">RAVENCLAW</span>
+            </h1>
+            <p class="rav-hero__lead">
+              اگه کلاه گروه‌بندی با یه معمای شیرین ازت استقبال کرده، بدون که اینجا خونه‌ی خودته؛ جایی که آبیِ عمیقِ آسمان با برنزِ گرم قاطی می‌شه و بچه‌های عقاب، دنبال جوابِ هر سؤالی می‌پرن. بیا قصه‌ی خانه‌ات رو از اول، کنار پنجره‌های بلند برج ورق بزنیم
+            </p>
+            <ul class="rav-hero__chips">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8.1-7 10-4-1.9-7-5.2-7-10V5.8L12 3Z"/><path d="m9 11.6 2.1 2.1L15.3 9.5"/></svg>
+                خرد، آگاهی و ذکاوت
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>
+                آبی و برنزی؛ رنگ‌های خانه‌ی تو
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.5.7-11.8 6-13.2 12.6L4 20l3.2-1.4C14 17.3 19.3 11.5 20 4Z"/><path d="M7.5 16.5 16.5 8"/></svg>
+                عقاب؛ نماد همیشگی ریونکلاو
+              </li>
+            </ul>
+            <div class="rav-hero__actions">
+              <a class="rav-btn rav-btn--primary" href="#rav-founder">
+                آشنایی با روونا
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+              </a>
+              <a class="rav-btn rav-btn--ghost" href="#rav-common">دیدن سالن عمومی</a>
+            </div>
+            <p class="rav-hero__note">این گوشه‌ی دنجِ قصه‌ها فقط برای بچه‌های ریونکلاوه؛ پس کتابی بردار و راحت باش، اینجا سؤال پرسیدن آزاد است</p>
+          </div>
+
+          <figure class="rav-hero__banner rav-reveal" style="--rav-delay: 0.12s">
+              <img
+                src="./assets/ravenclaw/history/ravenclaw-banner.webp?v=2"
+                width="424"
+                height="1015"
+                fetchpriority="high"
+                decoding="async"
+                alt="بنر آبی و برنزی ریونکلاو با سپر عقاب"
+              />
+          </figure>
+        </section>
+
+        <figure class="rav-pennant rav-reveal" aria-label="پرچم مثلثی ریونکلاو">
+          <img
+            src="./assets/ravenclaw/history/ravenclaw-pennant.webp?v=2"
+            width="1098"
+            height="444"
+            loading="lazy"
+            decoding="async"
+            alt="پرچم مثلثی آبی ریونکلاو با نوشته‌ی سفید گروه"
+          />
+        </figure>
+
+        <!-- شناسنامه‌ی گروه -->
+        <section class="rav-section rav-reveal" id="rav-identity">
+          <header class="rav-section__head">
+            <span class="rav-section__seal" aria-hidden="true">
+              <img
+                src="./assets/ravenclaw/history/ravenclaw-seal.webp?v=2"
+                width="579"
+                height="591"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+            </span>
+            <div>
+              <p class="rav-kicker">شناسنامه‌ی گروهت</p>
+              <h2>این‌ها مشخصات خانه‌ی توست</h2>
+            </div>
+          </header>
+
+          <div class="rav-facts">
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.2.2-12 5.8-13.2 12.8L4 20l3.2-1C14 17.8 19.8 11.4 20 4Z"/><path d="M7 17 17 7"/></svg></span>
+              <h3>نام اصلی</h3>
+              <p><strong class="rav-ltr" dir="ltr">Ravenclaw</strong> یعنی «چنگال کلاغ»؛ اما نشان خانه عقاب است، پرنده‌ای تیزبین‌تر از هر سؤالی</p>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg></span>
+              <h3>بنیان‌گذار</h3>
+              <p><strong>روونا ریونکلاو</strong>؛ زنی خردمند که باور داشت یادگیری، درِ همه‌ی درها را باز می‌کند</p>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-6.5.7-11.8 6-13.2 12.6L4 20l3.2-1.4C14 17.3 19.3 11.5 20 4Z"/><path d="M7.5 16.5 16.5 8"/></svg></span>
+              <h3>حیوان نماد</h3>
+              <p><strong>عقاب</strong>؛ تیزبین و آرام، و همیشه در جست‌وجوی افق‌های تازه‌ی فکر</p>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span>
+              <h3>رنگ‌های گروه</h3>
+              <p><strong>آبی و برنزی</strong>؛ درست مثل آسمانِ شب روی برج و گرمای برنز در نور شمع</p>
+              <span class="rav-swatches" aria-hidden="true">
+                <span class="rav-swatch rav-swatch--blue">آبی</span>
+                <span class="rav-swatch rav-swatch--bronze">برنزی</span>
+              </span>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9a3 3 0 1 0-3-3"/><path d="M2 12h14a3 3 0 1 1-3 3"/><path d="M3 16h6a2.5 2.5 0 1 1-2.5 2.5"/></svg></span>
+              <h3>عنصر مرتبط</h3>
+              <p><strong>هوا</strong>؛ سبک، آزاد و همیشه در حرکت، درست مثل فکرهای تازه‌ی ریونکلاوی‌ها</p>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 14 10"/><path d="M15 3l.9 2.6 2.6.9-2.6.9L15 10l-.9-2.6-2.6-.9 2.6-.9L15 3Z"/></svg></span>
+              <h3>سرپرست گروه</h3>
+              <p><strong>پروفسور فیلیوس فلیتوک</strong>؛ استاد کوتاه‌قدِ افسون‌ها با قلبی بزرگ و ذهنی بازیگوش</p>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21v-8a6 6 0 0 1 12 0v8l-3-2.2-3 2.2-3-2.2L6 21Z"/><circle cx="9.6" cy="11" r="0.6" fill="currentColor"/><circle cx="14.4" cy="11" r="0.6" fill="currentColor"/></svg></span>
+              <h3>روح مقیم</h3>
+              <p><strong>بانوی خاکستری</strong>؛ هلنا ریونکلاو، دختر بنیان‌گذار که جاودانه در برج پرسه می‌زند</p>
+            </article>
+
+            <article class="rav-fact">
+              <span class="rav-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V8.5h2.5V5h3v3.5h3V5h3v3.5H19V21H5Z"/><path d="M9.8 21v-4.2a2.2 2.2 0 0 1 4.4 0V21"/></svg></span>
+              <h3>مکان سالن عمومی</h3>
+              <p><strong>برج ریونکلاو، بالاترین برج قلعه</strong>؛ آن بالا، جایی که آسمان نزدیک‌تر است</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- بنیان‌گذار -->
+        <section class="rav-section rav-reveal" id="rav-founder">
+          <div class="rav-two">
+            <figure class="rav-figure rav-figure--logo">
+              <img
+                src="./assets/ravenclaw/history/ravenclaw-ornate-logo.webp?v=2"
+                width="961"
+                height="970"
+                loading="lazy"
+                decoding="async"
+                alt="نشان آبی و برنزی ریونکلاو با عقاب و نوشته‌ی EST. 990"
+              />
+            </figure>
+
+            <div>
+              <p class="rav-kicker">بنیان‌گذار گروه</p>
+              <h2>روونا ریونکلاو</h2>
+              <p class="rav-founder__text">
+                روونا یکی از چهار جادوگر بزرگ قرن دهم میلادی بود و از دره‌های اسکاتلند می‌آمد؛ کسی که باور داشت هوش و یادگیری، قوی‌ترین جادوی دنیاست و کمک کرد هاگوارتز روی همین تپه‌های جادویی ساخته شود
+              </p>
+              <ul class="rav-founder__points">
+                <li>برج ریونکلاو را ساخت؛ بلندترین برج قلعه، جایی برای فکر کردن، خواندن و سؤال پرسیدن</li>
+                <li>باور داشت باهوش‌ترین ذهن‌ها باید راه را نشان دهند و گنج واقعی قلعه، کتاب‌ها و ذهن‌های کنجکایند</li>
+              </ul>
+
+              <div class="rav-features">
+                <article class="rav-feature">
+                  <span class="rav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h16M5 18 4 9l5 4 3-6 3 6 5-4-1 9Z"/><circle cx="12" cy="15" r="1.2"/></svg></span>
+                  <div>
+                    <h3>دیادم ریونکلاو</h3>
+                    <p>تاجی افسانه‌ای که قدرتِ افزایش خرد را داشت و معروف‌ترین گنج روونا بود؛ بعدها دخترش هلنا آن را دزدید و قرن‌ها گم ماند</p>
+                  </div>
+                </article>
+
+                <article class="rav-feature">
+                  <span class="rav-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><circle cx="12" cy="10" r="2"/></svg></span>
+                  <div>
+                    <h3>درِ سخنگوی برج</h3>
+                    <p>درِ سالن عمومی با سر عقاب برنزی نگهبانی می‌شود که هر بار با یک معمای تازه امتحانت می‌کند؛ فقط ذهن‌های آماده از آن رد می‌شوند</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- صفات -->
+        <section class="rav-section rav-reveal" id="rav-traits">
+          <p class="rav-kicker">صفات ریونکلاوی‌ها</p>
+          <h2>دلِ عقاب‌ها چطور می‌تپد</h2>
+          <p class="rav-section__intro">کلاه گروه‌بندی دنبال بچه‌هایی می‌گردد که این ویژگی‌ها در دلشان روشن است؛ یا دست‌کم آن‌ها را مثل گنج، عزیز نگه می‌دارند</p>
+
+          <div class="rav-traits">
+            <article class="rav-trait">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></svg></span>
+              <h3>خرد و آگاهی</h3>
+              <p>از کتاب‌ها و تجربه‌ها گنج جمع می‌کند و هیچ سؤالی برایش کوچک نیست؛ جواب، همیشه یک قدم جلوتر است</p>
+            </article>
+
+            <article class="rav-trait">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.1-1 2.1h-5c0-1-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg></span>
+              <h3>ذکاوت و خلاقیت</h3>
+              <p>راه‌حل‌های تازه پیدا می‌کند و معما برایش بازی است، نه مانع؛ ذهنش همیشه یک ایده‌ی نو دارد</p>
+            </article>
+
+            <article class="rav-trait">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg></span>
+              <h3>کنجکاوی و پرسشگری</h3>
+              <p>ذهنش آرام نمی‌گیرد؛ «چرا؟» و «چطور؟» بهترین دوستانش‌اند و هر دری را با سؤال باز می‌کند</p>
+            </article>
+
+            <article class="rav-trait">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg></span>
+              <h3>فردیت و استقلال</h3>
+              <p>راه خودش را می‌رود و از متفاوت بودن نمی‌ترسد؛ عقاب‌ها همیشه مسیر خودشان را در آسمان پیدا می‌کنند</p>
+            </article>
+
+            <article class="rav-trait rav-trait--note">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/></svg></span>
+              <h3>و یک تذکر دوستانه از طرف کلاه</h3>
+              <p>ریونکلاوی‌ها گاهی آن‌قدر به هوششان مغرور می‌شوند که بقیه را دست‌کم می‌گیرند، یا آن‌قدر در کتاب‌ها گم می‌شوند که عقل سلیم را فراموش می‌کنند. یادگیری قشنگ است؛ کمی فروتنی هم بد نیست رفیق</p>
+            </article>
+          </div>
+
+          <figure class="rav-figure rav-stone">
+            <img
+              src="./assets/ravenclaw/history/ravenclaw-wit-stone.webp?v=2"
+              width="1260"
+              height="768"
+              loading="lazy"
+              decoding="async"
+              alt="سنگ‌نوشته‌ی ریونکلاو، درهای ذهن بی‌پایان را باز می‌کند"
+            />
+          </figure>
+        </section>
+
+        <!-- سالن عمومی -->
+        <section class="rav-section rav-reveal" id="rav-common">
+          <p class="rav-kicker">خانه‌ی بلند تو</p>
+          <h2>پشت درِ معمای برج</h2>
+          <p class="rav-section__intro">سالن عمومی ریونکلاو فقط یک اتاق نیست؛ بالاترین جای قلعه است، جایی که آسمان، ستاره‌ها و سؤال‌های بی‌پاسخ دور هم جمع می‌شوند</p>
+
+          <div class="rav-rooms">
+            <article class="rav-room-card">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><circle cx="12" cy="12" r="1.8"/></svg></span>
+              <h3>ورودی با معما</h3>
+              <p>درِ برنزی با سر عقاب، فقط با حل معمایی که می‌پرسد باز می‌شود و هر بار هم معما فرق می‌کند؛ پس با ذهنی آماده وارد شو</p>
+            </article>
+
+            <article class="rav-room-card">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-2-4H5L3 8Z"/><path d="M6 8v10M10 8v10M14 8v10M18 8v10"/><path d="M4 21h16"/></svg></span>
+              <h3>سالنی زیر آسمان</h3>
+              <p>سالنی دایره‌ای با سقف گنبدی پرستاره، شومینه‌ای بزرگ، میزهای مطالعه و ردیف‌ردیف کتاب؛ جایی برای خواندن تا خودِ صبح</p>
+            </article>
+
+            <article class="rav-room-card">
+              <span class="rav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 10 6l4 7 2-3 4 10Z"/><circle cx="17.5" cy="5.5" r="1.6"/></svg></span>
+              <h3>چشم‌انداز برج</h3>
+              <p>پنجره‌های بلند برج رو به کوهستان و دریاچه باز می‌شوند و باد، قصه‌های قلعه را یکی‌یکی به گوشت می‌رساند</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- چهره‌های مشهور -->
+        <section class="rav-section rav-reveal" id="rav-famous">
+          <div class="rav-two">
+            <div>
+              <p class="rav-kicker">چهره‌های آشنا</p>
+              <h2>از همین راهروها گذشتند</h2>
+              <p class="rav-founder__text">بعضی اسم‌ها آن‌قدر در راهروهای بلند برج پیچیده‌اند که هنوز هم وقتی باد از پنجره‌های برج رد می‌شود، حس می‌کنی دارند قصه تعریف می‌کنند</p>
+
+              <ul class="rav-famous__list">
+                <li><strong>آلبوس دامبلدور</strong></li>
+                <li><strong>لونا لاوگود</strong></li>
+                <li><strong>چو چانگ</strong></li>
+                <li><strong>پروفسور فلیتوک</strong></li>
+                <li><strong>روونا ریونکلاو</strong></li>
+                <li><strong>هلنا ریونکلاو</strong></li>
+                <li><strong>کوییرینوس کوئیرل</strong></li>
+                <li><strong>گیلدروی لاکهارت</strong></li>
+                <li><strong>سیبیل تریلانی</strong></li>
+              </ul>
+            </div>
+
+            <figure class="rav-figure rav-emblem">
+              <span class="rav-emblem__stage">
+                <button class="rav-emblem__btn" id="ravEmblemBtn" type="button" aria-label="عقاب ریونکلاو را بچرخان">
+                  <img
+                    src="./assets/ravenclaw/history/ravenclaw-eagle.webp?v=2"
+                    width="829"
+                    height="541"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    alt="عقاب آبی ریونکلاو با بال‌های گشوده روی روبان نام گروه"
+                  />
+                </button>
+              </span>
+            </figure>
+          </div>
+        </section>
+
+        <!-- پایان‌بندی -->
+        <section class="rav-outro rav-reveal">
+          <span class="rav-outro__star" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5L10 13 3.5 11 10 9l2-6.5Z"/></svg>
+          </span>
+          <h2>حالا نوبت توست</h2>
+          <p>قصه‌ی ریونکلاو با اسم‌های بزرگ تمام نمی‌شود؛ با سؤال‌های کوچک روزانه‌ی تو ادامه پیدا می‌کند. هر بار که کنجکاوی‌ات را دنبال می‌کنی، هر بار که برای فهمیدن یک قدم جلو می‌روی و هر بار که از اشتباهت درس می‌گیری، یک بخش تازه به این قصه اضافه می‌کنی</p>
+          <p>پس سر را بالا بگیر رفیق؛ عقاب‌ها آسمان را خوب بلدند</p>
+          <a class="rav-btn rav-btn--primary" href="./my-house.html">
+            برگشت به خانه‌ی من
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          </a>
+        </section>
+      </div>
+    </article>
+
     <!-- برای اعضای گروه‌های دیگر و حالت پیش از انتخاب گروه -->
     <section class="history-locked" aria-label="تاریخچه‌ی گروه">
       <div class="history-locked__card">
@@ -4902,7 +6090,7 @@
 
     /* ورود نرم بخش‌های تاریخچه‌ی گروه‌ها هنگام اسکرول */
     if (!reducedMotion && "IntersectionObserver" in window) {
-      const revealItems = document.querySelectorAll(".gry-reveal, .sly-reveal");
+      const revealItems = document.querySelectorAll(".gry-reveal, .sly-reveal, .rav-reveal");
 
       if (revealItems.length) {
         const revealObserver = new IntersectionObserver(
@@ -4919,9 +6107,11 @@
 
         revealItems.forEach((item) => {
           item.classList.add(
-            item.classList.contains("sly-reveal")
-              ? "sly-reveal--armed"
-              : "gry-reveal--armed",
+            item.classList.contains("rav-reveal")
+              ? "rav-reveal--armed"
+              : item.classList.contains("sly-reveal")
+                ? "sly-reveal--armed"
+                : "gry-reveal--armed",
           );
           revealObserver.observe(item);
         });
@@ -5028,6 +6218,24 @@
 
       slyFigure.addEventListener("mouseenter", swaySlyFigure);
       slyFigure.addEventListener("click", swaySlyFigure);
+    }
+    /* عقاب ریونکلاو: چرخش با هاور و کلیک، فعلاً بدون افکت انفجار */
+    const ravEmblemBtn = document.querySelector("#ravEmblemBtn");
+    const ravEmblemImg = ravEmblemBtn ? ravEmblemBtn.querySelector("img") : null;
+
+    if (ravEmblemBtn && ravEmblemImg) {
+      let ravRotation = 0;
+
+      function spinRavEmblem(turns) {
+        ravRotation += 360 * turns;
+        ravEmblemImg.style.transform = "rotate(" + ravRotation + "deg)";
+      }
+
+      if (finePointer) {
+        ravEmblemBtn.addEventListener("mouseenter", () => spinRavEmblem(1));
+      }
+
+      ravEmblemBtn.addEventListener("click", () => spinRavEmblem(2));
     }
     </script>
 
