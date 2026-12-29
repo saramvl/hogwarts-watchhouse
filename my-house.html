@@ -17,6 +17,13 @@
   />
 
   <style>
+    /* فونت هری‌پاتر برای نام لاتین گروه‌ها */
+    @font-face {
+      font-family: "Harry P";
+      src: url("./assets/HARRYP__.TTF") format("truetype");
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
       --night: #070a12;
@@ -1790,6 +1797,21 @@
       color: var(--house-glow);
     }
 
+    html[data-house] .nav-glass.is-open .nav-links .mobile-cta {
+      border: 1px solid color-mix(in srgb, var(--house-main) 55%, transparent);
+      background: linear-gradient(
+        135deg,
+        var(--house-glow),
+        color-mix(in srgb, var(--house-main) 72%, var(--house-glow))
+      );
+      color: #17150f;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--house-main) 32%, transparent);
+    }
+
+    html[data-house] .nav-glass.is-open .nav-links .mobile-cta:hover {
+      filter: brightness(1.07);
+    }
+
     html[data-house] .nav-crescent__base {
       stroke: var(--house-main);
       stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);
@@ -2125,6 +2147,12 @@
       .fat-lady__wave {
         animation: none;
       }
+    }
+    /* نام لاتین گروه‌ها با فونت هری‌پاتر */
+    .house-card__english,
+    .house-chip__english {
+      font-family: "Harry P", "Cinzel", Georgia, serif;
+      font-weight: 400;
     }
 </style>
 </head>
