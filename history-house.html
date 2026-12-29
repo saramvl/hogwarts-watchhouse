@@ -2700,33 +2700,53 @@
     }
 
     .gry-famous__list li {
-      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 72px;
+      padding: 14px 18px;
       border: 1px solid rgba(232, 202, 130, 0.16);
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.035);
-      line-height: 1.95;
+      line-height: 1.9;
+      text-align: center;
       transition:
         transform 0.3s ease,
         border-color 0.3s ease,
-        background 0.3s ease;
+        background 0.3s ease,
+        box-shadow 0.3s ease;
     }
 
-    .gry-famous__list li:hover {
+    .gry-famous__list li:hover,
+    .gry-famous__list li:active {
       transform: translateY(-3px);
-      border-color: rgba(232, 202, 130, 0.45);
-      background: rgba(124, 22, 38, 0.16);
+      border-color: rgba(232, 202, 130, 0.75);
+      background: linear-gradient(
+        135deg,
+        rgba(198, 47, 59, 0.38),
+        rgba(124, 22, 38, 0.26)
+      );
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.35),
+        0 0 20px rgba(232, 202, 130, 0.22);
+    }
+
+    .gry-famous__list li:active {
+      transform: translateY(-1px);
+      background: linear-gradient(
+        135deg,
+        rgba(198, 47, 59, 0.55),
+        rgba(232, 202, 130, 0.28)
+      );
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        0 0 26px rgba(232, 202, 130, 0.35);
     }
 
     .gry-famous__list strong {
-      display: block;
       color: var(--gry-gold-soft);
       font-size: 0.98rem;
       font-weight: 800;
-    }
-
-    .gry-famous__list span {
-      color: #bfb59e;
-      font-size: 0.9rem;
     }
 
     .gry-snitch {
@@ -2992,6 +3012,7 @@
       .gry-room-card:hover,
       .gry-feature:hover,
       .gry-famous__list li:hover,
+      .gry-famous__list li:active,
       .gry-btn:hover,
       .history-locked__btn:hover {
         transform: none;
@@ -3446,15 +3467,15 @@
               <p class="gry-founder__text">بعضی اسم‌ها آن‌قدر در راهروهای برج گریفیندور پیچیده‌اند که هنوز هم وقتی از کنار شومینه رد می‌شوی، حس می‌کنی دارند قصه تعریف می‌کنند</p>
 
               <ul class="gry-famous__list">
-                <li><strong>آلبوس دامبلدور</strong><span>مدیر هاگوارتز و یکی از قدرتمندترین جادوگران تاریخ</span></li>
-                <li><strong>هری پاتر</strong><span>پسری که با همان قلب گریفیندوری‌اش جلوی تاریکی ایستاد</span></li>
-                <li><strong>هرماینی گرنجر</strong><span>باهوش، شجاع و همیشه آماده‌ی نجات دادن دوستانش</span></li>
-                <li><strong>رون ویزلی</strong><span>رفیق وفادار روزهای سخت و نورِ لحظه‌های خنده</span></li>
-                <li><strong>مینروا مک‌گونگال</strong><span>استاد تغییر شکل، سرپرست گروه و بعدها مدیر هاگوارتز</span></li>
-                <li><strong>غارتگران</strong><span>جیمز پاتر، سیریوس بلک، ریموس لوپین و پیتر پتی‌گرو؛ پتی‌گرو همان استثنای تلخ گروه است که از ترس به دوستانش خیانت کرد</span></li>
-                <li><strong>خانواده‌ی ویزلی</strong><span>آرتور، مالی و همه‌ی فرزندانشان؛ از بیل و چارلی تا پرسی، فرد، جرج، رون و جینی</span></li>
-                <li><strong>نویل لانگ‌باتم</strong><span>نماد شجاعت پنهان؛ در نبرد نهایی شمشیر گریفیندور را از کلاه بیرون کشید</span></li>
-                <li><strong>روبیوس هاگرید و لیلی اوانز پاتر</strong><span>دو قلب بزرگ دیگر از همین خانه‌ی سرخ و طلایی</span></li>
+                <li><strong>آلبوس دامبلدور</strong></li>
+                <li><strong>هری پاتر</strong></li>
+                <li><strong>هرماینی گرنجر</strong></li>
+                <li><strong>رون ویزلی</strong></li>
+                <li><strong>مینروا مک‌گونگال</strong></li>
+                <li><strong>غارتگران</strong></li>
+                <li><strong>خانواده‌ی ویزلی</strong></li>
+                <li><strong>نویل لانگ‌باتم</strong></li>
+                <li><strong>روبیوس هاگرید و لیلی اوانز پاتر</strong></li>
               </ul>
             </div>
 
