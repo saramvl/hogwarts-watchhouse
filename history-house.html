@@ -2378,7 +2378,7 @@
     /* نوار پرچم پاننت؛ برش نمی‌خورد و فقط نور آرامی روی آن می‌لغزد */
     .gry-pennant {
       position: relative;
-      max-width: 1040px;
+      width: clamp(240px, 45%, 468px);
       margin: clamp(42px, 6vw, 72px) auto 0;
     }
 
@@ -2677,7 +2677,8 @@
     }
 
     .gry-stone {
-      margin-top: 22px;
+      width: clamp(240px, 45%, 522px);
+      margin: 22px auto 0;
     }
 
 
@@ -2731,22 +2732,55 @@
     .gry-snitch {
       position: sticky;
       top: 118px;
+      justify-self: center;
+      width: 30%;
     }
 
-    .gry-snitch img {
+    .gry-snitch__stage {
+      position: relative;
+      display: block;
+    }
+
+    .gry-snitch__burst {
+      position: absolute;
+      z-index: 0;
+      inset: -56px;
+      width: calc(100% + 112px);
+      height: calc(100% + 112px);
+      pointer-events: none;
+    }
+
+    .gry-snitch__btn {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .gry-snitch__btn:focus-visible {
+      outline: 2px dashed var(--gry-gold);
+      outline-offset: 6px;
+      border-radius: 18px;
+    }
+
+    .gry-snitch__btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
       filter:
         drop-shadow(0 24px 30px rgba(0, 0, 0, 0.55))
         drop-shadow(0 0 30px rgba(232, 202, 130, 0.28));
-      animation: gry-float 7s ease-in-out infinite alternate;
-    }
-
-    @keyframes gry-float {
-      from {
-        transform: translateY(6px) rotate(-0.6deg);
-      }
-      to {
-        transform: translateY(-8px) rotate(0.8deg);
-      }
+      transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.3, 1);
+      will-change: transform;
     }
 
     /* پایان‌بندی */
@@ -2880,7 +2914,7 @@
 
       .gry-snitch {
         position: static;
-        width: min(380px, 100%);
+        width: min(114px, 30%);
         margin-inline: auto;
       }
 
@@ -3415,14 +3449,20 @@
             </div>
 
             <figure class="gry-figure gry-snitch">
-              <img
-                src="./assets/gryffindor/history/golden-snitch.webp?v=2"
-                width="620"
-                height="661"
-                loading="lazy"
-                decoding="async"
-                alt="گوی طلایی درخشان با بال‌های طلایی روی زمینه‌ی مشکی"
-              />
+              <span class="gry-snitch__stage">
+                <canvas class="gry-snitch__burst" id="snitchBurst" aria-hidden="true"></canvas>
+                <button class="gry-snitch__btn" id="snitchBtn" type="button" aria-label="گوی طلایی را بچرخان">
+                  <img
+                    src="./assets/gryffindor/history/golden-snitch.webp?v=2"
+                    width="620"
+                    height="661"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                    alt="گوی طلایی درخشان با بال‌های طلایی"
+                  />
+                </button>
+              </span>
             </figure>
           </div>
         </section>
@@ -3582,6 +3622,90 @@
           revealObserver.observe(item);
         });
       }
+    }
+
+    /* گوی طلایی: چرخش با هاور و کلیک، ترقه حداکثر هر ۷ ثانیه */
+    const snitchBtn = document.querySelector("#snitchBtn");
+    const snitchImg = snitchBtn ? snitchBtn.querySelector("img") : null;
+    const snitchCanvas = document.querySelector("#snitchBurst");
+
+    if (snitchBtn && snitchImg && snitchCanvas) {
+      let snitchRotation = 0;
+      let lastBoomAt = -10000;
+      const burstContext = snitchCanvas.getContext("2d");
+
+      function spinSnitch(turns) {
+        snitchRotation += 360 * turns;
+        snitchImg.style.transform = "rotate(" + snitchRotation + "deg)";
+      }
+
+      function firecracker() {
+        if (reducedMotion || !burstContext) return;
+        const now = performance.now();
+        if (now - lastBoomAt < 7000) return;
+        lastBoomAt = now;
+
+        const box = snitchImg.getBoundingClientRect();
+        const view = snitchCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snitchCanvas.width = Math.round(view.width * dpr);
+        snitchCanvas.height = Math.round(view.height * dpr);
+        burstContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const centerX = view.width / 2;
+        const centerY = view.height / 2;
+        const targetLength = Math.min(box.width, box.height) / 2 + 10;
+        const lineCount = 500;
+        const colors = ["#fff176", "#ffee58", "#fff59d"];
+        const rays = [];
+        for (let i = 0; i < lineCount; i++) {
+          rays.push((i / lineCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.02);
+        }
+
+        const duration = 780;
+        const startedAt = performance.now();
+
+        function drawBurst(timestamp) {
+          const progress = Math.min((timestamp - startedAt) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const length = targetLength * eased;
+
+          burstContext.clearRect(0, 0, view.width, view.height);
+          burstContext.lineWidth = 1;
+          burstContext.globalAlpha =
+            progress < 0.55 ? 1 : 1 - (progress - 0.55) / 0.45;
+
+          for (let i = 0; i < rays.length; i++) {
+            const angle = rays[i];
+            burstContext.strokeStyle = colors[i % colors.length];
+            burstContext.beginPath();
+            burstContext.moveTo(centerX, centerY);
+            burstContext.lineTo(
+              centerX + Math.cos(angle) * length,
+              centerY + Math.sin(angle) * length
+            );
+            burstContext.stroke();
+          }
+
+          if (progress < 1) {
+            window.requestAnimationFrame(drawBurst);
+          } else {
+            burstContext.clearRect(0, 0, view.width, view.height);
+            burstContext.globalAlpha = 1;
+          }
+        }
+
+        window.requestAnimationFrame(drawBurst);
+      }
+
+      if (finePointer) {
+        snitchBtn.addEventListener("mouseenter", () => spinSnitch(1));
+      }
+
+      snitchBtn.addEventListener("click", () => {
+        spinSnitch(2);
+        firecracker();
+      });
     }
     </script>
 
