@@ -2741,7 +2741,7 @@
       display: block;
     }
 
-    .gry-snitch__vid {
+    .gry-snitch__fx {
       position: absolute;
       z-index: 0;
       top: 50%;
@@ -2749,19 +2749,18 @@
       width: 190%;
       max-width: none;
       height: auto;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 1 / 1;
       transform: translate(-50%, -50%);
-      object-fit: cover;
-      mix-blend-mode: screen;
       opacity: 0;
       visibility: hidden;
       transition:
         opacity 0.3s ease,
         visibility 0.3s ease;
       pointer-events: none;
+      user-select: none;
     }
 
-    .gry-snitch__vid.is-playing {
+    .gry-snitch__fx.is-playing {
       opacity: 0.8;
       visibility: visible;
     }
@@ -3461,9 +3460,7 @@
 
             <figure class="gry-figure gry-snitch">
               <span class="gry-snitch__stage">
-                <video class="gry-snitch__vid" id="snitchVid" width="1280" height="720" muted playsinline preload="metadata" aria-hidden="true">
-                  <source src="./assets/gryffindor/history/gryffindor-vid1.mp4" type="video/mp4" />
-                </video>
+                <img class="gry-snitch__fx" id="snitchFx" data-src="./assets/gryffindor/history/gryffindor-vid1.webp" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="400" height="400" alt="" aria-hidden="true" draggable="false" />
                 <button class="gry-snitch__btn" id="snitchBtn" type="button" aria-label="گوی طلایی را بچرخان">
                   <img
                     src="./assets/gryffindor/history/golden-snitch.webp?v=2"
@@ -3637,12 +3634,12 @@
       }
     }
 
-    /* گوی طلایی: چرخش با هاور و کلیک، ویدیو حداکثر هر ۷ ثانیه */
+    /* گوی طلایی: چرخش با هاور و کلیک، انفجار حداکثر هر ۷ ثانیه */
     const snitchBtn = document.querySelector("#snitchBtn");
     const snitchImg = snitchBtn ? snitchBtn.querySelector("img") : null;
-    const snitchVideo = document.querySelector("#snitchVid");
+    const snitchFx = document.querySelector("#snitchFx");
 
-    if (snitchBtn && snitchImg && snitchVideo) {
+    if (snitchBtn && snitchImg && snitchFx) {
       let snitchRotation = 0;
       let lastPlayAt = -10000;
 
@@ -3651,29 +3648,22 @@
         snitchImg.style.transform = "rotate(" + snitchRotation + "deg)";
       }
 
-      function playSnitchVideo() {
-        if (reducedMotion || !snitchVideo) return;
+      let fxTimer = null;
+
+      function playSnitchFx() {
+        if (reducedMotion || !snitchFx) return;
         const now = performance.now();
         if (now - lastPlayAt < 7000) return;
         lastPlayAt = now;
 
-        snitchVideo.muted = true;
-        snitchVideo.currentTime = 0;
-        snitchVideo.classList.add("is-playing");
-        const playPromise = snitchVideo.play();
-        if (playPromise && playPromise.catch) {
-          playPromise.catch(() => {
-            snitchVideo.classList.remove("is-playing");
-          });
-        }
-      }
-
-      if (snitchVideo) {
-        snitchVideo.addEventListener("ended", () => {
-          snitchVideo.classList.remove("is-playing");
-          snitchVideo.pause();
-          snitchVideo.currentTime = 0;
-        });
+        snitchFx.src = snitchFx.dataset.src + "?t=" + now;
+        snitchFx.classList.add("is-playing");
+        window.clearTimeout(fxTimer);
+        fxTimer = window.setTimeout(() => {
+          snitchFx.classList.remove("is-playing");
+          snitchFx.src =
+            "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+        }, 10200);
       }
 
       if (finePointer) {
@@ -3682,7 +3672,7 @@
 
       snitchBtn.addEventListener("click", () => {
         spinSnitch(2);
-        playSnitchVideo();
+        playSnitchFx();
       });
     }
     </script>
