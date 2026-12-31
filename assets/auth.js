@@ -32,6 +32,7 @@
   };
   var RESTRICTED_HOME_HASHES = { "#library": true, "#world": true, "#houses": true };
   var AUTH_EVENT = "hogwarts:auth-changed";
+  var STAFF_ACCOUNT_VERSION = 2;
 
   /* Staff accounts are seeded with one-way password hashes, never plaintext
      passwords. The hashes use the same PBKDF2/legacy verifiers below. */
@@ -52,9 +53,9 @@
       passwordSalt: "eb16a35ffe68fa23345df3326e9fec6d",
       passwordHash: "pbkdf2$f860c75ce497613b90d2298f92a7c5d0bb2e5b642a38da7ff59aa2ca89dd9c89",
       passwordFallback: "legacy$6a4892ba:52",
-      house: "",
+      house: "gryffindor",
       role: "full",
-      adminHouse: "",
+      adminHouse: "gryffindor",
     },
     {
       username: "MinervaMcGonagall",
@@ -199,23 +200,37 @@
     if (!Array.isArray(list)) list = [];
     var changed = false;
     ADMIN_ACCOUNT_SEEDS.forEach(function (seed) {
-      var exists = list.some(function (account) {
+      var index = list.findIndex(function (account) {
         return account && String(account.username || "").toLowerCase() === seed.username.toLowerCase();
       });
-      if (!exists) {
+      if (index === -1) {
         list.push(Object.assign({}, seed, {
           profile: Object.assign({ username: seed.username, email: seed.email, name: seed.username }, seed.profile || {}),
           createdAt: "2026-01-01T00:00:00.000Z",
           adminSeed: true,
+          staffVersion: STAFF_ACCOUNT_VERSION,
         }));
+        changed = true;
+        return;
+      }
+      var account = list[index];
+      var repaired = Object.assign({}, account, {
+        house: seed.house,
+        role: seed.role,
+        adminHouse: seed.adminHouse,
+        staffVersion: STAFF_ACCOUNT_VERSION,
+      });
+      /* Keep the saved credentials, session and profile, but make staff
+         permissions canonical on every load (including older saved records). */
+      if (JSON.stringify(repaired) !== JSON.stringify(account)) {
+        list[index] = repaired;
         changed = true;
       }
     });
     if (changed) writeJSON(ACCOUNTS_KEY, list);
   }
 
-  /* Run before the first getState/readAccounts call. Existing accounts are
-     left untouched, including their credentials and house selection. */
+  /* Migrate staff records before the first getState/readAccounts call. */
   ensureAdminAccounts();
 
   function readAccounts() {
@@ -309,9 +324,16 @@
 
   function getState() {
     var house = getHouse();
-    var hasHouse = isHouse(house);
     var accounts = readAccounts();
     var account = getSessionAccount();
+    if (account && (account.role === "full" || account.role === "house")) {
+      var staffHouse = isHouse(account.adminHouse) ? account.adminHouse : (isHouse(account.house) ? account.house : "");
+      if (staffHouse && staffHouse !== house) {
+        setHouse(staffHouse);
+        house = staffHouse;
+      }
+    }
+    var hasHouse = isHouse(house);
     var hasAccounts = accounts.length > 0;
     var isLoggedIn = Boolean(account);
     var isAuthenticated = Boolean(account && hasHouse);
@@ -339,7 +361,8 @@
 
   function safeNext(value) {
     if (!value || typeof value !== "string") return "";
-    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value)) return "";
+    /* Absolute same-origin links are valid `next` targets. The URL/origin
+       checks below reject external origins and unsupported schemes. */
     try {
       var target = new URL(value, window.location.href);
       if (target.origin !== window.location.origin) return "";
@@ -369,7 +392,11 @@
 
   function getPostAuthUrl(rawNext) {
     var next = safeNext(rawNext);
-    if (!getState().hasHouse) return testUrl(next);
+    var state = getState();
+    var account = state.account;
+    var isStaff = account && (account.role === "full" || account.role === "house");
+    if (isStaff && state.hasHouse) return next || siteUrl("admin.html");
+    if (!state.hasHouse) return testUrl(next);
     return next || siteUrl("my-house.html");
   }
 
@@ -589,8 +616,9 @@
     }
     return verifyPassword(account, password).then(function (valid) {
       if (!valid) return { ok: false, message: "نام کاربری یا رمز عبور درست نیست." };
-      var house = account.role === "house" && isHouse(account.adminHouse)
-        ? account.adminHouse
+      var staffHouse = isHouse(account.adminHouse) ? account.adminHouse : (isHouse(account.house) ? account.house : "");
+      var house = (account.role === "house" || account.role === "full") && staffHouse
+        ? staffHouse
         : getHouse() || (isHouse(account.house) ? account.house : "");
       if (house) {
         setHouse(house);
@@ -690,6 +718,15 @@
     var house = getHouse();
     if (!isHouse(house)) return;
     var account = getSessionAccount();
+    if (account && (account.role === "full" || account.role === "house")) {
+      var staffHouse = isHouse(account.adminHouse) ? account.adminHouse : (isHouse(account.house) ? account.house : "");
+      if (staffHouse) {
+        if (house !== staffHouse) setHouse(staffHouse);
+        syncHubHouse(staffHouse);
+        notify();
+        return;
+      }
+    }
     var list = readAccounts();
     /* With one local account, a logged-out retake still updates that account;
        with several accounts the explicit login step chooses the account. */
@@ -844,6 +881,9 @@
     var nav = document.querySelector(".auth-nav");
     if (!nav) return;
     var state = getState();
+    var isStaff = state.account && (state.account.role === "full" || state.account.role === "house");
+    var menu = document.querySelector(".nav-glass .nav-links, .account-nav__links");
+    document.querySelectorAll("[data-staff-admin]").forEach(function (link) { link.remove(); });
     nav.textContent = "";
     if (state.isLoggedIn && state.account) {
       var user = document.createElement("span");
@@ -851,6 +891,11 @@
       user.textContent = state.account.username;
       user.title = state.account.email;
       nav.appendChild(user);
+      if (isStaff && !menu) {
+        var compactAdminLink = makeNavLink("پنل مدیریت", siteUrl("admin.html"), "auth-nav__link auth-nav__link--admin");
+        compactAdminLink.setAttribute("data-staff-admin", "");
+        nav.appendChild(compactAdminLink);
+      }
       var logoutButton = document.createElement("button");
       logoutButton.type = "button";
       logoutButton.className = "auth-nav__button";
@@ -860,6 +905,11 @@
     } else {
       nav.appendChild(makeNavLink("ورود", accountUrl("login")));
       nav.appendChild(makeNavLink("ثبت‌نام", accountUrl("register")));
+    }
+    if (isStaff && menu) {
+      var adminLink = makeNavLink("پنل مدیریت", siteUrl("admin.html"), "auth-nav__admin");
+      adminLink.setAttribute("data-staff-admin", "");
+      menu.appendChild(adminLink);
     }
   }
 

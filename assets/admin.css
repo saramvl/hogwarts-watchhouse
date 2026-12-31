@@ -14,6 +14,27 @@
   --admin-success: #8ee6b0;
 }
 
+html[data-house="gryffindor"] {
+  --admin-gold: #ff8a70;
+  --admin-gold-bright: #ffd0c4;
+  --admin-line: rgba(255, 122, 102, 0.28);
+}
+html[data-house="hufflepuff"] {
+  --admin-gold: #e8b021;
+  --admin-gold-bright: #ffe58a;
+  --admin-line: rgba(232, 176, 33, 0.28);
+}
+html[data-house="ravenclaw"] {
+  --admin-gold: #7db8ff;
+  --admin-gold-bright: #c4e0ff;
+  --admin-line: rgba(125, 184, 255, 0.28);
+}
+html[data-house="slytherin"] {
+  --admin-gold: #5fe08a;
+  --admin-gold-bright: #c0f5d2;
+  --admin-line: rgba(95, 224, 138, 0.28);
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { min-height: 100%; background: var(--admin-deep); scroll-behavior: smooth; }
@@ -257,6 +278,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .admin-report-form textarea { min-height: 65px; }
 .admin-report-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .admin-score-forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.admin-score-forms--scoped { grid-template-columns: minmax(0, 1fr); }
 .admin-score-forms .admin-card { margin-bottom: 0; }
 .admin-member-form { margin-top: 14px; }
 .admin-member-form summary { color: var(--admin-gold); cursor: pointer; font-size: 11px; }
