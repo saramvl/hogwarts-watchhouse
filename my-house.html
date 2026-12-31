@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
+  <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/auth.js"></script>
   <script>
     /* بدون گروه ثبت‌شده، ورود فقط از مسیر مراسم گروه‌بندی (آزمون کلاه) ممکن است */
     (function () {
       try {
         var h = window.localStorage.getItem("hogwartsMyHouse");
         if (["gryffindor", "hufflepuff", "ravenclaw", "slytherin"].indexOf(h) === -1) {
+          /* The shared gate explains sorting/login instead of hiding the message. */
+          if (window.HogwartsAuth && window.HogwartsAuth.isProtectedPage()) return;
           window.location.replace("./test.html");
         }
       } catch (e) {}
@@ -2992,6 +2996,9 @@
           if (changed && changesLeft > 0) changesLeft = 0;
           currentHouse = chosen;
           storeSet(HOUSE_KEY, currentHouse);
+          if (window.HogwartsAuth) {
+            try { window.HogwartsAuth.onHouseChanged(); } catch (e) { /* نادیده */ }
+          }
           storeSet(CHANGES_KEY, String(changesLeft));
           changeMode = false;
           clearPending();
@@ -3010,7 +3017,7 @@
       applyTheme(currentHouse);
       if (currentHouse) {
         showHome();
-      } else {
+      } else if (!(window.HogwartsAuth && window.HogwartsAuth.isProtectedPage())) {
         window.location.replace("./test.html");
       }
     })();

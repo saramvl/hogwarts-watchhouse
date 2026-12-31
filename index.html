@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
+  <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/auth.js"></script>
   <meta name="theme-color" content="#070a12" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
   <link rel="apple-touch-icon" href="./assets/hogwarts-crest.png" />
@@ -1809,8 +1811,8 @@
             chip.removeAttribute("hidden");
             if (cta) cta.setAttribute("hidden", "");
           }
-        } else {
-          /* بدون گروه ثبت‌شده: مسیر «گروه من» به مراسم گروه‌بندی (آزمون کلاه) می‌رود */
+        } else if (!window.HogwartsAuth) {
+          /* With auth.js loaded, restricted links open the coordinated gate. */
           document.querySelectorAll('a[href$="my-house.html"]').forEach(function (a) {
             a.setAttribute("href", "./test.html");
           });

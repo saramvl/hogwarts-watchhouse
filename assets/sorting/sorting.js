@@ -84,6 +84,27 @@ function renderQuota() {
   }
 }
 
+function getAuthEntry() {
+  const fallback = { href: "./my-house.html", label: "ورود به تالار گروه من" };
+  if (!window.HogwartsAuth) return fallback;
+  const state = window.HogwartsAuth.getState();
+  if (state.isAuthenticated) return fallback;
+  const mode = state.hasAccounts ? "login" : "register";
+  return {
+    href: `./account.html?mode=${mode}&next=${encodeURIComponent("./my-house.html")}`,
+    label: mode === "login" ? "ورود به حساب و ادامه" : "تکمیل ثبت‌نام و ادامه",
+  };
+}
+
+function syncResultEntry() {
+  const entry = getAuthEntry();
+  const link = $("resultEnter");
+  if (!link) return;
+  link.href = entry.href;
+  const label = $("resultEnterLabel");
+  if (label) label.textContent = entry.label;
+}
+
 function renderWelcome() {
   const s = getStatus();
   const status = $("welcomeStatus");
@@ -121,8 +142,9 @@ function renderWelcome() {
   if (s.hasHouse) {
     const enter = document.createElement("a");
     enter.className = "btn btn--ghost";
-    enter.href = "./my-house.html";
-    enter.textContent = "ورود به تالار گروه من";
+    const entry = getAuthEntry();
+    enter.href = entry.href;
+    enter.textContent = entry.label;
     actions.appendChild(enter);
   }
 }
@@ -353,6 +375,13 @@ function revealResult() {
     ? `این آزمون شمارهٔ ${faNum(attempt)} تو بود و ${faNum(s.freeLeft)} آزمون رایگان دیگر داری.`
     : `این آزمون شمارهٔ ${faNum(attempt)} تو بود؛ آزمون بعدی ${faPrice(s.price)} تومان هزینه دارد.`;
   $("resultNote").textContent = `${note} گروه تو به‌صورت خودکار ثبت شد.`;
+  const authState = window.HogwartsAuth ? window.HogwartsAuth.getState() : null;
+  if (authState && !authState.isAuthenticated) {
+    $("resultNote").textContent += authState.hasAccounts
+      ? " برای باز شدن کامل سایت، وارد حساب خودت شو."
+      : " برای باز شدن کامل سایت، نام کاربری، رمز عبور و ایمیل بازیابی را ثبت کن.";
+  }
+  syncResultEntry();
 
   show("result");
 }
@@ -419,6 +448,11 @@ $("resultEnter").addEventListener("click", () => {
 renderQuota();
 renderWelcome();
 show("welcome");
+
+window.addEventListener("hogwarts:auth-changed", () => {
+  syncResultEntry();
+  if (!screens.welcome.hidden) renderWelcome();
+});
 
 /* اگر با ?start=1 آمده باشد (مثلاً از my-house) مستقیم آزمون را شروع کن */
 if (new URLSearchParams(location.search).get("start") === "1") {

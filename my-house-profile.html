@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
+  <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/auth.js"></script>
   <meta name="theme-color" content="#070a12" />
   <meta name="description" content="اطلاعات کاربر | تماشاخانه‌ی هاگوارتز" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
@@ -2219,8 +2221,8 @@
 
   <script>
     /* ===== اطلاعات کاربر و دفترچه‌ی یادداشت =====
-       اطلاعات به‌صورت محلی در localStorage مرورگر ذخیره می‌شوند و با پاک‌سازی داده‌های مرورگر حذف می‌شوند؛
-       درگاه بک‌اند آینده: این کلیدها نام اسلات‌های آینده‌اند و بعداً با API (ثبت‌نام، یکتایی نام کاربری، ورود با گوگل و هم‌گام‌سازی) جایگزین می‌شوند. */
+       اطلاعات شخصی به‌صورت محلی در localStorage مرورگر ذخیره می‌شوند؛ ورود، ثبت‌نام و قفل دسترسی در assets/auth.js مدیریت می‌شود.
+       برای هم‌گام‌سازی واقعی بین دستگاه‌ها باید این درگاه با API بک‌اند جایگزین شود. */
     (function () {
       var PROFILE_KEY = "hogwartsUserProfile";
       var TAKEN_KEY = "hogwartsTakenUsernames";
@@ -2391,6 +2393,10 @@
 
       /* ---------- اطلاعات ذخیره‌شده ---------- */
       var profile = storeGetJSON(PROFILE_KEY, {});
+      if (window.HogwartsAuth && window.HogwartsAuth.isLoggedIn()) {
+        var authAccount = window.HogwartsAuth.getCurrentAccount();
+        if (authAccount && authAccount.profile) profile = Object.assign({}, profile, authAccount.profile);
+      }
 
       var usernameInput = $("usernameInput");
       var emailInput = $("emailInput");
@@ -2483,6 +2489,22 @@
 
         if (!valid) { showStatus("accountStatus", ""); return; }
 
+        if (window.HogwartsAuth && window.HogwartsAuth.isLoggedIn()) {
+          var authResult = window.HogwartsAuth.updateAccountDetails({
+            username: username,
+            email: email,
+            profile: profile
+          });
+          if (!authResult.ok) {
+            if (authResult.field === "email") setError("emailError", authResult.message);
+            else setError("usernameError", authResult.message);
+            return;
+          }
+          profile = authResult.profile || profile;
+          registerUsername(username);
+          showStatus("accountStatus", "اطلاعات حساب ذخیره و با ورود هماهنگ شد.");
+          return;
+        }
         profile.username = username;
         profile.email = email;
         storeSetJSON(PROFILE_KEY, profile);
@@ -2531,6 +2553,9 @@
         profile.phone = phone;
         profile.interests = interestsInput.value;
         profile.skills = skillsInput.value;
+        if (window.HogwartsAuth && window.HogwartsAuth.isLoggedIn()) {
+          window.HogwartsAuth.updateProfile(profile);
+        }
         storeSetJSON(PROFILE_KEY, profile);
         showStatus("personalStatus", "اطلاعات شخصی ذخیره شد.");
       });

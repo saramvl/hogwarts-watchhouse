@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
+  <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/auth.js"></script>
   <meta name="theme-color" content="#070a12" />
   <meta name="description" content="مراسم گروه‌بندی هاگوارتز — آزمون کلاه گروه‌بندی برای تعیین گروه شما" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
@@ -160,7 +162,7 @@
       <div class="result__analysis" id="resultAnalysis"></div>
       <div class="sort-actions">
         <a class="btn btn--primary" id="resultEnter" href="./my-house.html">
-          ورود به تالار گروه من
+          <span id="resultEnterLabel">ورود به تالار گروه من</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </a>
         <button type="button" class="btn btn--ghost" id="resultRetake">آزمون مجدد</button>
