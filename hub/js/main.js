@@ -14,13 +14,19 @@ const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
 
 /* ───────────────────────── اعلان‌ها ───────────────────────── */
 const toastStack = document.getElementById("hubToast");
+const escapeHtml = (value) => String(value ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
 
 function toast(message, icon = "✨", duration = 3200) {
   if (!toastStack) return;
   const el = document.createElement("div");
   el.className = "hub-toast";
   el.setAttribute("role", "status");
-  el.innerHTML = `<span class="hub-toast__icon" aria-hidden="true">${icon}</span><span>${message}</span>`;
+  el.innerHTML = `<span class="hub-toast__icon" aria-hidden="true">${escapeHtml(icon)}</span><span>${escapeHtml(message)}</span>`;
   toastStack.appendChild(el);
   while (toastStack.children.length > 3) toastStack.firstElementChild.remove();
   window.setTimeout(() => {
@@ -428,6 +434,7 @@ function boot() {
         break;
       case "storageSync":
       case "remoteSync":
+      case "adminSync":
         applyHouseTheme();
         renderStatus();
         animatePoints(store.getHousePoints());

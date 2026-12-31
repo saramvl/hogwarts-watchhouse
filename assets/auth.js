@@ -33,6 +33,61 @@
   var RESTRICTED_HOME_HASHES = { "#library": true, "#world": true, "#houses": true };
   var AUTH_EVENT = "hogwarts:auth-changed";
 
+  /* Staff accounts are seeded with one-way password hashes, never plaintext
+     passwords. The hashes use the same PBKDF2/legacy verifiers below. */
+  var ADMIN_ACCOUNT_SEEDS = [
+    {
+      username: "SeverusSnape",
+      email: "severus.snape@watchhouse.local",
+      passwordSalt: "da4b1800b219e3e5d3d0f17f1ee5e927",
+      passwordHash: "pbkdf2$d5482d2b19e3e25b146c29978fa35d172d2979e458c96e80d70d0c3f9f8fc4d1",
+      passwordFallback: "legacy$dff0bc8a:52",
+      house: "slytherin",
+      role: "house",
+      adminHouse: "slytherin",
+    },
+    {
+      username: "AlbusPercivalWulfricBrianDumbledore",
+      email: "albus.dumbledore@watchhouse.local",
+      passwordSalt: "eb16a35ffe68fa23345df3326e9fec6d",
+      passwordHash: "pbkdf2$f860c75ce497613b90d2298f92a7c5d0bb2e5b642a38da7ff59aa2ca89dd9c89",
+      passwordFallback: "legacy$6a4892ba:52",
+      house: "",
+      role: "full",
+      adminHouse: "",
+    },
+    {
+      username: "MinervaMcGonagall",
+      email: "minerva.mcgonagall@watchhouse.local",
+      passwordSalt: "afbd1db9058450bd620a992d124e69b7",
+      passwordHash: "pbkdf2$072abfa464590e95dd1198fd3b969722818e6785339b4f623051e0205bbf578b",
+      passwordFallback: "legacy$4faab5d7:49",
+      house: "gryffindor",
+      role: "house",
+      adminHouse: "gryffindor",
+    },
+    {
+      username: "FiliusFlitwick",
+      email: "filius.flitwick@watchhouse.local",
+      passwordSalt: "6eb743e416186f237e5606bdce1e0948",
+      passwordHash: "pbkdf2$bdfa8ad90fee324d32664cfba5c273e278373cb7c9a0b45f8aad0029defdd8e6",
+      passwordFallback: "legacy$5ba7fd8d:55",
+      house: "ravenclaw",
+      role: "house",
+      adminHouse: "ravenclaw",
+    },
+    {
+      username: "PomonaSprout",
+      email: "pomona.sprout@watchhouse.local",
+      passwordSalt: "6864aa1d20c45d28bb1d62a186cc70a5",
+      passwordHash: "pbkdf2$6b0b45224d21969f25104c8714ce4cf5925e3f1a64d7b39a056cfb6951c2cbbe",
+      passwordFallback: "legacy$53da46de:48",
+      house: "hufflepuff",
+      role: "house",
+      adminHouse: "hufflepuff",
+    },
+  ];
+
   function readJSON(key, fallback) {
     try {
       var raw = window.localStorage.getItem(key);
@@ -90,11 +145,14 @@
     return Boolean(PROTECTED_FILES[fileFromPath(path)]);
   }
 
-  function validateUsername(value) {
+  function validateUsername(value, allowLong) {
     var username = String(value == null ? "" : value).trim();
     if (!username) return "نام کاربری را وارد کن.";
-    if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
-      return "نام کاربری باید بین ۳ تا ۲۴ نویسه و فقط شامل A–Z، a–z، عدد و آندرلاین (_) باشد.";
+    var pattern = allowLong ? /^[A-Za-z0-9_]{3,64}$/ : /^[A-Za-z0-9_]{3,24}$/;
+    if (!pattern.test(username)) {
+      return allowLong
+        ? "نام کاربری باید بین ۳ تا ۶۴ نویسه و فقط شامل A–Z، a–z، عدد و آندرلاین (_) باشد."
+        : "نام کاربری باید بین ۳ تا ۲۴ نویسه و فقط شامل A–Z، a–z، عدد و آندرلاین (_) باشد.";
     }
     if (RESERVED_USERNAMES.indexOf(username.toLowerCase()) !== -1) {
       return "این نام کاربری رزرو شده است؛ یک نام دیگر انتخاب کن.";
@@ -123,10 +181,11 @@
   }
 
   function validAccount(account) {
+    var staffAccount = account && (account.adminSeed || account.role === "full" || account.role === "house");
     return Boolean(
       account &&
       typeof account === "object" &&
-      !validateUsername(account.username) &&
+      !validateUsername(account.username, staffAccount) &&
       !validateEmail(account.email) &&
       typeof account.passwordHash === "string" &&
       account.passwordHash &&
@@ -134,6 +193,30 @@
       account.passwordSalt
     );
   }
+
+  function ensureAdminAccounts() {
+    var list = readJSON(ACCOUNTS_KEY, []);
+    if (!Array.isArray(list)) list = [];
+    var changed = false;
+    ADMIN_ACCOUNT_SEEDS.forEach(function (seed) {
+      var exists = list.some(function (account) {
+        return account && String(account.username || "").toLowerCase() === seed.username.toLowerCase();
+      });
+      if (!exists) {
+        list.push(Object.assign({}, seed, {
+          profile: Object.assign({ username: seed.username, email: seed.email, name: seed.username }, seed.profile || {}),
+          createdAt: "2026-01-01T00:00:00.000Z",
+          adminSeed: true,
+        }));
+        changed = true;
+      }
+    });
+    if (changed) writeJSON(ACCOUNTS_KEY, list);
+  }
+
+  /* Run before the first getState/readAccounts call. Existing accounts are
+     left untouched, including their credentials and house selection. */
+  ensureAdminAccounts();
 
   function readAccounts() {
     var list = readJSON(ACCOUNTS_KEY, []);
@@ -146,7 +229,7 @@
   }
 
   function findAccount(username) {
-    var target = String(username || "").trim().toLowerCase();
+    var target = String(username || "").trim().replace(/^@/, "").toLowerCase();
     if (!target) return null;
     return readAccounts().find(function (account) {
       return String(account.username).toLowerCase() === target;
@@ -159,6 +242,8 @@
       username: account.username,
       email: account.email,
       house: isHouse(account.house) ? account.house : "",
+      role: account.role === "full" || account.role === "house" ? account.role : "",
+      adminHouse: isHouse(account.adminHouse) ? account.adminHouse : "",
       profile: cleanProfile(account.profile && typeof account.profile === "object" ? account.profile : {}),
       createdAt: account.createdAt || "",
     };
@@ -368,7 +453,7 @@
   function readTakenUsernames() {
     var list = readJSON(TAKEN_KEY, []);
     return Array.isArray(list) ? list.filter(function (item) {
-      return typeof item === "string" && !validateUsername(item);
+      return typeof item === "string" && !validateUsername(item, true);
     }) : [];
   }
 
@@ -500,7 +585,9 @@
     }
     return verifyPassword(account, password).then(function (valid) {
       if (!valid) return { ok: false, message: "نام کاربری یا رمز عبور درست نیست." };
-      var house = getHouse() || (isHouse(account.house) ? account.house : "");
+      var house = account.role === "house" && isHouse(account.adminHouse)
+        ? account.adminHouse
+        : getHouse() || (isHouse(account.house) ? account.house : "");
       if (house) {
         setHouse(house);
         account.house = house;

@@ -3,6 +3,17 @@
  * آماده اتصال به بک‌اند: متد setAdapter({ load, persist, sendChat }) را ببینید.
  */
 
+import {
+  ADMIN_STATE_KEY,
+  ADMIN_EVENT,
+  getActiveBan,
+  getConfiguredQuestDefs,
+  getCurrentIdentity,
+  getHousePoints as getAdminHousePoints,
+  getMemberScoreForIdentity,
+  syncMemberScore,
+} from "./admin-store.js";
+
 /** ریشهٔ سایت، مستقل از این‌که پوسته از کدام مسیر بارگذاری شده (hogwarts-challenge.html یا hub/) */
 export const SITE_BASE = new URL("../../", import.meta.url).href;
 export const ASSET_BASE = `${SITE_BASE}assets/`;
@@ -154,12 +165,13 @@ function detectHouse() {
 }
 
 function makeDaily(date) {
+  const questDefs = getConfiguredQuestDefs(date, QUEST_DEFS);
   return {
     date,
     spell: { guesses: [], finished: false, won: false },
     riddle: { solved: false, answer: "" },
     snitch: { found: false, location: "", attempts: 0 },
-    quests: Object.fromEntries(QUEST_DEFS.map((q) => [q.id, { progress: 0, done: false }])),
+    quests: Object.fromEntries(questDefs.map((q) => [q.id, { progress: 0, done: false }])),
     bookReadings: [],
     rewardGivenToday: false,
   };
@@ -259,7 +271,8 @@ function defaultState(house) {
 /** Keep only the current mission ids; old library/watchhouse/owl progress is not carried over. */
 function normalizeQuests(daily, reset = false) {
   const source = daily.quests && typeof daily.quests === "object" ? daily.quests : {};
-  daily.quests = Object.fromEntries(QUEST_DEFS.map((def) => {
+  const questDefs = getConfiguredQuestDefs(daily.date || todayKey(), QUEST_DEFS);
+  daily.quests = Object.fromEntries(questDefs.map((def) => {
     const current = reset ? null : source[def.id];
     const progress = current && typeof current === "object"
       ? Math.max(0, Math.min(def.target, Number(current.progress) || 0))
@@ -322,6 +335,12 @@ export function createStore() {
   const saved = readJson(STATE_KEY, null);
   const needsMigration = Boolean(saved && (Number(saved.version) || 1) < STATE_VERSION);
   let state = mergeState(saved, house);
+  const identity = getCurrentIdentity();
+  const registeredScore = getMemberScoreForIdentity(identity);
+  if (registeredScore !== null && registeredScore > Number(state.user.earnedPoints || 0)) {
+    state.user.earnedPoints = registeredScore;
+    writeJson(STATE_KEY, state);
+  }
   if (needsMigration) writeJson(STATE_KEY, state);
   let adapter = null;
   const listeners = new Set();
@@ -352,8 +371,19 @@ export function createStore() {
     return HOUSES[id] || HOUSES.gryffindor;
   }
 
+  function getBanStatus(channel) {
+    return getActiveBan(getCurrentIdentity(), channel);
+  }
+
+  function rejectBan(channel) {
+    const ban = getBanStatus(channel);
+    if (!ban) return false;
+    emit("ban", { channel, ban });
+    return true;
+  }
+
   function getHousePoints(id = getHouse()) {
-    return Math.max(0, Number(getHouseInfo(id).basePoints) || 0);
+    return Math.max(0, Number(getAdminHousePoints(id)) || 0);
   }
 
   function getAllHousePoints() {
@@ -377,7 +407,9 @@ export function createStore() {
 
   /** Personal score = the accumulated addPoints awards; house points never include it. */
   function getPersonalPoints() {
-    return Math.max(0, Number(state.user.earnedPoints) || 0);
+    const localScore = Math.max(0, Number(state.user.earnedPoints) || 0);
+    const registeredScore = getMemberScoreForIdentity(getCurrentIdentity());
+    return Math.max(localScore, registeredScore === null ? 0 : registeredScore);
   }
 
   function getDaily() {
@@ -408,6 +440,9 @@ export function createStore() {
     const delta = Math.max(0, Number(amount) || 0);
     const streakBumped = markActiveToday();
     state.user.earnedPoints = getPersonalPoints() + delta;
+    const identity = getCurrentIdentity();
+    identity.house = getHouse();
+    syncMemberScore(identity, state.user.earnedPoints, { silent: true });
     persist();
     emit("points", {
       delta,
@@ -430,17 +465,19 @@ export function createStore() {
 
   function getQuests() {
     const daily = getDaily();
+    normalizeQuests(daily);
     const quests = daily.quests && typeof daily.quests === "object" ? daily.quests : {};
-    return QUEST_DEFS.map((def) => ({
+    const questDefs = getConfiguredQuestDefs(daily.date || todayKey(), QUEST_DEFS);
+    return questDefs.map((def) => ({
       ...def,
       ...(quests[def.id] || { progress: 0, done: false }),
     }));
   }
 
   function advanceQuest(id, amount = 1, details = {}) {
-    const def = QUEST_DEFS.find((q) => q.id === id);
-    if (!def) return null;
     const daily = getDaily();
+    const def = getConfiguredQuestDefs(daily.date || todayKey(), QUEST_DEFS).find((q) => q.id === id);
+    if (!def) return null;
     daily.quests = daily.quests && typeof daily.quests === "object" ? daily.quests : {};
     const current = daily.quests[id] || { progress: 0, done: false };
     if (current.done) return current;
@@ -488,6 +525,7 @@ export function createStore() {
     const isOwnMessage = payload.mine === true
       || payload.author === state.user.name
       || (!payload.author && payload.mine !== false);
+    if (isOwnMessage && rejectBan("chat")) return null;
     const message = {
       id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       author: payload.author || state.user.name,
@@ -527,6 +565,10 @@ export function createStore() {
 
   function addScroll(payload) {
     payload = payload || {};
+    const isOwnScroll = payload.mine === true
+      || payload.author === state.user.name
+      || (!payload.author && payload.mine !== false);
+    if (isOwnScroll && rejectBan("scrolls")) return null;
     const post = {
       id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       author: payload.author || state.user.name,
@@ -550,6 +592,7 @@ export function createStore() {
   }
 
   function toggleLike(id) {
+    if (rejectBan("scrolls")) return null;
     const post = getScrolls().find((p) => p.id === id);
     if (!post) return null;
     post.liked = !post.liked;
@@ -561,6 +604,7 @@ export function createStore() {
 
   /** بازنشر با جغد: یک طومار بازنشری در ابتدای فید می‌سازد و با لغو، آن را حذف می‌کند */
   function retweet(id) {
+    if (rejectBan("scrolls")) return null;
     const post = getScrolls().find((p) => p.id === id);
     if (!post) return null;
     const targetId = post.repostOf || post.id;
@@ -591,6 +635,7 @@ export function createStore() {
   }
 
   function addReply(id, text) {
+    if (rejectBan("scrolls")) return null;
     const post = getScrolls().find((p) => p.id === id);
     const clean = String(text || "").trim();
     if (!post || !clean) return null;
@@ -618,12 +663,19 @@ export function createStore() {
     }
   }
 
-  /* هماهنگی با تب‌های دیگر مرورگر */
+  /* هماهنگی با تب‌های دیگر مرورگر و پنل مدیریت */
   if (typeof window !== "undefined") {
+    const syncAdmin = () => {
+      state = mergeState(readJson(STATE_KEY, null), detectHouse());
+      emit("adminSync", {});
+    };
+    window.addEventListener(ADMIN_EVENT, syncAdmin);
     window.addEventListener("storage", (event) => {
       if (event.key === STATE_KEY) {
         state = mergeState(readJson(STATE_KEY, null), detectHouse());
         emit("storageSync", {});
+      } else if (event.key === ADMIN_STATE_KEY) {
+        syncAdmin();
       } else if (event.key === HOUSE_KEY) {
         const next = detectHouse();
         if (next !== state.house) {
@@ -645,6 +697,7 @@ export function createStore() {
     getHouseInfo,
     getHousePoints,
     getAllHousePoints,
+    getBanStatus,
     getUser,
     getPersonalPoints,
     getDaily,

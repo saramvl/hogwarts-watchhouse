@@ -3,6 +3,7 @@
  */
 
 import { hashString, normalizeFa, todayKey } from "../store.js";
+import { getConfiguredRiddle } from "../admin-store.js";
 
 export const RIDDLES = [
   {
@@ -37,8 +38,19 @@ function cleanAnswer(value) {
 }
 
 export function dailyRiddle(date = todayKey()) {
+  const configured = getConfiguredRiddle(date);
+  if (configured) return configured;
   return RIDDLES[hashString(`riddle:${date}`) % RIDDLES.length];
 }
+
+const escapeHtml = (value) => String(value ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
+
+const faNum = (value) => Number(value || 0).toLocaleString("fa-IR");
 
 function isCorrect(answer, riddle) {
   const normalized = cleanAnswer(answer);
@@ -50,7 +62,7 @@ function isCorrect(answer, riddle) {
 }
 
 export function init({ root, store, ui }) {
-  const riddle = dailyRiddle();
+  let riddle = dailyRiddle();
   let showHint = false;
   let feedback = "";
   let feedbackOk = false;
@@ -59,6 +71,8 @@ export function init({ root, store, ui }) {
     const daily = store.getDaily();
     const solved = Boolean(daily.riddle && daily.riddle.solved);
     const savedAnswer = daily.riddle && daily.riddle.answer ? daily.riddle.answer : "";
+    const reward = Number(riddle.reward ?? 30);
+    const galleons = Number(riddle.galleons ?? 3);
 
     root.innerHTML = `
       <article class="hub-card" aria-labelledby="riddleTitle">
@@ -67,28 +81,28 @@ export function init({ root, store, ui }) {
             <span class="hub-card__icon" aria-hidden="true">🦁</span>
             <div>
               <h3 class="hub-card__title" id="riddleTitle">کشف معما</h3>
-              <p class="hub-card__sub">معمای روزانه · پاسخ درست: +۳۰ امتیاز شخصی و +۳ گالیون</p>
+              <p class="hub-card__sub">معمای روزانه · پاسخ درست: +${faNum(reward)} امتیاز شخصی و +${faNum(galleons)} گالیون</p>
             </div>
           </div>
-          <span class="hub-chip">${solved ? "حل شد ✨" : "+۳۰ امتیاز شخصی"}</span>
+          <span class="hub-chip">${solved ? "حل شد ✨" : `+${faNum(reward)} امتیاز شخصی`}</span>
         </div>
 
-        <p class="riddle__text">${riddle.q}</p>
+        <p class="riddle__text">${escapeHtml(riddle.q)}</p>
 
         ${solved ? `
           <div class="spell__result">
-            <strong>معما حل شد! 🦁</strong> پاسخ درست «${riddle.answers[0]}» بود و ۳۰ امتیاز شخصی اضافه شد.
+            <strong>معما حل شد! 🦁</strong> پاسخ درست «${escapeHtml(riddle.answers[0] || "")}» بود و ${faNum(reward)} امتیاز شخصی اضافه شد.
           </div>
         ` : `
           <form class="riddle__form" id="riddleForm" autocomplete="off">
-            <input class="hub-input" id="riddleInput" type="text" placeholder="پاسخ معما را بنویس…" value="${savedAnswer.replace(/"/g, "&quot;")}" aria-label="پاسخ معما" ${solved ? "disabled" : ""} />
+            <input class="hub-input" id="riddleInput" type="text" placeholder="پاسخ معما را بنویس…" value="${escapeHtml(savedAnswer)}" aria-label="پاسخ معما" />
             <button class="hub-btn" type="submit">ثبت پاسخ</button>
           </form>
-          ${feedback ? `<p class="riddle__feedback ${feedbackOk ? "is-ok" : "is-bad"}">${feedback}</p>` : ""}
+          ${feedback ? `<p class="riddle__feedback ${feedbackOk ? "is-ok" : "is-bad"}">${escapeHtml(feedback)}</p>` : ""}
           <button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" id="riddleHintBtn" style="margin-top:9px">
             ${showHint ? "پنهان کردن راهنمایی" : "راهنمایی معما"}
           </button>
-          ${showHint ? `<p class="riddle__hint">💡 ${riddle.hint}</p>` : ""}
+          ${showHint ? `<p class="riddle__hint">💡 ${escapeHtml(riddle.hint)}</p>` : ""}
         `}
       </article>`;
   }
@@ -107,10 +121,12 @@ export function init({ root, store, ui }) {
     }
 
     if (isCorrect(answer, riddle)) {
+      const reward = Number(riddle.reward ?? 30);
+      const galleons = Number(riddle.galleons ?? 3);
       store.updateDaily("riddle", { solved: true, answer });
-      store.addPoints(30, "کشف معما");
-      store.addGalleons(3, "کشف معما");
-      ui.toast("پاسخ درست! +۳۰ امتیاز شخصی و +۳ گالیون 🦁", "✨");
+      store.addPoints(reward, "کشف معما");
+      store.addGalleons(galleons, "کشف معما");
+      ui.toast(`پاسخ درست! +${faNum(reward)} امتیاز شخصی و +${faNum(galleons)} گالیون 🦁`, "✨");
       feedback = "";
       render();
     } else {
@@ -129,9 +145,10 @@ export function init({ root, store, ui }) {
   });
 
   store.subscribe(({ type }) => {
-    if (type === "daily" || type === "storageSync" || type === "remoteSync") render();
+    if (type === "adminSync") riddle = dailyRiddle();
+    if (["daily", "storageSync", "remoteSync", "adminSync"].includes(type)) render();
   });
 
   render();
-  return { riddle };
+  return { get riddle() { return riddle; } };
 }

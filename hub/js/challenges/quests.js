@@ -3,6 +3,7 @@
  */
 
 import { hashString, todayKey } from "../store.js";
+import { getConfiguredChallenge } from "../admin-store.js";
 
 /* Kept only for compatibility with callers of the old helper. The hunt itself
    is locked and no hunt controls are rendered. */
@@ -28,6 +29,7 @@ function renderQuests(root, store) {
   const quests = store.getQuests();
   const doneCount = quests.filter((q) => q.done).length;
   const daily = store.getDaily();
+  const challenge = getConfiguredChallenge(daily.date);
   const readings = Array.isArray(daily.bookReadings) ? daily.bookReadings : [];
   const latestReading = readings[readings.length - 1];
 
@@ -43,6 +45,7 @@ function renderQuests(root, store) {
         </div>
         <span class="hub-chip">${faNum(doneCount)}/${faNum(quests.length)} انجام شد</span>
       </div>
+      ${challenge ? `<div class="quests__challenge"><strong>${escapeHtml(challenge.title)}</strong>${challenge.description ? `<p>${escapeHtml(challenge.description)}</p>` : ""}</div>` : ""}
       <ul class="quests__list">
         ${quests.map((q) => {
           const pct = Math.round((q.progress / q.target) * 100);
@@ -68,14 +71,14 @@ function renderQuests(root, store) {
           return `
             <li class="quest ${q.done ? "is-done" : ""}" data-quest="${q.id}">
               <div class="quest__top">
-                <span class="quest__title"><span aria-hidden="true">${q.icon}</span> ${q.title}</span>
+                <span class="quest__title"><span aria-hidden="true">${escapeHtml(q.icon)}</span> ${escapeHtml(q.title)}</span>
                 <span class="quest__reward">+${faNum(q.reward)} امتیاز شخصی · ${faNum(q.galleons)} گالیون</span>
               </div>
-              <div class="quest__track" role="progressbar" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.progress}" aria-label="${q.title}">
+              <div class="quest__track" role="progressbar" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.progress}" aria-label="${escapeHtml(q.title)}">
                 <span class="quest__fill" style="width:${pct}%"></span>
               </div>
               <div class="quest__bottom">
-                <span>پیشرفت: ${faNum(q.progress)}/${faNum(q.target)} ${q.unit}</span>
+                <span>پیشرفت: ${faNum(q.progress)}/${faNum(q.target)} ${escapeHtml(q.unit)}</span>
                 ${action}
               </div>
               ${bookForm}

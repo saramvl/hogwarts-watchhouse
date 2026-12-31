@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="پنل مدیریت و نظارت تماشاخانه‌ی هاگوارتز" />
+  <title>پنل مدیریت | تماشاخانه‌ی هاگوارتز</title>
+  <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
+  <link rel="stylesheet" href="./assets/auth.css" />
+  <link rel="stylesheet" href="./assets/admin.css" />
+  <script src="./assets/auth.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="admin-body">
+  <section class="admin-login-view" id="adminLoginView" aria-labelledby="adminLoginTitle">
+    <div class="admin-login-card">
+      <div class="admin-login-brand">
+        <img src="./assets/hogwarts-crest.png" alt="نشان هاگوارتز" />
+        <span>HOGWARTS WATCHHOUSE</span>
+      </div>
+      <p class="admin-eyebrow">STAFF ONLY · دسترسی ویژه</p>
+      <h1 id="adminLoginTitle">ورود به پنل مدیریت</h1>
+      <p class="admin-login-intro">با حساب از پیش ساخته‌شدهٔ ناظران وارد شو. دسترسی هر حساب بر اساس گروه و سطح دسترسی آن تعیین می‌شود.</p>
+      <form id="adminLoginForm" class="admin-login-form" novalidate>
+        <label for="adminUsername">نام کاربری</label>
+        <input id="adminUsername" name="username" type="text" dir="ltr" autocomplete="username" maxlength="64" placeholder="SeverusSnape" required />
+        <label for="adminPassword">رمز عبور</label>
+        <input id="adminPassword" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="64" placeholder="••••••••" required />
+        <button type="submit" id="adminLoginSubmit">ورود به پنل</button>
+        <p id="adminLoginStatus" class="admin-form-status" role="alert" aria-live="polite"></p>
+      </form>
+      <div class="admin-login-links">
+        <a href="./account.html?mode=login">ورود حساب کاربری عادی</a>
+        <a href="./index.html">بازگشت به سایت</a>
+      </div>
+      <p class="admin-login-note">این پنل در نسخهٔ استاتیک با ذخیرهٔ محلی مرورگر کار می‌کند؛ برای مدیریت واقعی چندکاربره به بک‌اند امن نیاز است.</p>
+    </div>
+  </section>
+
+  <div class="admin-app" id="adminAppView" hidden>
+    <header class="admin-topbar">
+      <a class="admin-brand" href="./index.html" aria-label="بازگشت به صفحهٔ اصلی هاگوارتز">
+        <img src="./assets/hogwarts-crest.png" alt="" />
+        <span>
+          <small>HOGWARTS WATCHHOUSE</small>
+          <strong>پنل مدیریت</strong>
+        </span>
+      </a>
+      <div class="admin-topbar__account">
+        <span class="admin-role-badge" id="adminRoleBadge"></span>
+        <span class="admin-username" id="adminUsernameLabel" dir="ltr"></span>
+        <button type="button" class="admin-button admin-button--ghost" id="adminLogout">خروج</button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <nav id="adminNav" aria-label="بخش‌های پنل مدیریت"></nav>
+        <div class="admin-sidebar-note">
+          <span aria-hidden="true">🦉</span>
+          <p>هر تغییر در این نسخهٔ استاتیک در ذخیرهٔ همین مرورگر ثبت می‌شود.</p>
+        </div>
+      </aside>
+      <main class="admin-content" id="adminContent" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="admin-toast-stack" id="adminToastStack" aria-live="polite" aria-atomic="false"></div>
+  <noscript><p class="admin-noscript">برای استفاده از پنل مدیریت، جاوااسکریپت مرورگر را فعال کن.</p></noscript>
+  <script type="module" src="./assets/admin.js"></script>
+</body>
+</html>
