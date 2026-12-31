@@ -567,9 +567,9 @@ $("adminLoginForm").addEventListener("submit", async (event) => {
 });
 
 $("adminLogout").addEventListener("click", () => {
-  if (auth) auth.logout();
-  try { window.history.replaceState({}, "", window.location.pathname); } catch { /* file preview */ }
-  showLogin("از حساب مدیریت خارج شدی.");
+  /* Leaving the staff panel must not end the member's account session.
+     The shared navigation logout remains the explicit full-logout action. */
+  window.location.assign(auth ? auth.siteUrl("index.html") : "./index.html");
 });
 
 window.addEventListener("hogwarts:auth-changed", () => {
