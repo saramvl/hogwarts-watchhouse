@@ -1,5 +1,5 @@
 /**
- * riddle.js — معمای روزانه ابوالهول (+۳۰ امتیاز)
+ * riddle.js — کشف معما (+۳۰ امتیاز شخصی)
  */
 
 import { hashString, normalizeFa, todayKey } from "../store.js";
@@ -66,18 +66,18 @@ export function init({ root, store, ui }) {
           <div class="hub-card__title-group">
             <span class="hub-card__icon" aria-hidden="true">🦁</span>
             <div>
-              <h3 class="hub-card__title" id="riddleTitle">معمای ابوالهول</h3>
-              <p class="hub-card__sub">معمای روزانه · پاسخ درست: +۳۰ امتیاز و +۳ گالیون</p>
+              <h3 class="hub-card__title" id="riddleTitle">کشف معما</h3>
+              <p class="hub-card__sub">معمای روزانه · پاسخ درست: +۳۰ امتیاز شخصی و +۳ گالیون</p>
             </div>
           </div>
-          <span class="hub-chip">${solved ? "حل شد ✨" : "+۳۰ امتیاز"}</span>
+          <span class="hub-chip">${solved ? "حل شد ✨" : "+۳۰ امتیاز شخصی"}</span>
         </div>
 
         <p class="riddle__text">${riddle.q}</p>
 
         ${solved ? `
           <div class="spell__result">
-            <strong>ابوالهول لبخند زد! 🦁</strong> پاسخ درست «${riddle.answers[0]}» بود و ۳۰ امتیاز به جام گروهت اضافه شد.
+            <strong>معما حل شد! 🦁</strong> پاسخ درست «${riddle.answers[0]}» بود و ۳۰ امتیاز شخصی اضافه شد.
           </div>
         ` : `
           <form class="riddle__form" id="riddleForm" autocomplete="off">
@@ -86,7 +86,7 @@ export function init({ root, store, ui }) {
           </form>
           ${feedback ? `<p class="riddle__feedback ${feedbackOk ? "is-ok" : "is-bad"}">${feedback}</p>` : ""}
           <button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" id="riddleHintBtn" style="margin-top:9px">
-            ${showHint ? "پنهان کردن راهنمایی" : "راهنمایی ابوالهول"}
+            ${showHint ? "پنهان کردن راهنمایی" : "راهنمایی معما"}
           </button>
           ${showHint ? `<p class="riddle__hint">💡 ${riddle.hint}</p>` : ""}
         `}
@@ -100,7 +100,7 @@ export function init({ root, store, ui }) {
     if (!input) return;
     const answer = input.value.trim();
     if (!answer) {
-      feedback = "ابوالهول هنوز منتظر است؛ پاسخی بنویس.";
+      feedback = "هنوز منتظر پاسخ هستی؛ پاسخی بنویس.";
       feedbackOk = false;
       render();
       return;
@@ -108,14 +108,14 @@ export function init({ root, store, ui }) {
 
     if (isCorrect(answer, riddle)) {
       store.updateDaily("riddle", { solved: true, answer });
-      store.addPoints(30, "معمای ابوالهول");
-      store.addGalleons(3, "معمای ابوالهول");
-      ui.toast("پاسخ درست! +۳۰ امتیاز و +۳ گالیون 🦁", "✨");
+      store.addPoints(30, "کشف معما");
+      store.addGalleons(3, "کشف معما");
+      ui.toast("پاسخ درست! +۳۰ امتیاز شخصی و +۳ گالیون 🦁", "✨");
       feedback = "";
       render();
     } else {
       store.updateDaily("riddle", { answer });
-      feedback = "ابوالهول سر تکان داد… دوباره تلاش کن.";
+      feedback = "پاسخ هنوز درست نیست؛ دوباره تلاش کن.";
       feedbackOk = false;
       render();
     }

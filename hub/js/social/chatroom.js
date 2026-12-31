@@ -17,12 +17,12 @@ const CHANNELS = [
 /* پاسخ‌های نمونه برای نمایش زنده‌بودن چت (جایگزین آن پاسخ سرور می‌شود) */
 const AUTO_REPLIES = {
   global: [
-    { author: "هرمیون گرنجر", house: "ravenclaw", text: "موافقم! راستی معمای ابوالهول امروز را حل کردی؟" },
+    { author: "هرمیون گرنجر", house: "ravenclaw", text: "موافقم! راستی کشف معما امروز را حل کردی؟" },
     { author: "سدریک دیگوری", house: "hufflepuff", text: "خوش آمدی به تالار بزرگ 🌟" },
   ],
   house: [
     { text: "شجاعت یعنی همین پیام‌ها! به‌پیش برای جام 🏆" },
-    { text: "امروز اسنیچ را پیدا می‌کنیم، مطمئنم." },
+    { text: "امروز مأموریت‌های روزانه را با هم تمام می‌کنیم!" },
   ],
   private: [
     { text: "پیامت رسید 🦉 بعد از کلاس معجون‌سازی جواب کامل می‌دهم!" },
@@ -180,8 +180,15 @@ export function init({ root, store, ui }) {
     const sentPeer = peer;
     store.addChatMessage(sentChannel, { text, mine: true, peer: sentPeer });
     draft = "";
-    store.advanceQuest("owl", 1);
     simulateReply(sentChannel, sentPeer);
+    render();
+    root.querySelector("#chatInput")?.focus({ preventScroll: true });
+  });
+
+  window.addEventListener("hub:open-chat", (event) => {
+    const next = event.detail && event.detail.channel;
+    if (!CHANNELS.some((item) => item.id === next)) return;
+    channel = next;
     render();
     root.querySelector("#chatInput")?.focus({ preventScroll: true });
   });

@@ -43,11 +43,13 @@ function applyHouseTheme() {
 }
 
 /* ───────────────────────── تعریف نماها ───────────────────────── */
+const LOCKED_VIEWS = new Set(["spelldle", "snitch"]);
+
 const VIEWS = {
   spelldle: { module: "./challenges/spelldle.js", roots: { root: "spelldle-root" } },
   riddle: { module: "./challenges/riddle.js", roots: { root: "riddle-root" } },
   snitch: { module: "./challenges/quests.js", roots: { root: "quests-root", snitchRoot: "snitch-root" } },
-  quests: { module: "./challenges/quests.js", roots: { root: "quests-root", snitchRoot: "snitch-root" } },
+  quests: { module: "./challenges/quests.js", roots: { root: "quests-root" } },
   chat: { module: "./social/chatroom.js", roots: { root: "chatroom-root" } },
   scrolls: { module: "./social/scrolls.js", roots: { root: "scrolls-root" } },
 };
@@ -55,32 +57,22 @@ const VIEWS = {
 /* کارت‌های داشبورد؛ summary از وضعیت زندهٔ store ساخته می‌شود */
 const LAUNCHERS = [
   {
-    view: "spelldle", icon: "🪄", title: "حدس طلسم روز", desc: "وردل فارسی با واژه‌های دنیای هاگوارتز؛ ۵ حرف و ۶ شانس.",
-    summary() {
-      const s = store.getDaily().spell || {};
-      const n = (s.guesses || []).length;
-      if (s.finished) return { text: s.won ? `حل شد در ${faNum(n)} شانس` : "امروز تمام شد", done: s.won, pct: 100 };
-      return { text: n ? `${faNum(n)} از ۶ شانس` : "شروع نشده · +۲۵ امتیاز", done: false, pct: Math.round((n / 6) * 100) };
-    },
+    view: "spelldle", icon: "🪄", title: "حدس طلسم روز", locked: true,
+    summary() { return { text: "به زودی", done: false, pct: null }; },
   },
   {
-    view: "riddle", icon: "🦁", title: "معمای ابوالهول", desc: "معمای متنی روزانه؛ پاسخ درست ۳۰ امتیاز برای گروهت می‌آورد.",
+    view: "riddle", icon: "🦁", title: "کشف معما", desc: "معمای متنی روزانه؛ پاسخ درست ۳۰ امتیاز شخصی برایت می‌آورد.",
     summary() {
       const r = store.getDaily().riddle || {};
-      return r.solved ? { text: "حل شد ✓", done: true, pct: 100 } : { text: "منتظر پاسخ · +۳۰ امتیاز", done: false, pct: 0 };
+      return r.solved ? { text: "حل شد ✓", done: true, pct: 100 } : { text: "منتظر پاسخ · +۳۰ امتیاز شخصی", done: false, pct: 0 };
     },
   },
   {
-    view: "snitch", icon: "🏆", title: "شکار اسنیچ طلایی", desc: "اسنیچ امروز در کتابخانه یا تماشاخانه پنهان شده؛ پیدایش کن.",
-    summary() {
-      const s = store.getDaily().snitch || {};
-      if (s.found) return { text: "اسنیچ شکار شد ✓", done: true, pct: 100 };
-      const checked = (s.checked || []).length;
-      return { text: checked ? `${faNum(checked)} مکان جستجو شد` : "هنوز پنهان است · +۵۰ امتیاز", done: false, pct: checked * 50 };
-    },
+    view: "snitch", icon: "🏆", title: "شکار اسنیچ طلایی", locked: true,
+    summary() { return { text: "به زودی", done: false, pct: null }; },
   },
   {
-    view: "quests", icon: "✨", title: "مأموریت‌های روزانه", desc: "کتابخانه، تماشاخانه و جغد؛ هر مأموریت امتیاز و گالیون دارد.",
+    view: "quests", icon: "✨", title: "مأموریت‌های روزانه", desc: "توییت، کتاب و تالار بزرگ؛ هر مأموریت امتیاز شخصی و گالیون دارد.",
     summary() {
       const q = store.getQuests();
       const done = q.filter((x) => x.done).length;
@@ -173,6 +165,8 @@ function renderStatus() {
   const all = store.getAllHousePoints().sort((a, b) => b.points - a.points);
   const max = Math.max(...all.map((h) => h.points), 1);
   const leader = all[0];
+  const personalPoints = store.getPersonalPoints();
+  const allZero = all.every((h) => h.points === 0);
 
   statusEl.innerHTML = `
     <div class="hub-status__panel">
@@ -184,6 +178,11 @@ function renderStatus() {
           <div class="hub-identity__hello">${house.trait}</div>
         </div>
         <div class="hub-identity__stats">
+          <span class="hub-stat hub-stat--personal" title="امتیاز شخصی برای رقابت درون ${house.fa}">
+            <span class="hub-stat__icon" aria-hidden="true">⭐</span>
+            <span class="hub-stat__value" id="personalPointsValue">${faNum(personalPoints)}</span>
+            <span class="hub-stat__label">امتیاز شخصی</span>
+          </span>
           <span class="hub-stat" title="رگه روزانه">
             <span class="hub-stat__icon" aria-hidden="true">🔥</span>
             <span class="hub-stat__value">${faNum(user.streak)}</span>
@@ -201,7 +200,7 @@ function renderStatus() {
     <div class="hub-status__panel hub-cup" aria-label="جام گروه‌های هاگوارتز">
       <div class="hub-cup__head">
         <h2 class="hub-cup__title">🏆 جام گروه‌های هاگوارتز</h2>
-        <span class="hub-chip hub-chip--muted">صدرنشین: ${leader.fa}</span>
+        <span class="hub-chip hub-chip--muted">${allZero ? "شروع از صفر" : `صدرنشین: ${leader.fa}`}</span>
       </div>
       <div class="hub-cup__rows">
         ${all.map((h) => `
@@ -224,6 +223,18 @@ function renderLauncher() {
   if (!launcherEl) return;
   launcherEl.innerHTML = LAUNCHERS.map((item) => {
     const s = item.summary();
+    if (item.locked) {
+      return `
+        <a class="hub-launch hub-launch--locked" href="#${item.view}" data-go="${item.view}" role="listitem" aria-label="${item.title} — ${s.text}">
+          <div class="hub-launch__top">
+            <span class="hub-launch__icon" aria-hidden="true">${item.icon}</span>
+            <span class="hub-launch__state">${s.text}</span>
+          </div>
+          <div class="hub-launch__text">
+            <h3 class="hub-launch__title">${item.title}</h3>
+          </div>
+        </a>`;
+    }
     return `
       <a class="hub-launch" href="#${item.view}" data-go="${item.view}" role="listitem" aria-label="${item.title}">
         <div class="hub-launch__top">
@@ -254,12 +265,20 @@ function viewFromHash() {
   return viewEls.some((v) => v.dataset.view === name) ? name : "home";
 }
 
+function renderLockedView(name) {
+  const section = viewEls.find((v) => v.dataset.view === name);
+  if (!section) return;
+  ensureViewShell(section);
+  const body = section.querySelector(".hub-view__body");
+  if (body) body.innerHTML = '<div class="hub-locked" role="status"><span>به زودی</span></div>';
+}
+
 function ensureViewShell(section) {
   if (section.dataset.ready) return;
   const { view, title, icon, sub, width } = section.dataset;
   const def = VIEWS[view];
   const slots = def ? Object.values(def.roots) : [];
-  /* هر نما فقط اسلات‌های خودش را می‌سازد؛ برای quests/snitch یک ماژول مشترک دو اسلات دارد */
+  /* Each view gets only its own slots; locked views still get a lightweight shell. */
   const ownSlots = view === "snitch" ? ["snitch-root"] : view === "quests" ? ["quests-root"] : slots;
   section.innerHTML = `
     <header class="hub-view__head">
@@ -281,11 +300,15 @@ function ensureViewShell(section) {
 }
 
 async function loadModuleFor(view) {
+  if (LOCKED_VIEWS.has(view)) {
+    renderLockedView(view);
+    return;
+  }
   const def = VIEWS[view];
   if (!def) return;
   if (loadedModules.has(def.module)) return loadedModules.get(def.module);
 
-  /* ماژول مشترک quests/snitch به هر دو اسلات نیاز دارد؛ پوستهٔ همهٔ نماها سبک است و یک‌جا ساخته می‌شود */
+  /* Build lightweight shells for the views before initializing this module. */
   viewEls.filter((v) => v.dataset.view !== "home").forEach(ensureViewShell);
 
   const roots = Object.fromEntries(Object.entries(def.roots).map(([key, id]) => [key, document.getElementById(id)]));
@@ -324,6 +347,7 @@ function applyView(name, { scroll = true } = {}) {
   if (back) back.setAttribute("aria-label", name === "home" ? "بازگشت به صفحه قبلی" : "بازگشت به داشبورد");
 
   if (name === "home") renderLauncher();
+  else if (LOCKED_VIEWS.has(name)) renderLockedView(name);
   else loadModuleFor(name);
 
   if (scroll) window.scrollTo({ top: 0, behavior: reduceMotion || isMobile() ? "auto" : "smooth" });
@@ -358,8 +382,14 @@ function setupRouting() {
 const ui = {
   toast,
   navigate,
-  openSocial(tab = "scrolls") {
-    navigate(tab === "chat" ? "chat" : "scrolls");
+  openSocial(tab = "scrolls", channel = "") {
+    const view = tab === "chat" ? "chat" : "scrolls";
+    navigate(view);
+    if (view === "chat" && channel) {
+      loadModuleFor("chat").then(() => {
+        window.dispatchEvent(new CustomEvent("hub:open-chat", { detail: { channel } }));
+      });
+    }
   },
 };
 
@@ -410,7 +440,9 @@ function boot() {
 
   /* پیش‌بارگذاری آرام ماژول‌ها در زمان بیکاری تا ورود به صفحه‌ها فوری باشد */
   const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));
-  idle(() => Object.keys(VIEWS).forEach((v) => loadModuleFor(v)));
+  idle(() => Object.keys(VIEWS)
+    .filter((v) => !LOCKED_VIEWS.has(v))
+    .forEach((v) => loadModuleFor(v)));
 }
 
 boot();
