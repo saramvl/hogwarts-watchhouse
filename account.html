@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="ورود و ثبت‌نام در تماشاخانه‌ی هاگوارتز" />
+  <title>ورود و ثبت‌نام | تماشاخانه‌ی هاگوارتز</title>
+  <script src="./assets/house-reset.js"></script>
+  <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/auth.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="account-body">
+  <header class="account-nav" aria-label="ناوبری حساب کاربری">
+    <a class="account-nav__brand" href="./index.html" aria-label="هاگوارتز، صفحهٔ اصلی">
+      <img src="./assets/hogwarts-crest.png" alt="" />
+      <span>HOGWARTS</span>
+    </a>
+    <nav class="account-nav__links" aria-label="صفحه‌های عمومی">
+      <a href="./index.html">خانه</a>
+      <a href="./watchhouse.html">تماشاخانه</a>
+      <a href="./test.html">گروه‌بندی</a>
+    </nav>
+  </header>
+
+  <main class="account-shell">
+    <section class="account-card" aria-labelledby="accountTitle">
+      <p class="account-eyebrow">HOGWARTS WATCHHOUSE</p>
+      <h1 class="account-title" id="accountTitle">ورود به هاگوارتز</h1>
+      <p class="account-intro" id="accountIntro">با نام کاربری و رمز عبورت وارد شو تا همهٔ بخش‌های سایت برایت باز شود.</p>
+      <div class="account-house-note" id="accountHouseNote" hidden></div>
+
+      <div class="account-tabs" id="accountTabs" role="tablist" aria-label="ورود یا ثبت‌نام">
+        <button class="account-tab is-active" id="loginTab" type="button" role="tab" aria-selected="true" aria-controls="loginPanel" data-mode="login">ورود</button>
+        <button class="account-tab" id="registerTab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel" data-mode="register">ثبت‌نام</button>
+      </div>
+
+      <div id="loginPanel" role="tabpanel" aria-labelledby="loginTab">
+        <form class="account-form" id="loginForm" novalidate>
+          <div class="account-field">
+            <label for="loginUsername">نام کاربری</label>
+            <input id="loginUsername" name="username" type="text" dir="ltr" autocomplete="username" inputmode="text" maxlength="24" placeholder="harry_potter_7" required />
+            <p class="account-field__hint">حروف انگلیسی، عدد و آندرلاین (_)</p>
+            <p class="account-field__error" id="loginUsernameError" role="alert" hidden></p>
+          </div>
+          <div class="account-field">
+            <label for="loginPassword">رمز عبور</label>
+            <input id="loginPassword" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="64" placeholder="••••••••" required />
+            <p class="account-field__error" id="loginPasswordError" role="alert" hidden></p>
+          </div>
+          <button class="account-submit" id="loginSubmit" type="submit">ورود و باز کردن سایت</button>
+          <p class="account-form-status" id="loginStatus" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div id="registerPanel" role="tabpanel" aria-labelledby="registerTab" hidden>
+        <form class="account-form" id="registerForm" novalidate>
+          <div class="account-field">
+            <label for="registerUsername">نام کاربری</label>
+            <input id="registerUsername" name="username" type="text" dir="ltr" autocomplete="username" inputmode="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="harry_potter_7" required />
+            <p class="account-field__hint">بین ۳ تا ۲۴ نویسه؛ فقط A–Z، a–z، عدد و آندرلاین (_)</p>
+            <p class="account-field__error" id="registerUsernameError" role="alert" hidden></p>
+          </div>
+          <div class="account-field">
+            <label for="registerPassword">رمز عبور</label>
+            <input id="registerPassword" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" maxlength="64" pattern="[A-Za-z0-9@$]+" placeholder="••••••••" required />
+            <p class="account-field__hint">حداقل ۸ نویسه؛ فقط حروف انگلیسی، عدد، @ و $</p>
+            <p class="account-field__error" id="registerPasswordError" role="alert" hidden></p>
+          </div>
+          <div class="account-field">
+            <label for="registerPasswordConfirm">تکرار رمز عبور</label>
+            <input id="registerPasswordConfirm" name="passwordConfirm" type="password" dir="ltr" autocomplete="new-password" maxlength="64" placeholder="••••••••" required />
+            <p class="account-field__error" id="registerPasswordConfirmError" role="alert" hidden></p>
+          </div>
+          <div class="account-field">
+            <label for="registerEmail">ایمیل بازیابی (بک‌آپ)</label>
+            <input id="registerEmail" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+            <p class="account-field__hint">این ایمیل برای بازیابی اطلاعات حساب نگه داشته می‌شود.</p>
+            <p class="account-field__error" id="registerEmailError" role="alert" hidden></p>
+          </div>
+          <button class="account-submit" id="registerSubmit" type="submit">ساختن حساب و ادامه</button>
+          <p class="account-form-status" id="registerStatus" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="account-session" id="accountSession" hidden>
+        <div class="account-session__avatar" aria-hidden="true">🛡️</div>
+        <h2 id="accountSessionName">حساب تو فعال است</h2>
+        <p id="accountSessionText">همهٔ بخش‌های سایت برای این حساب باز است.</p>
+        <div class="account-session__actions">
+          <a class="account-button account-button--primary" id="accountContinue" href="./my-house.html">ادامه و ورود به گروه من</a>
+          <button class="account-button" type="button" data-auth-logout>خروج از حساب</button>
+        </div>
+      </div>
+
+      <p class="account-local-note">در این نسخهٔ استاتیک، اطلاعات حساب در ذخیرهٔ محلی همین مرورگر نگه‌داری می‌شود؛ برای هم‌گام‌سازی و امنیت بین دستگاه‌ها به بک‌اند نیاز است.</p>
+    </section>
+
+    <aside class="account-help" aria-labelledby="accountHelpTitle">
+      <h2 id="accountHelpTitle">قبل از ورود به تالار</h2>
+      <p>اگر هنوز گروهت را انتخاب نکرده‌ای، اول <a href="./test.html">آزمون گروه‌بندی</a> را انجام بده. بعد از آزمون، برای باز شدن کامل سایت باید نام کاربری، رمز عبور و ایمیل بازیابی را ثبت کنی.</p>
+      <p>بعد از خروج، فقط خانه و تماشاخانه باز می‌مانند؛ برای بقیهٔ بخش‌ها دوباره باید گروه‌بندی و ورود انجام شود.</p>
+      <p><a href="./watchhouse.html">ادامه در تماشاخانه</a> یا <a href="./index.html">بازگشت به خانه</a></p>
+    </aside>
+  </main>
+
+  <script src="./assets/account.js"></script>
+</body>
+</html>

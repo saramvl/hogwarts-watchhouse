@@ -167,6 +167,13 @@ export function recordResult(result) {
       }
     }
   } catch { /* نادیده */ }
+
+  /* Keep the shared login/registration gate in sync with the new house. */
+  try {
+    if (window.HogwartsAuth && typeof window.HogwartsAuth.onHouseChanged === "function") {
+      window.HogwartsAuth.onHouseChanged();
+    }
+  } catch { /* Auth UI must never prevent the sorting result from appearing. */ }
   return attempts;
 }
 
