@@ -16,6 +16,13 @@
   />
 
   <style>
+    /* فونت هری‌پاتر برای نام لاتین گروه‌ها */
+    @font-face {
+      font-family: "Harry P";
+      src: url("./assets/HARRYP__.TTF") format("truetype");
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
       --night: #070a12;
@@ -1038,26 +1045,31 @@
     :root {
       --house-main: #e8ca82;
       --house-glow: #ffe9a8;
+      --house-ink: #1c3565;
     }
 
     html[data-house="gryffindor"] {
       --house-main: #c62f3b;
       --house-glow: #ff7a66;
+      --house-ink: #6d1420;
     }
 
     html[data-house="hufflepuff"] {
       --house-main: #e8b021;
       --house-glow: #ffd94d;
+      --house-ink: #7a5200;
     }
 
     html[data-house="ravenclaw"] {
       --house-main: #3a7bd5;
       --house-glow: #7db8ff;
+      --house-ink: #173f66;
     }
 
     html[data-house="slytherin"] {
       --house-main: #2e9e5b;
       --house-glow: #5fe08a;
+      --house-ink: #0c4a26;
     }
 
     .nav-crescent__base {
@@ -1076,6 +1088,94 @@
     }
 
   
+    /* دکمه‌ی آیکون و نام گروه در هیرو؛ جایگزین «گروه من» پس از انتخاب گروه و لینک به دانشکده‌ها */
+    .hero__actions [hidden] {
+      display: none !important;
+    }
+
+    .hero-house-btn {
+      display: inline-flex;
+      min-height: 51px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 6px 18px 6px 10px;
+      border: 2px solid var(--house-main);
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(250, 252, 255, 0.97),
+        rgba(203, 213, 230, 0.94)
+      );
+      color: var(--house-ink);
+      text-decoration: none;
+      box-shadow:
+        0 0 18px color-mix(in srgb, var(--house-main) 55%, transparent),
+        0 0 42px color-mix(in srgb, var(--house-main) 28%, transparent),
+        0 12px 26px -12px rgba(0, 0, 0, 0.65);
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        background 180ms ease;
+    }
+
+    .hero-house-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #ffffff, rgba(218, 226, 240, 0.97));
+      box-shadow:
+        0 0 24px color-mix(in srgb, var(--house-main) 78%, transparent),
+        0 0 54px color-mix(in srgb, var(--house-main) 42%, transparent),
+        0 16px 30px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-house-btn:focus-visible {
+      outline: 2px solid var(--house-glow);
+      outline-offset: 3px;
+    }
+
+    .hero-house-btn__icon {
+      display: block;
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    .hero-house-btn__name {
+      direction: ltr;
+      font-family: "Harry P", "Cinzel", Georgia, serif;
+      font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 620px) {
+      .hero-house-btn {
+        align-self: center;
+        width: auto;
+        min-height: 48px;
+      }
+
+      .hero-house-btn__icon {
+        height: 34px;
+      }
+
+      .hero-house-btn__name {
+        font-size: clamp(1rem, 4.6vw, 1.15rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-house-btn {
+        transition: none;
+      }
+
+      .hero-house-btn:hover {
+        transform: none;
+      }
+    }
+
     /* تم نوبار بر اساس گروه کاربر: بدنه‌ی شیشه‌ای، حاشیه، هاله‌ی نور، لینک فعال و دکمه‌ی CTA */
     html[data-house] .nav-glass {
       border-color: var(--house-main);
@@ -1522,8 +1622,25 @@
               </svg>
             </a>
 
-            <a class="button-secondary" href="./my-house.html">
+            <a class="button-secondary" id="heroHouseCta" href="./my-house.html">
               گروه من
+            </a>
+
+            <a
+              class="hero-house-btn"
+              id="heroHouseBtn"
+              href="./my-house.html"
+              aria-label="دانشکده‌ها"
+              hidden
+            >
+              <img
+                class="hero-house-btn__icon"
+                src="./assets/gryffindor/house-button.webp"
+                alt=""
+                decoding="async"
+                onerror="this.remove()"
+              />
+              <span class="hero-house-btn__name" dir="ltr">GRYFFINDOR</span>
             </a>
           </div>
         </div>
@@ -1692,10 +1809,32 @@
     (function () {
       var KEY = "hogwartsMyHouse";
       var knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      var HOUSE_BUTTONS = {
+        gryffindor: { name: "GRYFFINDOR", fa: "گریفیندور", icon: "./assets/gryffindor/house-button.webp" },
+        hufflepuff: { name: "HUFFLEPUFF", fa: "هافلپاف", icon: "./assets/hufflepuff/house-button.webp" },
+        ravenclaw: { name: "RAVENCLAW", fa: "ریونکلاو", icon: "./assets/ravenclaw/house-button.webp" },
+        slytherin: { name: "SLYTHERIN", fa: "اسلیترین", icon: "./assets/slytherin/house-button.webp" },
+      };
+
       try {
         var house = window.localStorage.getItem(KEY);
         if (knownHouses.indexOf(house) !== -1) {
           document.documentElement.dataset.house = house;
+
+          /* پس از انتخاب گروه، دکمه‌ی «گروه من» در هیرو با آیکون و نام گروه جایگزین می‌شود */
+          var info = HOUSE_BUTTONS[house];
+          var chip = document.getElementById("heroHouseBtn");
+          var cta = document.getElementById("heroHouseCta");
+          if (info && chip) {
+            var chipIcon = chip.querySelector(".hero-house-btn__icon");
+            var chipName = chip.querySelector(".hero-house-btn__name");
+            if (chipIcon) chipIcon.src = info.icon;
+            if (chipName) chipName.textContent = info.name;
+            chip.href = "./my-house.html?house=" + house;
+            chip.setAttribute("aria-label", "دانشکده‌ها — گروه " + info.fa);
+            chip.removeAttribute("hidden");
+            if (cta) cta.setAttribute("hidden", "");
+          }
         }
       } catch (error) {
         /* ذخیره‌ی محلی در دسترس نیست */
