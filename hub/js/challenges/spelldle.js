@@ -234,6 +234,9 @@ export function init({ root, store, ui }) {
 
   document.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    /* فقط وقتی صفحهٔ حدس طلسم باز است به کیبورد فیزیکی واکنش بده */
+    const section = root.closest("[data-view]");
+    if (section && (section.hidden || !section.classList.contains("is-active"))) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
 

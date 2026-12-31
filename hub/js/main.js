@@ -1,7 +1,8 @@
 /**
  * main.js — نقطه ورود داشبورد چالش‌ها و تعاملات
  * مسئولیت‌ها: همگام‌سازی تم دانشکده، نوبار (بازگشت/شمارنده امتیاز)، نوار وضعیت و جام گروه‌ها،
- * تب‌های موبایل و تعاملات، و بارگذاری پویای ماژول‌ها (dynamic import).
+ * مسیریابی نماها (داشبورد ↔ صفحهٔ اختصاصی هر بخش با hash)، کارت‌های لانچر با خلاصهٔ زنده،
+ * و بارگذاری پویای ماژول‌ها فقط هنگام اولین ورود به هر صفحه.
  */
 
 import { createStore, HOUSES, SITE_BASE } from "./store.js";
@@ -9,6 +10,7 @@ import { createStore, HOUSES, SITE_BASE } from "./store.js";
 const store = createStore();
 const faNum = (n) => Math.round(Number(n) || 0).toLocaleString("fa-IR");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
 
 /* ───────────────────────── اعلان‌ها ───────────────────────── */
 const toastStack = document.getElementById("hubToast");
@@ -40,21 +42,90 @@ function applyHouseTheme() {
   if (meta) meta.setAttribute("content", house.main);
 }
 
+/* ───────────────────────── تعریف نماها ───────────────────────── */
+const VIEWS = {
+  spelldle: { module: "./challenges/spelldle.js", roots: { root: "spelldle-root" } },
+  riddle: { module: "./challenges/riddle.js", roots: { root: "riddle-root" } },
+  snitch: { module: "./challenges/quests.js", roots: { root: "quests-root", snitchRoot: "snitch-root" } },
+  quests: { module: "./challenges/quests.js", roots: { root: "quests-root", snitchRoot: "snitch-root" } },
+  chat: { module: "./social/chatroom.js", roots: { root: "chatroom-root" } },
+  scrolls: { module: "./social/scrolls.js", roots: { root: "scrolls-root" } },
+};
+
+/* کارت‌های داشبورد؛ summary از وضعیت زندهٔ store ساخته می‌شود */
+const LAUNCHERS = [
+  {
+    view: "spelldle", icon: "🪄", title: "حدس طلسم روز", desc: "وردل فارسی با واژه‌های دنیای هاگوارتز؛ ۵ حرف و ۶ شانس.",
+    summary() {
+      const s = store.getDaily().spell || {};
+      const n = (s.guesses || []).length;
+      if (s.finished) return { text: s.won ? `حل شد در ${faNum(n)} شانس` : "امروز تمام شد", done: s.won, pct: 100 };
+      return { text: n ? `${faNum(n)} از ۶ شانس` : "شروع نشده · +۲۵ امتیاز", done: false, pct: Math.round((n / 6) * 100) };
+    },
+  },
+  {
+    view: "riddle", icon: "🦁", title: "معمای ابوالهول", desc: "معمای متنی روزانه؛ پاسخ درست ۳۰ امتیاز برای گروهت می‌آورد.",
+    summary() {
+      const r = store.getDaily().riddle || {};
+      return r.solved ? { text: "حل شد ✓", done: true, pct: 100 } : { text: "منتظر پاسخ · +۳۰ امتیاز", done: false, pct: 0 };
+    },
+  },
+  {
+    view: "snitch", icon: "🏆", title: "شکار اسنیچ طلایی", desc: "اسنیچ امروز در کتابخانه یا تماشاخانه پنهان شده؛ پیدایش کن.",
+    summary() {
+      const s = store.getDaily().snitch || {};
+      if (s.found) return { text: "اسنیچ شکار شد ✓", done: true, pct: 100 };
+      const checked = (s.checked || []).length;
+      return { text: checked ? `${faNum(checked)} مکان جستجو شد` : "هنوز پنهان است · +۵۰ امتیاز", done: false, pct: checked * 50 };
+    },
+  },
+  {
+    view: "quests", icon: "✨", title: "مأموریت‌های روزانه", desc: "کتابخانه، تماشاخانه و جغد؛ هر مأموریت امتیاز و گالیون دارد.",
+    summary() {
+      const q = store.getQuests();
+      const done = q.filter((x) => x.done).length;
+      const pct = Math.round((q.reduce((a, x) => a + x.progress / x.target, 0) / q.length) * 100);
+      return { text: `${faNum(done)} از ${faNum(q.length)} مأموریت`, done: done === q.length, pct };
+    },
+  },
+  {
+    view: "chat", icon: "🦉", title: "پیام‌رسان جغد", desc: "تالار بزرگ، هم‌گروهی‌ها و گفت‌وگوی خصوصی با دوستانت.",
+    summary() {
+      const n = store.getChat("global").length + store.getChat("house").length;
+      return { text: `${faNum(n)} پیام فعال`, done: false, pct: null };
+    },
+  },
+  {
+    view: "scrolls", icon: "📜", title: "طومار جادویی", desc: "توییت کوتاه بنویس، لوموس بزن، با جغد بازنشر کن.",
+    summary() {
+      const n = store.getScrolls().length;
+      return { text: `${faNum(n)} طومار در فید`, done: false, pct: null };
+    },
+  },
+];
+
 /* ───────────────────────── نوبار ───────────────────────── */
+function goHomeSite() {
+  window.location.href = `${SITE_BASE}index.html`;
+}
+
 function setupBackButton() {
   const back = document.getElementById("hubBack");
   if (!back) return;
   back.addEventListener("click", () => {
-    const sameOrigin = document.referrer && (() => {
-      try { return new URL(document.referrer).origin === window.location.origin; } catch { return false; }
+    if (currentView !== "home") {
+      navigate("home");
+      return;
+    }
+    const sameOrigin = (() => {
+      try { return document.referrer && new URL(document.referrer).origin === window.location.origin; } catch { return false; }
     })();
     if (window.history.length > 1 && sameOrigin) {
-      /* اگر مرورگر صفحه‌ای برای بازگشت نداشت، به خانه برو */
-      const fallback = window.setTimeout(() => { window.location.href = `${SITE_BASE}index.html`; }, 900);
+      const fallback = window.setTimeout(goHomeSite, 900);
       window.addEventListener("pagehide", () => window.clearTimeout(fallback), { once: true });
       window.history.back();
     } else {
-      window.location.href = `${SITE_BASE}index.html`;
+      goHomeSite();
     }
   });
 }
@@ -146,89 +217,159 @@ function renderStatus() {
     </div>`;
 }
 
-/* ───────────────────────── تب‌ها ───────────────────────── */
-const MOBILE_KEY = "hogwartsHubMobileTab";
-const columns = Array.from(document.querySelectorAll(".hub-column[data-panel]"));
-const mobileButtons = Array.from(document.querySelectorAll("[data-mobile-tab]"));
+/* ───────────────────────── کارت‌های داشبورد ───────────────────────── */
+const launcherEl = document.getElementById("hubLauncher");
 
-function setMobileTab(name, { scroll = true } = {}) {
-  columns.forEach((col) => col.classList.toggle("is-mobile-active", col.dataset.panel === name));
-  mobileButtons.forEach((btn) => {
-    const active = btn.dataset.mobileTab === name;
-    btn.classList.toggle("is-active", active);
-    if (active) btn.setAttribute("aria-current", "page");
-    else btn.removeAttribute("aria-current");
+function renderLauncher() {
+  if (!launcherEl) return;
+  launcherEl.innerHTML = LAUNCHERS.map((item) => {
+    const s = item.summary();
+    return `
+      <a class="hub-launch" href="#${item.view}" data-go="${item.view}" role="listitem" aria-label="${item.title}">
+        <div class="hub-launch__top">
+          <span class="hub-launch__icon" aria-hidden="true">${item.icon}</span>
+          <span class="hub-launch__state ${s.done ? "is-done" : ""}">${s.text}</span>
+        </div>
+        <div class="hub-launch__text">
+          <h3 class="hub-launch__title">${item.title}</h3>
+          <p class="hub-launch__desc">${item.desc}</p>
+        </div>
+        <div class="hub-launch__foot">
+          <span class="hub-launch__state ${s.done ? "is-done" : ""}">${s.text}</span>
+          <span class="hub-launch__go">ورود <span aria-hidden="true">←</span></span>
+        </div>
+        ${s.pct === null ? "" : `<div class="hub-launch__bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, s.pct))}%"></span></div>`}
+      </a>`;
+  }).join("");
+}
+
+/* ───────────────────────── مسیریابی نماها ───────────────────────── */
+const viewEls = Array.from(document.querySelectorAll(".hub-view[data-view]"));
+const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+const loadedModules = new Map();
+let currentView = "home";
+
+function viewFromHash() {
+  const name = (window.location.hash || "").replace(/^#\/?/, "");
+  return viewEls.some((v) => v.dataset.view === name) ? name : "home";
+}
+
+function ensureViewShell(section) {
+  if (section.dataset.ready) return;
+  const { view, title, icon, sub, width } = section.dataset;
+  const def = VIEWS[view];
+  const slots = def ? Object.values(def.roots) : [];
+  /* هر نما فقط اسلات‌های خودش را می‌سازد؛ برای quests/snitch یک ماژول مشترک دو اسلات دارد */
+  const ownSlots = view === "snitch" ? ["snitch-root"] : view === "quests" ? ["quests-root"] : slots;
+  section.innerHTML = `
+    <header class="hub-view__head">
+      <button type="button" class="hub-view__back" data-go="home" aria-label="بازگشت به داشبورد" title="بازگشت به داشبورد">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M9.5 5.5 4 11l5.5 5.5M4.5 11H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <span class="hub-view__icon" aria-hidden="true">${icon || ""}</span>
+      <div class="hub-view__titles">
+        <h2 class="hub-view__title">${title || ""}</h2>
+        <p class="hub-view__sub">${sub || ""}</p>
+      </div>
+    </header>
+    <div class="hub-view__body hub-view__body--${width || "narrow"}">
+      ${ownSlots.map((id) => `<div class="hub-card-slot" id="${id}"><div class="hub-loading">در حال آماده‌سازی…</div></div>`).join("")}
+    </div>`;
+  section.dataset.ready = "1";
+}
+
+async function loadModuleFor(view) {
+  const def = VIEWS[view];
+  if (!def) return;
+  if (loadedModules.has(def.module)) return loadedModules.get(def.module);
+
+  /* ماژول مشترک quests/snitch به هر دو اسلات نیاز دارد؛ پوستهٔ همهٔ نماها سبک است و یک‌جا ساخته می‌شود */
+  viewEls.filter((v) => v.dataset.view !== "home").forEach(ensureViewShell);
+
+  const roots = Object.fromEntries(Object.entries(def.roots).map(([key, id]) => [key, document.getElementById(id)]));
+  const promise = import(def.module)
+    .then((mod) => mod.init({ ...roots, store, ui }))
+    .catch((error) => {
+      console.error(`[hub] بارگذاری ${def.module} ناموفق بود`, error);
+      Object.values(roots).forEach((el) => {
+        if (el) el.innerHTML = `<div class="hub-loading">این بخش بارگذاری نشد؛ صفحه را دوباره باز کنید.</div>`;
+      });
+    });
+  loadedModules.set(def.module, promise);
+  return promise;
+}
+
+function applyView(name, { scroll = true } = {}) {
+  currentView = name;
+  viewEls.forEach((section) => {
+    const active = section.dataset.view === name;
+    if (active && name !== "home") ensureViewShell(section);
+    section.hidden = !active;
+    section.classList.toggle("is-active", active);
   });
-  try { window.sessionStorage.setItem(MOBILE_KEY, name); } catch { /* نادیده */ }
-  if (scroll && window.matchMedia("(max-width: 900px)").matches) {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  if (statusEl) statusEl.hidden = name !== "home";
+  navLinks.forEach((link) => {
+    const active = link.dataset.nav === name;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  document.title = name === "home"
+    ? "چالش هاگوارتز | تماشاخانه‌ی هاگوارتز"
+    : `${viewEls.find((v) => v.dataset.view === name)?.dataset.title || ""} | چالش هاگوارتز`;
+
+  const back = document.getElementById("hubBack");
+  if (back) back.setAttribute("aria-label", name === "home" ? "بازگشت به صفحه قبلی" : "بازگشت به داشبورد");
+
+  if (name === "home") renderLauncher();
+  else loadModuleFor(name);
+
+  if (scroll) window.scrollTo({ top: 0, behavior: reduceMotion || isMobile() ? "auto" : "smooth" });
+}
+
+function navigate(name) {
+  const target = name === "home" ? "" : `#${name}`;
+  if (window.location.hash === target || (name === "home" && !window.location.hash)) {
+    applyView(name);
+    return;
   }
+  if (name === "home" && window.history.state && window.history.state.hubFrom === "home") {
+    window.history.back(); /* hashchange نما را اعمال می‌کند */
+    return;
+  }
+  window.history.pushState({ hubFrom: currentView }, "", target || window.location.pathname + window.location.search);
+  applyView(name);
 }
 
-function setupMobileTabs() {
-  let initial = "challenges";
-  try { initial = window.sessionStorage.getItem(MOBILE_KEY) || initial; } catch { /* نادیده */ }
-  if (!columns.some((c) => c.dataset.panel === initial)) initial = "challenges";
-  setMobileTab(initial, { scroll: false });
-  mobileButtons.forEach((btn) => btn.addEventListener("click", () => setMobileTab(btn.dataset.mobileTab)));
-}
-
-const socialTabs = Array.from(document.querySelectorAll("[data-social]"));
-const socialPanes = { chat: document.getElementById("socialChatPane"), scrolls: document.getElementById("socialScrollsPane") };
-
-function setSocialTab(name) {
-  socialTabs.forEach((btn) => {
-    const active = btn.dataset.social === name;
-    btn.classList.toggle("is-active", active);
-    btn.setAttribute("aria-selected", String(active));
+function setupRouting() {
+  window.addEventListener("hashchange", () => applyView(viewFromHash()));
+  document.addEventListener("click", (event) => {
+    const go = event.target.closest("[data-go], [data-nav]");
+    if (!go) return;
+    event.preventDefault();
+    navigate(go.dataset.go || go.dataset.nav);
   });
-  Object.entries(socialPanes).forEach(([key, pane]) => {
-    if (pane) pane.hidden = key !== name;
-  });
-}
-
-function setupSocialTabs() {
-  socialTabs.forEach((btn) => btn.addEventListener("click", () => setSocialTab(btn.dataset.social)));
+  applyView(viewFromHash(), { scroll: false });
 }
 
 /** رابط مشترک برای ماژول‌ها */
 const ui = {
   toast,
+  navigate,
   openSocial(tab = "scrolls") {
-    setSocialTab(tab);
-    setMobileTab("social");
+    navigate(tab === "chat" ? "chat" : "scrolls");
   },
 };
-
-/* ───────────────────────── بارگذاری پویای ماژول‌ها ───────────────────────── */
-const MODULES = [
-  { path: "./challenges/spelldle.js", roots: { root: "spelldle-root" } },
-  { path: "./challenges/riddle.js", roots: { root: "riddle-root" } },
-  { path: "./challenges/quests.js", roots: { root: "quests-root", snitchRoot: "snitch-root" } },
-  { path: "./social/chatroom.js", roots: { root: "chatroom-root" } },
-  { path: "./social/scrolls.js", roots: { root: "scrolls-root" } },
-];
-
-async function loadModule(def) {
-  const roots = Object.fromEntries(Object.entries(def.roots).map(([key, id]) => [key, document.getElementById(id)]));
-  if (!roots.root) return;
-  try {
-    const mod = await import(def.path);
-    mod.init({ ...roots, store, ui });
-  } catch (error) {
-    console.error(`[hub] بارگذاری ${def.path} ناموفق بود`, error);
-    roots.root.innerHTML = `<div class="hub-loading">این بخش بارگذاری نشد؛ صفحه را دوباره باز کنید.</div>`;
-  }
-}
 
 /* ───────────────────────── راه‌اندازی ───────────────────────── */
 function boot() {
   applyHouseTheme();
   setupBackButton();
-  setupMobileTabs();
-  setupSocialTabs();
   renderStatus();
   animatePoints(store.getHousePoints(), { instant: true });
+  setupRouting();
 
   /* شمارش اولیه از صفر برای حس زنده‌بودن */
   if (!reduceMotion) {
@@ -264,12 +405,15 @@ function boot() {
       default:
         break;
     }
+    if (currentView === "home") renderLauncher();
   });
 
-  MODULES.forEach(loadModule);
+  /* پیش‌بارگذاری آرام ماژول‌ها در زمان بیکاری تا ورود به صفحه‌ها فوری باشد */
+  const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));
+  idle(() => Object.keys(VIEWS).forEach((v) => loadModuleFor(v)));
 }
 
 boot();
 
 /* دسترسی برای اشکال‌زدایی و اتصال بک‌اند: window.HogwartsHub.store.setAdapter({...}) */
-window.HogwartsHub = { store, ui, HOUSES };
+window.HogwartsHub = { store, ui, HOUSES, navigate };

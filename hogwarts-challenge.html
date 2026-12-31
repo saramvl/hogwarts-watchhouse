@@ -72,77 +72,46 @@
     </div>
   </header>
 
-  <main class="hub-shell">
-    <!-- نوار وضعیت کاربر + جام گروه‌ها -->
+  <main class="hub-shell" id="hubShell">
+    <!-- نوار وضعیت کاربر + جام گروه‌ها (فقط در نمای داشبورد) -->
     <section class="hub-status" id="hubStatus" aria-label="وضعیت کاربر و جام گروه‌ها"></section>
 
-    <!-- چیدمان سه‌ستونه دسکتاپ / تب‌های موبایل -->
-    <div class="hub-grid" id="hubGrid">
-      <section class="hub-column" data-panel="challenges" id="panel-challenges" aria-label="چالش‌های روز">
-        <div class="hub-column__head">
-          <span class="hub-column__eyebrow">آزمون‌های روزانه</span>
-          <h2 class="hub-column__title">چالش‌ها</h2>
-        </div>
-        <div class="hub-card-slot" id="spelldle-root" data-module="spelldle">
-          <div class="hub-loading">طلسم‌ها در حال آماده‌سازی‌اند…</div>
-        </div>
-        <div class="hub-card-slot" id="riddle-root" data-module="riddle">
-          <div class="hub-loading">معمای ابوالهول در راه است…</div>
-        </div>
-      </section>
+    <!-- نمای داشبورد: کارت‌های ورود به هر بخش -->
+    <section class="hub-view is-active" id="view-home" data-view="home" aria-label="داشبورد چالش‌ها و تعاملات">
+      <div class="hub-launcher" id="hubLauncher" role="list"></div>
+    </section>
 
-      <section class="hub-column" data-panel="quests" id="panel-quests" aria-label="مأموریت‌ها و شکار اسنیچ">
-        <div class="hub-column__head">
-          <span class="hub-column__eyebrow">وظایف و شکار</span>
-          <h2 class="hub-column__title">مأموریت‌ها</h2>
-        </div>
-        <div class="hub-card-slot" id="snitch-root" data-module="snitch">
-          <div class="hub-loading">رد بال اسنیچ را دنبال می‌کنیم…</div>
-        </div>
-        <div class="hub-card-slot" id="quests-root" data-module="quests">
-          <div class="hub-loading">فهرست مأموریت‌ها بارگذاری می‌شود…</div>
-        </div>
-      </section>
-
-      <section class="hub-column" data-panel="social" id="panel-social" aria-label="تعاملات و پیام‌رسان جغد">
-        <div class="hub-segment" role="tablist" aria-label="انتخاب بخش تعاملات">
-          <button class="hub-segment__btn is-active" id="socialTabChat" type="button" role="tab" aria-selected="true" aria-controls="socialChatPane" data-social="chat">
-            <span aria-hidden="true">🦉</span> چت جغد
-          </button>
-          <button class="hub-segment__btn" id="socialTabScrolls" type="button" role="tab" aria-selected="false" aria-controls="socialScrollsPane" data-social="scrolls">
-            <span aria-hidden="true">📜</span> طومار جادویی
-          </button>
-        </div>
-
-        <div class="hub-social-pane" id="socialChatPane" role="tabpanel" aria-labelledby="socialTabChat">
-          <div class="hub-card-slot" id="chatroom-root" data-module="chatroom">
-            <div class="hub-loading">جغدها در حال پرواز…</div>
-          </div>
-        </div>
-
-        <div class="hub-social-pane" id="socialScrollsPane" role="tabpanel" aria-labelledby="socialTabScrolls" hidden>
-          <div class="hub-card-slot" id="scrolls-root" data-module="scrolls">
-            <div class="hub-loading">طومارها در حال باز شدن…</div>
-          </div>
-        </div>
-      </section>
-    </div>
+    <!-- نماهای اختصاصی هر بخش (ماژول‌ها هنگام اولین ورود بارگذاری می‌شوند) -->
+    <section class="hub-view" data-view="spelldle" data-title="حدس طلسم روز" data-icon="🪄" data-sub="وردل فارسی · ۵ حرف · ۶ شانس" data-width="narrow" hidden></section>
+    <section class="hub-view" data-view="riddle" data-title="معمای ابوالهول" data-icon="🦁" data-sub="معمای روزانه · +۳۰ امتیاز" data-width="narrow" hidden></section>
+    <section class="hub-view" data-view="snitch" data-title="شکار اسنیچ طلایی" data-icon="🏆" data-sub="اسنیچ امروز کجا پنهان شده؟" data-width="narrow" hidden></section>
+    <section class="hub-view" data-view="quests" data-title="مأموریت‌های روزانه" data-icon="✨" data-sub="کتابخانه، تماشاخانه و جغد" data-width="narrow" hidden></section>
+    <section class="hub-view" data-view="chat" data-title="پیام‌رسان جغد" data-icon="🦉" data-sub="تالار بزرگ · هم‌گروهی‌ها · خصوصی" data-width="wide" hidden></section>
+    <section class="hub-view" data-view="scrolls" data-title="طومار جادویی" data-icon="📜" data-sub="توییت، لوموس، بازنشر با جغد" data-width="wide" hidden></section>
   </main>
 
-  <!-- تب‌های موبایل -->
-  <nav class="hub-mobile-tabs" aria-label="تب‌های داشبورد">
-    <button class="hub-mobile-tabs__btn is-active" type="button" data-mobile-tab="challenges" aria-current="page">
+  <!-- نوار پایین موبایل: دسترسی سریع -->
+  <nav class="hub-mobile-tabs" aria-label="دسترسی سریع">
+    <a class="hub-mobile-tabs__btn is-active" href="#home" data-nav="home" aria-current="page">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">🏰</span>
+      <span>داشبورد</span>
+    </a>
+    <a class="hub-mobile-tabs__btn" href="#spelldle" data-nav="spelldle">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">🪄</span>
+      <span>طلسم</span>
+    </a>
+    <a class="hub-mobile-tabs__btn" href="#quests" data-nav="quests">
       <span class="hub-mobile-tabs__icon" aria-hidden="true">✨</span>
-      <span>چالش‌ها</span>
-    </button>
-    <button class="hub-mobile-tabs__btn" type="button" data-mobile-tab="quests">
-      <span class="hub-mobile-tabs__icon" aria-hidden="true">🪶</span>
-      <span>مأموریت‌ها</span>
-    </button>
-    <button class="hub-mobile-tabs__btn" type="button" data-mobile-tab="social">
+      <span>مأموریت</span>
+    </a>
+    <a class="hub-mobile-tabs__btn" href="#chat" data-nav="chat">
       <span class="hub-mobile-tabs__icon" aria-hidden="true">🦉</span>
-      <span>تعاملات</span>
-    </button>
+      <span>چت</span>
+    </a>
+    <a class="hub-mobile-tabs__btn" href="#scrolls" data-nav="scrolls">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">📜</span>
+      <span>طومار</span>
+    </a>
   </nav>
 
   <div class="hub-toast-stack" id="hubToast" aria-live="polite" aria-atomic="false"></div>
