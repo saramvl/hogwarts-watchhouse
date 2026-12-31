@@ -1039,47 +1039,7 @@
   
     /* تماشاخانه: سینمای آنلاین */
     .cinema-main {
-      padding: 136px 0 96px;
-    }
-
-    .cinema__heading {
-      width: min(1320px, 84%);
-      margin-inline: auto;
-      margin-bottom: 34px;
-      text-align: center;
-    }
-
-    .cinema__title {
-      margin: 0 0 10px;
-      color: #f3f2ee;
-      font-size: clamp(2rem, 4.5vw, 3.2rem);
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .cinema__subtitle {
-      max-width: 560px;
-      margin: 0 auto;
-      color: var(--muted);
-      line-height: 2;
-      animation: click-hint-fade 10s linear forwards;
-    }
-
-    @keyframes click-hint-fade {
-      0%,
-      30% {
-        opacity: 1;
-      }
-      35% {
-        opacity: 0;
-      }
-      40%,
-      90% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-      }
+      padding: 102px 0 96px;
     }
 
     .screen-wrap {
@@ -1354,11 +1314,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .cinema__subtitle {
-        animation: none;
-        opacity: 1;
-      }
-
       .curtain__spark {
         display: none;
       }
@@ -1366,12 +1321,7 @@
 
     @media (max-width: 620px) {
       .cinema-main {
-        padding: 118px 0 70px;
-      }
-
-      .cinema__heading {
-        width: 88%;
-        margin-bottom: 24px;
+        padding: 92px 0 70px;
       }
 
       .screen-wrap {
@@ -1717,13 +1667,6 @@
   </header>
 
   <main class="cinema-main">
-    <div class="cinema__heading">
-      <h1 class="cinema__title">سینمای هاگوارتز</h1>
-      <p class="cinema__subtitle">
-        روی پرده کلیک کن
-      </p>
-    </div>
-
     <div class="screen-wrap">
       <!-- محل ویدیوها برای بک‌اند: اسلات اصلی نمایش فیلم #cinema-screen و پلیر #watchhouse-player -->
       <div class="screen" id="cinema-screen" data-video-slot="main-screen">
