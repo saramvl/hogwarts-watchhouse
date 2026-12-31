@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
+  <script src="./assets/house-reset.js"></script>
   <meta name="theme-color" content="#070a12" />
   <meta name="description" content="داشبورد چالش‌ها و تعاملات هاگوارتز — حدس طلسم، معمای ابوالهول، شکار اسنیچ، چت جغد و طومار جادویی" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
@@ -27,7 +29,12 @@
       try {
         var house = new URLSearchParams(window.location.search).get("house") || "";
         if (known.indexOf(house) === -1) house = window.localStorage.getItem(KEY) || "";
-        if (known.indexOf(house) !== -1) document.documentElement.dataset.house = house;
+        if (known.indexOf(house) !== -1) {
+          document.documentElement.dataset.house = house;
+        } else {
+          /* بدون انتخاب گروه، داشبورد معنا ندارد: ابتدا گروهت را انتخاب کن */
+          window.location.replace("./my-house.html");
+        }
       } catch (error) {
         /* ذخیره محلی در دسترس نیست */
       }

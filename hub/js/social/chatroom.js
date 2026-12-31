@@ -63,8 +63,8 @@ export function init({ root, store, ui }) {
       return `<p class="hub-empty">هنوز پیامی اینجا نیست؛ اولین جغد را تو بفرست 🦉</p>`;
     }
     return messages.map((m) => `
-      <div class="chat__msg ${m.mine ? "is-mine" : ""}">
-        <span class="chat__avatar" ${avatarStyle(m.house)} aria-hidden="true">${initials(m.author)}</span>
+      <div class="chat__msg ${m.mine ? "is-mine" : ""}" ${avatarStyle(m.house)} data-house="${escapeHtml(m.house || "")}">
+        <span class="chat__avatar" aria-hidden="true">${initials(m.author)}</span>
         <div class="chat__bubble">
           <div class="chat__meta">
             <span class="chat__name">${escapeHtml(m.author)}</span>
@@ -108,8 +108,8 @@ export function init({ root, store, ui }) {
         ${channel === "private" ? `
           <div class="chat__contacts" role="tablist" aria-label="مخاطبان">
             ${PEERS.map((p) => `
-              <button type="button" role="tab" class="chat__contact ${p.id === peer ? "is-active" : ""}" aria-selected="${p.id === peer}" data-peer="${p.id}">
-                <span class="chat__avatar chat__avatar--sm" ${avatarStyle(p.house)} aria-hidden="true">${initials(p.name)}</span>
+              <button type="button" role="tab" class="chat__contact ${p.id === peer ? "is-active" : ""}" aria-selected="${p.id === peer}" data-peer="${p.id}" ${avatarStyle(p.house)}>
+                <span class="chat__avatar chat__avatar--sm" aria-hidden="true">${initials(p.name)}</span>
                 ${p.name}
               </button>`).join("")}
           </div>` : ""}
