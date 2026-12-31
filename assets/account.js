@@ -83,12 +83,24 @@
     $("accountSession").hidden = !loggedIn;
     if (!loggedIn) return;
 
-    $("accountSessionName").textContent = "خوش آمدی، " + state.account.username;
-    $("accountSessionText").textContent = state.hasHouse
-      ? "حساب " + state.account.username + " فعال است و همهٔ بخش‌های سایت برایت باز است."
-      : "حساب تو فعال است، اما برای باز شدن کامل سایت هنوز باید گروهت را با آزمون انتخاب کنی.";
-    $("accountContinue").href = state.hasHouse ? auth.siteUrl("my-house.html") : auth.testUrl(next);
-    $("accountContinue").textContent = state.hasHouse ? "ادامه و ورود به گروه من" : "رفتن به آزمون گروه‌بندی";
+    var account = state.account;
+    var isStaff = account.role === "full" || account.role === "house";
+    $("accountSessionName").textContent = "خوش آمدی، " + account.username;
+    $("accountSessionText").textContent = !state.hasHouse
+      ? "حساب تو فعال است، اما برای باز شدن کامل سایت هنوز باید گروهت را با آزمون انتخاب کنی."
+      : isStaff
+        ? "حساب " + account.username + " فعال است و می‌توانی از پنل مدیریت با دسترسی اختصاص‌یافته استفاده کنی."
+        : "حساب " + account.username + " فعال است و همهٔ بخش‌های سایت برایت باز است.";
+    $("accountContinue").href = !state.hasHouse
+      ? auth.testUrl(next)
+      : isStaff
+        ? auth.siteUrl("admin.html")
+        : auth.siteUrl("my-house.html");
+    $("accountContinue").textContent = !state.hasHouse
+      ? "رفتن به آزمون گروه‌بندی"
+      : isStaff
+        ? "ورود به پنل مدیریت"
+        : "ادامه و ورود به گروه من";
   }
 
   function render() {

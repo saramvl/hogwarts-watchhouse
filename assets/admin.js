@@ -147,6 +147,7 @@ function renderNav() {
 
 function showLogin(message = "") {
   account = null;
+  delete document.documentElement.dataset.house;
   appView.hidden = true;
   loginView.hidden = false;
   const status = $("adminLoginStatus");
@@ -157,6 +158,7 @@ function showLogin(message = "") {
 
 function showApp(nextAccount) {
   account = nextAccount;
+  document.documentElement.dataset.house = account.adminHouse;
   loginView.hidden = true;
   appView.hidden = false;
   $("adminUsernameLabel").textContent = account.username;
@@ -292,32 +294,33 @@ function memberOptions(members, selected = "") {
 
 function renderScores() {
   const houseIds = isFull() ? HOUSE_IDS : [account.adminHouse];
+  const canScoreMembers = isStaff(account);
   const members = visibleMembers();
   const warnings = getWarnings(isFull() ? {} : { house: account.adminHouse });
   const scoreLog = getScoreLog().filter((entry) => isFull() || entry.house === account.adminHouse).slice(0, 12);
   content.innerHTML = `
-    ${sectionHead("⭐", "امتیاز اعضا و گروه‌ها", isFull() ? "امتیازدهی به اشخاص و گروه‌ها و مشاهدهٔ سابقه" : `فقط امتیاز اعضای ${houseName(account.adminHouse)} قابل مشاهده است`)}
+    ${sectionHead("⭐", "امتیاز اعضا و گروه‌ها", isFull() ? "امتیازدهی به اشخاص و گروه‌ها و مشاهدهٔ سابقه" : `مدیریت امتیاز اعضای ${houseName(account.adminHouse)} در محدودهٔ دسترسی تو`)}
     <div class="admin-grid admin-grid--three">
       ${houseIds.map((id) => `<div class="admin-card" style="margin:0"><h3>${houseChip(id)}</h3><strong style="color:${HOUSE_COLORS[id]};font-size:25px">${faNum(getHousePoints(id))}</strong><p>امتیاز گروه</p></div>`).join("")}
     </div>
-    ${isFull() ? `<div class="admin-score-forms" style="margin-top:16px">
+    <div class="admin-score-forms${isFull() ? "" : " admin-score-forms--scoped"}" style="margin-top:16px">
       <div class="admin-card"><h3>افزودن امتیاز به عضو</h3><form class="admin-inline-form" data-form="award-member">
         <label class="admin-field"><span>عضو</span><select name="target" required ${members.length ? "" : "disabled"}>${memberOptions(members)}</select></label>
         <label class="admin-field"><span>مقدار امتیاز</span><input name="amount" type="number" min="1" max="1000000" value="10" required /></label>
         <label class="admin-field"><span>دلیل</span><input name="reason" type="text" maxlength="500" placeholder="مثلاً شرکت در چالش" required /></label>
         <button type="submit" class="admin-button" ${members.length ? "" : "disabled"}>ثبت امتیاز</button>
       </form></div>
-      <div class="admin-card"><h3>افزودن امتیاز به گروه</h3><form class="admin-inline-form" data-form="award-house">
+      ${isFull() ? `<div class="admin-card"><h3>افزودن امتیاز به گروه</h3><form class="admin-inline-form" data-form="award-house">
         <label class="admin-field"><span>گروه</span><select name="target">${houseIds.map((id) => `<option value="${id}">${escapeHtml(houseName(id))}</option>`).join("")}</select></label>
         <label class="admin-field"><span>مقدار امتیاز</span><input name="amount" type="number" min="1" max="1000000" value="10" required /></label>
         <label class="admin-field"><span>دلیل</span><input name="reason" type="text" maxlength="500" placeholder="مثلاً پیروزی در رقابت" required /></label>
         <button type="submit" class="admin-button">ثبت امتیاز گروه</button>
-      </form></div>
-    </div>` : `<div class="admin-note" style="margin-top:16px">ناظران گروه فقط می‌توانند امتیاز اعضای گروه خود را ببینند. امتیازدهی و تغییر امتیاز گروه‌ها در اختیار دسترسی کامل است.</div>`}
+      </form></div>` : ""}
+    </div>${!isFull() ? `<div class="admin-note" style="margin-top:16px">می‌توانی امتیاز اعضای گروه خود را ثبت کنی؛ تغییر امتیاز گروه‌ها و افزودن عضو فقط در اختیار دسترسی کامل است.</div>` : ""}
     <div class="admin-card" style="margin-top:16px">
       <h3>فهرست اعضا و امتیازها <span class="admin-chip admin-chip--muted">${faNum(members.length)} نفر</span></h3>
-      ${members.length ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>عضو</th><th>گروه</th><th>امتیاز</th><th>اخطارها</th>${isFull() ? "<th>عملیات</th>" : ""}</tr></thead><tbody>
-        ${members.map((member) => `<tr><td><span class="admin-table__name">${escapeHtml(member.name)}</span><br><span class="admin-table__username">${escapeHtml(member.username ? `@${member.username}` : "بدون نام کاربری")}</span></td><td>${houseChip(member.house)}</td><td><strong>${faNum(member.points)}</strong></td><td>${faNum(warnings.filter((warning) => warning.memberId === member.id).length)}</td>${isFull() ? `<td><button type="button" class="admin-button admin-button--small admin-button--ghost" data-award-member="${escapeHtml(member.id)}">افزودن امتیاز</button></td>` : ""}</tr>`).join("")}
+      ${members.length ? `<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>عضو</th><th>گروه</th><th>امتیاز</th><th>اخطارها</th>${canScoreMembers ? "<th>عملیات</th>" : ""}</tr></thead><tbody>
+        ${members.map((member) => `<tr><td><span class="admin-table__name">${escapeHtml(member.name)}</span><br><span class="admin-table__username">${escapeHtml(member.username ? `@${member.username}` : "بدون نام کاربری")}</span></td><td>${houseChip(member.house)}</td><td><strong>${faNum(member.points)}</strong></td><td>${faNum(warnings.filter((warning) => warning.memberId === member.id).length)}</td>${canScoreMembers ? `<td><button type="button" class="admin-button admin-button--small admin-button--ghost" data-award-member="${escapeHtml(member.id)}">افزودن امتیاز</button></td>` : ""}</tr>`).join("")}
       </tbody></table></div>` : '<p class="admin-empty">عضوای در این گروه ثبت نشده‌اند.</p>'}
       ${isFull() ? `<details class="admin-member-form"><summary>＋ افزودن عضو جدید</summary><form data-form="member">
         <div class="admin-field-row">
@@ -472,8 +475,12 @@ content.addEventListener("submit", (event) => {
     case "warning": handleWarning(form); break;
     case "ban": if (isFull()) handleBan(form); break;
     case "award-member": {
-      if (!isFull()) return;
-      const result = adjustMemberPoints(field(form, "target"), field(form, "amount"), { actor: actor(), reason: field(form, "reason") });
+      const target = field(form, "target");
+      if (!visibleMembers().some((member) => member.id === target)) {
+        toast("عضو انتخاب‌شده در محدودهٔ دسترسی تو نیست.", "error");
+        return;
+      }
+      const result = adjustMemberPoints(target, field(form, "amount"), { actor: actor(), reason: field(form, "reason") });
       if (resultMessage(result, "امتیاز عضو ثبت شد.")) { syncHubScore(result.member); renderScores(); }
       break;
     }
