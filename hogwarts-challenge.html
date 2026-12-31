@@ -167,20 +167,21 @@
       flex: 0 0 auto;
       align-items: center;
       gap: 9px;
-      min-width: 164px;
+      min-width: 0;
     }
 
     .brand__mark {
       position: relative;
       display: grid;
-      width: 36px;
-      height: 39px;
+      width: 54px;
+      height: 54px;
       flex: 0 0 auto;
       place-items: center;
     }
 
     .brand__fallback,
-    .brand__image {
+    .brand__image,
+    .brand__video {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -188,7 +189,8 @@
       object-fit: contain;
     }
 
-    .brand__image {
+    .brand__image,
+    .brand__video {
       filter: drop-shadow(0 2px 9px rgba(232, 202, 130, 0.18));
     }
 
@@ -468,8 +470,8 @@
       }
 
       .brand__mark {
-        width: 33px;
-        height: 36px;
+        width: 46px;
+        height: 46px;
       }
 
       .brand__name {
@@ -550,7 +552,8 @@
         inset 0 1px 0 color-mix(in srgb, var(--house-glow) 18%, transparent);
     }
 
-    html[data-house] .brand__image {
+    html[data-house] .brand__image,
+    html[data-house] .brand__video {
       filter: drop-shadow(0 2px 9px color-mix(in srgb, var(--house-glow) 45%, transparent));
     }
 
@@ -690,42 +693,19 @@
       <div class="nav-glass" id="nav-glass">
         <a class="brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
           <span class="brand__mark" aria-hidden="true">
-            <!-- نشان ساده‌ی جایگزین، اگر فایل لوگو بارگذاری نشود -->
-            <svg class="brand__fallback" viewBox="0 0 64 72" fill="none">
-              <defs>
-                <clipPath id="crest-shield">
-                  <path d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z" />
-                </clipPath>
-              </defs>
-              <g clip-path="url(#crest-shield)">
-                <rect x="7" y="4" width="25" height="30" fill="#672431" />
-                <rect x="32" y="4" width="25" height="30" fill="#173e32" />
-                <rect x="7" y="34" width="25" height="34" fill="#242a34" />
-                <rect x="32" y="34" width="25" height="34" fill="#17304b" />
-              </g>
-              <path
-                d="M32 4 57 13v21c0 15-10 26-25 34C17 60 7 49 7 34V13L32 4Z"
-                stroke="#d8bc77"
-                stroke-width="2"
-              />
-              <path d="M32 8v57M10 34h44" stroke="#d8bc77" stroke-width="1.2" />
-              <path d="M24 23v25m16-25v25M24 35.5h16" stroke="#f2dfad" stroke-width="3" />
-            </svg>
-
-            <img
-              class="brand__image"
-              src="./assets/hogwarts-crest.png"
-              width="192"
-              height="192"
-              decoding="async"
-              alt=""
-              onerror="this.remove()"
-            />
-          </span>
-
-          <span class="brand__copy">
-            <span class="brand__name">HOGWARTS</span>
-            <span class="brand__subtitle">آکادمی علوم جادویی</span>
+            <video
+              class="brand__video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="./assets/logo-vid-poster.webp"
+              aria-hidden="true"
+              tabindex="-1"
+            >
+              <source src="./assets/logo-vid.webm" type="video/webm" />
+            </video>
           </span>
         </a>
 
