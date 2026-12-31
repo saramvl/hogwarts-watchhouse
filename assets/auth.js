@@ -444,6 +444,10 @@
     }
     return hashPassword(password, account.passwordSalt).then(function (actual) {
       if (actual === account.passwordHash) return true;
+      /* Some static previews expose Web Crypto but reject PBKDF2. In that
+         case hashPassword returns the legacy verifier; accept the matching
+         stored fallback instead of rejecting an otherwise valid password. */
+      if (account.passwordFallback && account.passwordFallback === legacyHash) return true;
       /* An account created without Web Crypto remains usable after moving to
          a secure context. */
       return account.passwordHash.indexOf("legacy$") === 0 && account.passwordHash === legacyHash;
