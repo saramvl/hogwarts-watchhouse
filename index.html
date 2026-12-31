@@ -1099,33 +1099,18 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 6px 18px 6px 10px;
-      border: 2px solid var(--house-main);
-      border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        rgba(250, 252, 255, 0.97),
-        rgba(203, 213, 230, 0.94)
-      );
-      color: var(--house-ink);
+      padding: 6px 10px;
+      color: var(--house-glow);
       text-decoration: none;
-      box-shadow:
-        0 0 18px color-mix(in srgb, var(--house-main) 55%, transparent),
-        0 0 42px color-mix(in srgb, var(--house-main) 28%, transparent),
-        0 12px 26px -12px rgba(0, 0, 0, 0.65);
-      transition:
-        transform 180ms ease,
-        box-shadow 180ms ease,
-        background 180ms ease;
     }
 
-    .hero-house-btn:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(180deg, #ffffff, rgba(218, 226, 240, 0.97));
-      box-shadow:
-        0 0 24px color-mix(in srgb, var(--house-main) 78%, transparent),
-        0 0 54px color-mix(in srgb, var(--house-main) 42%, transparent),
-        0 16px 30px -12px rgba(0, 0, 0, 0.7);
+    /* هاور فقط روی متن اسم گروه می‌افتد، نه روی آیکون */
+    .hero-house-btn__name:hover {
+      color: #ffffff;
+      transform: translateY(-1px);
+      text-shadow:
+        0 0 12px color-mix(in srgb, var(--house-main) 85%, transparent),
+        0 0 28px color-mix(in srgb, var(--house-main) 55%, transparent);
     }
 
     .hero-house-btn:focus-visible {
@@ -1142,12 +1127,19 @@
     }
 
     .hero-house-btn__name {
+      display: inline-block;
       direction: ltr;
       font-family: "Harry P", "Cinzel", Georgia, serif;
       font-size: clamp(1.05rem, 2.6vw, 1.3rem);
       letter-spacing: 0.05em;
       line-height: 1.1;
       white-space: nowrap;
+      color: var(--house-glow);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      transition:
+        color 180ms ease,
+        transform 180ms ease,
+        text-shadow 180ms ease;
     }
 
     @media (max-width: 620px) {
@@ -1167,11 +1159,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-house-btn {
+      .hero-house-btn__name {
         transition: none;
       }
 
-      .hero-house-btn:hover {
+      .hero-house-btn__name:hover {
         transform: none;
       }
     }
