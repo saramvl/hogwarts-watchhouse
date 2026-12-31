@@ -1,0 +1,226 @@
+/**
+ * scrolls.js — طومار جادویی (توییت، طلسم لایک/لوموس، بازنشر با جغد، پاسخ)
+ */
+
+import { HOUSES } from "../store.js";
+
+const MAX_LEN = 240;
+const QUICK_TAGS = ["#هاگوارتز", "#اسپلدل", "#شکار_اسنیچ", "#معمای_ابوالهول", "#کتابخانه", "#تماشاخانه"];
+
+const escapeHtml = (value) => String(value)
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const faNum = (n) => Number(n || 0).toLocaleString("fa-IR");
+const initials = (name) => String(name || "?").trim().charAt(0);
+
+function houseVars(houseId) {
+  const house = HOUSES[houseId] || HOUSES.gryffindor;
+  return `style="--badge-main:${house.main};--badge-glow:${house.glow}"`;
+}
+
+function badge(houseId) {
+  const house = HOUSES[houseId] || HOUSES.gryffindor;
+  return `<span class="hub-house-badge" ${houseVars(houseId)}>${house.fa}</span>`;
+}
+
+/** هشتگ‌ها را به لینک‌های رنگی تبدیل می‌کند (پس از escape) */
+function formatText(text) {
+  return escapeHtml(text).replace(/(^|\s)(#[\p{L}\p{N}_\u200c]+)/gu, (_, pre, tag) =>
+    `${pre}<span class="scroll-post__hashtag" data-tag="${tag}">${tag}</span>`);
+}
+
+export function init({ root, store, ui }) {
+  let draft = "";
+  let openReply = null;
+  let filterTag = "";
+
+  function renderPost(post) {
+    const original = post.repostOf ? store.getScrolls().find((p) => p.id === post.repostOf) : null;
+    const body = original || post;
+    return `
+      <article class="scroll-post ${post.repostOf ? "is-repost" : ""}" data-post="${post.id}">
+        ${post.repostOf ? `<p class="scroll-post__repost-label">🦉 ${escapeHtml(post.author)} با جغد بازنشر کرد</p>` : ""}
+        <div class="scroll-post__head">
+          <span class="scroll-post__avatar" ${houseVars(body.house)} aria-hidden="true">${initials(body.author)}</span>
+          <div class="scroll-post__who">
+            <span class="scroll-post__name">${escapeHtml(body.author)} ${badge(body.house)}</span>
+            <time class="scroll-post__time">${escapeHtml(post.time)}</time>
+          </div>
+        </div>
+        <p class="scroll-post__text">${formatText(body.text)}</p>
+        ${body.grid && !body.text.includes(body.grid) ? `<div class="scroll-post__grid" aria-label="نتیجه حدس طلسم">${escapeHtml(body.grid)}</div>` : ""}
+        <div class="scroll-post__actions">
+          <button type="button" class="scroll-post__action ${body.liked ? "is-liked" : ""}" data-like="${body.id}" aria-pressed="${body.liked}" title="طلسم لایک (لوموس)">
+            <span class="scroll-post__like-icon" aria-hidden="true">${body.liked ? "🔆" : "✨"}</span> لوموس ${faNum(body.likes)}
+          </button>
+          <button type="button" class="scroll-post__action ${body.reposted ? "is-liked" : ""}" data-repost="${body.id}" aria-pressed="${body.reposted}" title="بازنشر با جغد">
+            <span aria-hidden="true">🦉</span> بازنشر ${faNum(body.reposts)}
+          </button>
+          <button type="button" class="scroll-post__action" data-reply="${body.id}" title="پاسخ">
+            <span aria-hidden="true">💬</span> پاسخ ${faNum((body.replies || []).length)}
+          </button>
+        </div>
+        ${(body.replies || []).length ? `
+          <div class="scroll-post__replies">
+            ${body.replies.map((r) => `<div class="scroll-post__reply"><strong>${escapeHtml(r.author)}:</strong> ${formatText(r.text)}</div>`).join("")}
+          </div>` : ""}
+        ${openReply === body.id && !post.repostOf ? `
+          <form class="scroll-post__reply-form" data-reply-form="${body.id}" autocomplete="off">
+            <input class="hub-input" type="text" maxlength="160" placeholder="پاسخت را بنویس…" aria-label="متن پاسخ" />
+            <button class="hub-btn hub-btn--sm" type="submit">ارسال</button>
+          </form>` : ""}
+      </article>`;
+  }
+
+  function renderFeed() {
+    let posts = store.getScrolls();
+    if (filterTag) posts = posts.filter((p) => {
+      const body = p.repostOf ? posts.find((o) => o.id === p.repostOf) || p : p;
+      return (body.text || "").includes(filterTag);
+    });
+    if (!posts.length) {
+      return `<p class="hub-empty">${filterTag ? `طوماری با ${escapeHtml(filterTag)} پیدا نشد.` : "هنوز طوماری نوشته نشده؛ اولین نفر باش 📜"}</p>`;
+    }
+    return posts.map(renderPost).join("");
+  }
+
+  function render() {
+    const user = store.getUser();
+    const house = store.getHouseInfo();
+
+    root.innerHTML = `
+      <article class="hub-card" aria-labelledby="scrollsTitle">
+        <div class="hub-card__head">
+          <div class="hub-card__title-group">
+            <span class="hub-card__icon" aria-hidden="true">📜</span>
+            <div>
+              <h3 class="hub-card__title" id="scrollsTitle">طومار جادویی</h3>
+              <p class="hub-card__sub">توییت کوتاه، طلسم لایک و بازنشر با جغد</p>
+            </div>
+          </div>
+          ${filterTag
+            ? `<button type="button" class="hub-chip" data-clear-filter title="حذف فیلتر">${escapeHtml(filterTag)} ✕</button>`
+            : `<span class="hub-chip hub-chip--muted">${faNum(store.getScrolls().length)} طومار</span>`}
+        </div>
+
+        <form class="scroll-composer" id="scrollComposer" autocomplete="off">
+          <div class="scroll-composer__row">
+            <span class="scroll-composer__avatar" aria-hidden="true">${initials(user.name)}</span>
+            <div class="scroll-composer__body">
+              <textarea class="scroll-composer__textarea" id="scrollText" maxlength="${MAX_LEN}" placeholder="چه جادویی در سر داری؟ (نوشتن طومار…)" aria-label="متن طومار">${escapeHtml(draft)}</textarea>
+              <div class="scroll-composer__tools">
+                ${QUICK_TAGS.map((t) => `<button type="button" class="scroll-composer__tag" data-add-tag="${t}">${t}</button>`).join("")}
+                <span class="scroll-composer__counter" id="scrollCounter">${faNum(draft.length)}/${faNum(MAX_LEN)}</span>
+              </div>
+              <div class="hub-identity" style="margin-top:8px;gap:8px">
+                ${badge(house.id)}
+                <button class="hub-btn hub-btn--sm scroll-composer__publish" type="submit" style="margin:0 auto 0 0">🦉 ارسال با جغد</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="scrolls__feed" id="scrollsFeed">${renderFeed()}</div>
+      </article>`;
+  }
+
+  function refreshFeed() {
+    const feed = root.querySelector("#scrollsFeed");
+    if (feed) feed.innerHTML = renderFeed();
+    else render();
+  }
+
+  root.addEventListener("input", (event) => {
+    if (event.target.id === "scrollText") {
+      draft = event.target.value;
+      const counter = root.querySelector("#scrollCounter");
+      if (counter) counter.textContent = `${faNum(draft.length)}/${faNum(MAX_LEN)}`;
+    }
+  });
+
+  root.addEventListener("click", (event) => {
+    const tagBtn = event.target.closest("[data-add-tag]");
+    if (tagBtn) {
+      const textarea = root.querySelector("#scrollText");
+      const tag = tagBtn.dataset.addTag;
+      if (textarea && !textarea.value.includes(tag)) {
+        textarea.value = `${textarea.value.trimEnd()} ${tag}`.trim().slice(0, MAX_LEN);
+        draft = textarea.value;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        textarea.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const like = event.target.closest("[data-like]");
+    if (like) {
+      const post = store.toggleLike(like.dataset.like);
+      if (post && post.liked) ui.toast("لوموس! طومار درخشید ✨", "🔆");
+      return;
+    }
+
+    const repost = event.target.closest("[data-repost]");
+    if (repost) {
+      const post = store.retweet(repost.dataset.repost);
+      if (post && post.reposted) ui.toast("جغد طومار را بازنشر کرد 🦉", "📜");
+      return;
+    }
+
+    const reply = event.target.closest("[data-reply]");
+    if (reply) {
+      openReply = openReply === reply.dataset.reply ? null : reply.dataset.reply;
+      refreshFeed();
+      root.querySelector(`[data-reply-form="${openReply}"] input`)?.focus({ preventScroll: true });
+      return;
+    }
+
+    const hashtag = event.target.closest("[data-tag]");
+    if (hashtag) {
+      filterTag = hashtag.dataset.tag;
+      render();
+      return;
+    }
+
+    if (event.target.closest("[data-clear-filter]")) {
+      filterTag = "";
+      render();
+    }
+  });
+
+  root.addEventListener("submit", (event) => {
+    if (event.target.id === "scrollComposer") {
+      event.preventDefault();
+      const textarea = root.querySelector("#scrollText");
+      const text = (textarea?.value || "").trim();
+      if (!text) {
+        ui.toast("طومار خالی را جغد نمی‌برد!", "📜");
+        return;
+      }
+      store.addScroll({ text });
+      draft = "";
+      filterTag = "";
+      ui.toast("طومار با جغد فرستاده شد 📜", "🦉");
+      render();
+      return;
+    }
+
+    const form = event.target.closest("[data-reply-form]");
+    if (form) {
+      event.preventDefault();
+      const input = form.querySelector("input");
+      const text = (input?.value || "").trim();
+      if (!text) return;
+      store.addReply(form.dataset.replyForm, text);
+      openReply = null;
+      refreshFeed();
+    }
+  });
+
+  store.subscribe(({ type }) => {
+    if (type === "scroll") refreshFeed();
+    else if (type === "house" || type === "storageSync" || type === "remoteSync") render();
+  });
+
+  render();
+  return { refresh: render };
+}
