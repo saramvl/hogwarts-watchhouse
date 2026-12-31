@@ -5,7 +5,7 @@
 import { HOUSES } from "../store.js";
 
 const MAX_LEN = 240;
-const QUICK_TAGS = ["#هاگوارتز", "#اسپلدل", "#شکار_اسنیچ", "#معمای_ابوالهول", "#کتابخانه", "#تماشاخانه"];
+const QUICK_TAGS = ["#هاگوارتز", "#کشف_معما", "#کتاب", "#تالار_بزرگ", "#کتابخانه", "#تماشاخانه"];
 
 const escapeHtml = (value) => String(value)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

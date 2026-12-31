@@ -1,25 +1,35 @@
 /**
- * quests.js — مأموریت‌های روزانه (کتابخانه/تماشاخانه/جغد) و وضعیت شکار اسنیچ طلایی
+ * quests.js — مأموریت‌های روزانه و وضعیت قفل‌شدهٔ شکار اسنیچ طلایی
  */
 
-import { hashString, todayKey, SITE_BASE } from "../store.js";
+import { hashString, todayKey } from "../store.js";
 
+/* Kept only for compatibility with callers of the old helper. The hunt itself
+   is locked and no hunt controls are rendered. */
 const SNITCH_SPOTS = [
-  { id: "library", label: "کتابخانه", icon: "📚", href: `${SITE_BASE}my-house.html` },
-  { id: "watchhouse", label: "تماشاخانه", icon: "🎬", href: `${SITE_BASE}watchhouse.html` },
+  { id: "library", label: "کتابخانه", icon: "📚" },
+  { id: "watchhouse", label: "تماشاخانه", icon: "🎬" },
 ];
 
-/** محل اسنیچ امروز به‌صورت قطعی از روی تاریخ انتخاب می‌شود */
+/** @deprecated Snitch hunting is locked; this helper no longer starts a hunt. */
 export function dailySnitchSpot(date = todayKey()) {
   return SNITCH_SPOTS[hashString(`snitch:${date}`) % SNITCH_SPOTS.length];
 }
 
 const faNum = (n) => Number(n).toLocaleString("fa-IR");
+const escapeHtml = (value) => String(value ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;");
 
 /* ───────── مأموریت‌های روزانه ───────── */
 function renderQuests(root, store) {
   const quests = store.getQuests();
   const doneCount = quests.filter((q) => q.done).length;
+  const daily = store.getDaily();
+  const readings = Array.isArray(daily.bookReadings) ? daily.bookReadings : [];
+  const latestReading = readings[readings.length - 1];
 
   root.innerHTML = `
     <article class="hub-card" aria-labelledby="questsTitle">
@@ -28,7 +38,7 @@ function renderQuests(root, store) {
           <span class="hub-card__icon" aria-hidden="true">✨</span>
           <div>
             <h3 class="hub-card__title" id="questsTitle">مأموریت‌های روزانه</h3>
-            <p class="hub-card__sub">هر مأموریت امتیاز و گالیون به همراه دارد</p>
+            <p class="hub-card__sub">امتیاز هر مأموریت به امتیاز شخصی شما اضافه می‌شود</p>
           </div>
         </div>
         <span class="hub-chip">${faNum(doneCount)}/${faNum(quests.length)} انجام شد</span>
@@ -36,124 +46,79 @@ function renderQuests(root, store) {
       <ul class="quests__list">
         ${quests.map((q) => {
           const pct = Math.round((q.progress / q.target) * 100);
+          const isBook = q.id === "book";
+          const openView = q.id === "tweet" ? "scrolls" : "chat";
+          const action = q.done
+            ? `<span class="quest__reward">تکمیل شد ✅</span>`
+            : isBook
+              ? ""
+              : `<button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" data-open="${openView}">${q.id === "tweet" ? "نوشتن توییت" : "رفتن به تالار بزرگ"}</button>`;
+          const bookForm = isBook && !q.done ? `
+            <form class="quest__book-form" data-book-form autocomplete="off">
+              <label class="quest__book-field">اسم کتاب
+                <input class="hub-input" name="bookTitle" type="text" maxlength="120" required />
+              </label>
+              <label class="quest__book-field">یک جمله از کتاب
+                <textarea class="hub-input" name="bookSentence" maxlength="240" required></textarea>
+              </label>
+              <button class="hub-btn hub-btn--sm" type="submit">ثبت خواندن ۵ صفحه</button>
+            </form>` : "";
+          const readingNote = isBook && latestReading ? `
+            <p class="quest__reading-note">آخرین ثبت: ${escapeHtml(latestReading.title)} — ${escapeHtml(latestReading.sentence)}</p>` : "";
           return `
             <li class="quest ${q.done ? "is-done" : ""}" data-quest="${q.id}">
               <div class="quest__top">
                 <span class="quest__title"><span aria-hidden="true">${q.icon}</span> ${q.title}</span>
-                <span class="quest__reward">+${faNum(q.reward)} امتیاز · ${faNum(q.galleons)} گالیون</span>
+                <span class="quest__reward">+${faNum(q.reward)} امتیاز شخصی · ${faNum(q.galleons)} گالیون</span>
               </div>
               <div class="quest__track" role="progressbar" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.progress}" aria-label="${q.title}">
                 <span class="quest__fill" style="width:${pct}%"></span>
               </div>
               <div class="quest__bottom">
                 <span>پیشرفت: ${faNum(q.progress)}/${faNum(q.target)} ${q.unit}</span>
-                ${q.done
-                  ? `<span class="quest__reward">تکمیل شد ✅</span>`
-                  : `<button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" data-advance="${q.id}" data-step="${q.step}">ثبت ${faNum(q.step)} ${q.unit}</button>`}
+                ${action}
               </div>
+              ${bookForm}
+              ${readingNote}
             </li>`;
         }).join("")}
       </ul>
     </article>`;
 }
 
-/* ───────── شکار اسنیچ طلایی ───────── */
-function renderSnitch(root, store, spot) {
-  const snitch = store.getDaily().snitch || { found: false, location: "", attempts: 0 };
-  const attempts = Number(snitch.attempts || 0);
-  const searching = Boolean(snitch.searching);
-
-  root.innerHTML = `
-    <article class="hub-card snitch ${snitch.found ? "is-found" : ""}" aria-labelledby="snitchTitle">
-      <div class="hub-card__head">
-        <div class="hub-card__title-group">
-          <span class="hub-card__icon" aria-hidden="true">🏆</span>
-          <div>
-            <h3 class="hub-card__title" id="snitchTitle">شکار اسنیچ طلایی</h3>
-            <p class="hub-card__sub">هر روز یک اسنیچ در قلعه پنهان می‌شود</p>
-          </div>
-        </div>
-        <span class="hub-chip">${snitch.found ? "پیدا شد ✨" : "+۵۰ امتیاز"}</span>
-      </div>
-
-      <div class="snitch__status">
-        <span class="snitch__orb ${searching ? "is-hunting" : ""} ${snitch.found ? "is-caught" : ""}" aria-hidden="true">🪙</span>
-        <div class="snitch__info">
-          <span class="snitch__label">وضعیت امروز</span>
-          <strong class="snitch__state">${snitch.found ? `اسنیچ در ${spot.label} شکار شد!` : searching ? "در حال جستجو…" : "اسنیچ هنوز پنهان است"}</strong>
-          <span class="snitch__note">${snitch.found
-            ? "فردا اسنیچ تازه‌ای در قلعه آزاد می‌شود."
-            : attempts > 0 ? `${faNum(attempts)} بار جستجو کرده‌ای؛ رد بال‌ها نزدیک است.` : "در کتابخانه یا تماشاخانه دنبال رد بال‌های طلایی بگرد."}</span>
-        </div>
-      </div>
-
-      <div class="snitch__spots" role="list">
-        ${SNITCH_SPOTS.map((s) => {
-          const foundHere = snitch.found && snitch.location === s.id;
-          const cleared = !snitch.found && Array.isArray(snitch.checked) && snitch.checked.includes(s.id);
-          return `
-            <div class="snitch__spot ${foundHere ? "is-found" : ""} ${cleared ? "is-cleared" : ""}" role="listitem">
-              <span class="snitch__where"><span aria-hidden="true">${s.icon}</span> ${s.label}</span>
-              <span class="snitch__label">${foundHere ? "پیدا شد ✅" : cleared ? "جستجو شد · خالی" : "پیدا نشده"}</span>
-            </div>`;
-        }).join("")}
-      </div>
-
-      <div class="snitch__hunt">
-        ${snitch.found
-          ? `<a class="hub-btn hub-btn--ghost snitch__cta" href="${spot.href}">بازدید از ${spot.label}</a>`
-          : SNITCH_SPOTS.map((s) =>
-              `<button type="button" class="hub-btn ${s.id === "library" ? "" : "hub-btn--ghost"} snitch__cta" data-hunt="${s.id}" ${searching ? "disabled" : ""}>شروع جستجو در ${s.label}</button>`
-            ).join("")}
-      </div>
-    </article>`;
+/* ───────── شکار اسنیچ طلایی: قفل موقت ───────── */
+function renderSnitch(root) {
+  root.innerHTML = '<div class="hub-locked" role="status"><span>به زودی</span></div>';
 }
 
 export function init({ root, store, ui, snitchRoot }) {
-  const spot = dailySnitchSpot();
-
   const paint = () => {
-    renderQuests(root, store);
-    if (snitchRoot) renderSnitch(snitchRoot, store, spot);
+    if (root) renderQuests(root, store);
+    if (snitchRoot) renderSnitch(snitchRoot);
   };
 
-  root.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-advance]");
-    if (!btn) return;
-    const id = btn.dataset.advance;
-    const step = Number(btn.dataset.step) || 1;
-    const result = store.advanceQuest(id, step);
-    if (result && result.done) {
-      const def = store.getQuests().find((q) => q.id === id);
-      ui.toast(`مأموریت «${def.title}» کامل شد! +${faNum(def.reward)} امتیاز`, "🏅");
-    }
-  });
+  if (root) {
+    root.addEventListener("click", (event) => {
+      const open = event.target.closest("[data-open]");
+      if (open) ui.openSocial(open.dataset.open, open.dataset.open === "chat" ? "global" : "");
+    });
 
-  if (snitchRoot) {
-    snitchRoot.addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-hunt]");
-      if (!btn) return;
-      const where = btn.dataset.hunt;
-      const snitch = store.getDaily().snitch || {};
-      if (snitch.found || snitch.searching) return;
-
-      store.updateDaily("snitch", { searching: true });
-      ui.toast("جارو را بردار… جستجو آغاز شد 🧹", "🪶");
-
-      window.setTimeout(() => {
-        const current = store.getDaily().snitch || {};
-        const attempts = Number(current.attempts || 0) + 1;
-        const checked = Array.from(new Set([...(current.checked || []), where]));
-        if (where === spot.id) {
-          store.updateDaily("snitch", { found: true, location: where, attempts, searching: false, checked });
-          store.addPoints(50, "شکار اسنیچ طلایی");
-          store.addGalleons(10, "شکار اسنیچ طلایی");
-          ui.toast(`اسنیچ طلایی در ${spot.label} شکار شد! +۵۰ امتیاز و +۱۰ گالیون`, "🏆");
-        } else {
-          store.updateDaily("snitch", { attempts, searching: false, checked });
-          ui.toast(`در ${SNITCH_SPOTS.find((s) => s.id === where).label} خبری نبود… جای دیگر را بگرد`, "🪶");
-        }
-      }, 1400);
+    root.addEventListener("submit", (event) => {
+      const form = event.target.closest("[data-book-form]");
+      if (!form) return;
+      event.preventDefault();
+      const result = store.recordBookReading({
+        title: form.elements.bookTitle.value,
+        sentence: form.elements.bookSentence.value,
+      });
+      if (!result) {
+        ui.toast("اسم کتاب و یک جمله از آن را بنویس.", "📖");
+        return;
+      }
+      if (result.done) {
+        const def = store.getQuests().find((q) => q.id === "book");
+        ui.toast(`مأموریت «${def.title}» کامل شد! +${faNum(def.reward)} امتیاز شخصی`, "🏅");
+      }
     });
   }
 
@@ -162,5 +127,5 @@ export function init({ root, store, ui, snitchRoot }) {
   });
 
   paint();
-  return { spot };
+  return { lockedSnitch: true };
 }

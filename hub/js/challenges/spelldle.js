@@ -80,6 +80,11 @@ function keyRank(status) {
 }
 
 export function init({ root, store, ui }) {
+  /* The game is locked for now. Keep this guard here as well as in the router
+     so a direct module call can never start a guess or award points. */
+  if (root) root.innerHTML = '<div class="hub-locked" role="status"><span>به زودی</span></div>';
+  return { locked: true };
+
   const answer = dailyWord();
   let current = "";
   let busy = false;

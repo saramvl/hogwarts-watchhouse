@@ -153,6 +153,24 @@
   text-align: center;
 }
 
+/* Temporary locked activities intentionally have no game controls. */
+.hub-locked {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  padding: 32px 18px;
+  border: 1px dashed color-mix(in srgb, var(--house-main) 34%, var(--hub-line));
+  border-radius: var(--hub-radius);
+  background: color-mix(in srgb, var(--house-main) 5%, rgba(6, 9, 16, 0.48));
+  color: var(--house-glow);
+  text-align: center;
+}
+
+.hub-locked span {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
 .hub-house-badge {
   display: inline-flex;
   align-items: center;
@@ -418,7 +436,7 @@
 .spell__result strong { color: var(--house-glow); }
 .spell__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
-/* --------------------------- معمای ابوالهول --------------------------- */
+/* --------------------------- کشف معما --------------------------- */
 
 .riddle__text {
   margin: 0 0 13px;
@@ -598,6 +616,34 @@
   gap: 8px;
   color: var(--hub-muted);
   font-size: 0.7rem;
+}
+
+.quest__book-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.quest__book-field {
+  display: grid;
+  gap: 5px;
+  color: var(--hub-muted);
+  font-size: 0.7rem;
+}
+
+.quest__book-form textarea.hub-input {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.quest__book-form .hub-btn { justify-self: start; }
+
+.quest__reading-note {
+  margin: 10px 0 0;
+  color: var(--hub-muted);
+  font-size: 0.68rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
 }
 
 /* --------------------------- چت‌روم جغد --------------------------- */
@@ -1013,6 +1059,7 @@
   .hub-identity__crest { width: 44px; height: 50px; }
   .hub-identity__stats { margin-inline-start: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
   .hub-stat { justify-content: center; }
+  .hub-stat--personal { grid-column: 1 / -1; }
 
   .spell__row { width: min(100%, 300px); gap: 5px; }
   .spell__tile { font-size: 1.2rem; border-radius: 9px; }

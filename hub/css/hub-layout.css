@@ -383,6 +383,18 @@ button { cursor: pointer; }
 
 .hub-launch:active { transform: translateY(0) scale(0.99); }
 
+.hub-launch--locked,
+.hub-launch--locked:hover,
+.hub-launch--locked:focus-visible,
+.hub-launch--locked:active {
+  transform: none;
+  border-style: dashed;
+  box-shadow: var(--hub-shadow);
+}
+
+.hub-launch--locked::after { opacity: 0.35; }
+.hub-launch--locked .hub-launch__state { color: var(--hub-muted); }
+
 .hub-launch__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 
 .hub-launch__icon {

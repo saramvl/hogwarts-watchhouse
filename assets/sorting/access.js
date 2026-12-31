@@ -155,7 +155,7 @@ export function recordResult(result) {
   /* کلید قدیمی «سهم تغییر گروه» دیگر معنا ندارد؛ تغییر گروه فقط با آزمون مجدد انجام می‌شود */
   try { window.localStorage.removeItem("hogwartsMyHouseChangesLeft"); } catch { /* نادیده */ }
 
-  /* داشبورد چالش‌ها: گروه و امتیاز گروهی با گروه جدید هماهنگ می‌شود */
+  /* داشبورد چالش‌ها: گروه و امتیاز شخصی با گروه جدید هماهنگ می‌شود */
   try {
     const raw = window.localStorage.getItem("hogwartsHubState_v1");
     if (raw) {
