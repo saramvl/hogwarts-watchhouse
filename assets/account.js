@@ -128,10 +128,10 @@
     event.preventDefault();
     clearErrors("login");
     setStatus("loginStatus", "");
-    var username = $("loginUsername").value.trim();
+    var username = $("loginUsername").value.trim().replace(/^@/, "");
     var password = $("loginPassword").value;
     var valid = true;
-    var usernameError = auth.validateUsername(username);
+    var usernameError = auth.validateUsername(username, true);
     if (usernameError) {
       setError("loginUsernameError", usernameError);
       valid = false;

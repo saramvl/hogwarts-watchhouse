@@ -24,6 +24,7 @@
       <a href="./index.html">خانه</a>
       <a href="./watchhouse.html">تماشاخانه</a>
       <a href="./test.html">گروه‌بندی</a>
+      <a href="./admin.html">پنل مدیریت</a>
     </nav>
   </header>
 
@@ -43,13 +44,18 @@
         <form class="account-form" id="loginForm" novalidate>
           <div class="account-field">
             <label for="loginUsername">نام کاربری</label>
-            <input id="loginUsername" name="username" type="text" dir="ltr" autocomplete="username" inputmode="text" maxlength="24" placeholder="harry_potter_7" required />
-            <p class="account-field__hint">حروف انگلیسی، عدد و آندرلاین (_)</p>
+            <input id="loginUsername" name="username" type="text" dir="ltr" autocomplete="username" inputmode="text" maxlength="64" placeholder="harry_potter_7" required />
+            <p class="account-field__hint">حروف انگلیسی، عدد و آندرلاین (_) — تا ۶۴ نویسه</p>
             <p class="account-field__error" id="loginUsernameError" role="alert" hidden></p>
           </div>
           <div class="account-field">
             <label for="loginPassword">رمز عبور</label>
-            <input id="loginPassword" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="64" placeholder="••••••••" required />
+            <div class="password-field" dir="ltr">
+              <input id="loginPassword" name="password" type="password" dir="ltr" autocomplete="current-password" maxlength="64" placeholder="••••••••" required />
+              <button type="button" class="password-toggle" data-password-toggle="loginPassword" aria-label="نمایش رمز عبور" title="نمایش رمز عبور" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
             <p class="account-field__error" id="loginPasswordError" role="alert" hidden></p>
           </div>
           <button class="account-submit" id="loginSubmit" type="submit">ورود و باز کردن سایت</button>
@@ -67,13 +73,23 @@
           </div>
           <div class="account-field">
             <label for="registerPassword">رمز عبور</label>
-            <input id="registerPassword" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" maxlength="64" pattern="[A-Za-z0-9@$]+" placeholder="••••••••" required />
+            <div class="password-field" dir="ltr">
+              <input id="registerPassword" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" maxlength="64" pattern="[A-Za-z0-9@$]+" placeholder="••••••••" required />
+              <button type="button" class="password-toggle" data-password-toggle="registerPassword" aria-label="نمایش رمز عبور" title="نمایش رمز عبور" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
             <p class="account-field__hint">حداقل ۸ نویسه؛ فقط حروف انگلیسی، عدد، @ و $</p>
             <p class="account-field__error" id="registerPasswordError" role="alert" hidden></p>
           </div>
           <div class="account-field">
             <label for="registerPasswordConfirm">تکرار رمز عبور</label>
-            <input id="registerPasswordConfirm" name="passwordConfirm" type="password" dir="ltr" autocomplete="new-password" maxlength="64" placeholder="••••••••" required />
+            <div class="password-field" dir="ltr">
+              <input id="registerPasswordConfirm" name="passwordConfirm" type="password" dir="ltr" autocomplete="new-password" maxlength="64" placeholder="••••••••" required />
+              <button type="button" class="password-toggle" data-password-toggle="registerPasswordConfirm" aria-label="نمایش رمز عبور" title="نمایش رمز عبور" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
             <p class="account-field__error" id="registerPasswordConfirmError" role="alert" hidden></p>
           </div>
           <div class="account-field">
@@ -108,6 +124,7 @@
     </aside>
   </main>
 
+  <script src="./assets/password-toggle.js"></script>
   <script src="./assets/account.js"></script>
 </body>
 </html>

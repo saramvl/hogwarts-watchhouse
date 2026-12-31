@@ -1076,3 +1076,54 @@
   .chat__tab { font-size: 0.68rem; padding: 0 3px; }
   .chat__composer { margin-inline: -14px; }
 }
+
+.quests__challenge {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--house-main) 30%, var(--hub-line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--house-main) 8%, rgba(5, 8, 15, 0.35));
+}
+.quests__challenge strong { color: var(--house-glow); font-size: 0.86rem; }
+.quests__challenge p { margin: 5px 0 0; color: var(--hub-muted); font-size: 0.76rem; line-height: 1.8; }
+
+/* Moderation notices and the in-chat report form */
+.chat__report-btn {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--hub-muted);
+  background: transparent;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+.chat__report-btn:hover,
+.chat__report-btn:focus-visible { color: var(--house-glow); text-decoration: underline; }
+.chat__msg.is-system .chat__bubble { border-style: dashed; }
+.chat__ban,
+.scroll-ban {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 155, 155, 0.38);
+  border-radius: 12px;
+  color: #ffc1c1;
+  background: rgba(120, 25, 35, 0.18);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+.chat-report {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--hub-line);
+  border-radius: 14px;
+  background: rgba(5, 8, 15, 0.72);
+}
+.chat-report__head,
+.chat-report__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chat-report__head { color: var(--hub-text); font-size: 0.82rem; }
+.chat-report__close { border: 0; color: var(--hub-muted); background: transparent; font-size: 1.4rem; cursor: pointer; }
+.chat-report label { display: grid; gap: 5px; color: var(--hub-muted); font-size: 0.75rem; }
+.chat-report textarea { min-height: 76px; resize: vertical; }
+.chat-report__actions { justify-content: flex-start; }

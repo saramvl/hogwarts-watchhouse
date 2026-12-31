@@ -33,6 +33,7 @@ export function init({ root, store, ui }) {
   let draft = "";
   let openReply = null;
   let filterTag = "";
+  let banTimer = null;
 
   function renderPost(post) {
     const original = post.repostOf ? store.getScrolls().find((p) => p.id === post.repostOf) : null;
@@ -87,6 +88,16 @@ export function init({ root, store, ui }) {
   function render() {
     const user = store.getUser();
     const house = store.getHouseInfo();
+    const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("scrolls") : null;
+    if (banTimer) {
+      window.clearTimeout(banTimer);
+      banTimer = null;
+    }
+    if (ban) {
+      const delay = Math.max(0, Number(ban.expiresAt) - Date.now());
+      banTimer = window.setTimeout(() => { banTimer = null; render(); }, Math.min(delay + 100, 2147483647));
+    }
+    const banDate = ban ? new Date(ban.expiresAt).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" }) : "";
 
     root.innerHTML = `
       <article class="hub-card" aria-labelledby="scrollsTitle">
@@ -103,18 +114,20 @@ export function init({ root, store, ui }) {
             : `<span class="hub-chip hub-chip--muted">${faNum(store.getScrolls().length)} طومار</span>`}
         </div>
 
+        ${ban ? `<div class="scroll-ban" role="alert">🚫 بن طومار فعال است؛ تا ${banDate} نمی‌توانی طومار یا پاسخ بنویسی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
+
         <form class="scroll-composer" id="scrollComposer" autocomplete="off">
           <div class="scroll-composer__row">
             <span class="scroll-composer__avatar" aria-hidden="true">${initials(user.name)}</span>
             <div class="scroll-composer__body">
-              <textarea class="scroll-composer__textarea" id="scrollText" maxlength="${MAX_LEN}" placeholder="چه جادویی در سر داری؟ (نوشتن طومار…)" aria-label="متن طومار">${escapeHtml(draft)}</textarea>
+              <textarea class="scroll-composer__textarea" id="scrollText" maxlength="${MAX_LEN}" placeholder="چه جادویی در سر داری؟ (نوشتن طومار…)" aria-label="متن طومار" ${ban ? "disabled" : ""}>${escapeHtml(draft)}</textarea>
               <div class="scroll-composer__tools">
                 ${QUICK_TAGS.map((t) => `<button type="button" class="scroll-composer__tag" data-add-tag="${t}">${t}</button>`).join("")}
                 <span class="scroll-composer__counter" id="scrollCounter">${faNum(draft.length)}/${faNum(MAX_LEN)}</span>
               </div>
               <div class="hub-identity" style="margin-top:8px;gap:8px">
                 ${badge(house.id)}
-                <button class="hub-btn hub-btn--sm scroll-composer__publish" type="submit" style="margin:0 auto 0 0">🦉 ارسال با جغد</button>
+                <button class="hub-btn hub-btn--sm scroll-composer__publish" type="submit" style="margin:0 auto 0 0" ${ban ? "disabled" : ""}>🦉 ارسال با جغد</button>
               </div>
             </div>
           </div>
@@ -156,6 +169,10 @@ export function init({ root, store, ui }) {
     if (like) {
       const post = store.toggleLike(like.dataset.like);
       if (post && post.liked) ui.toast("لوموس! طومار درخشید ✨", "🔆");
+      else if (!post && typeof store.getBanStatus === "function" && store.getBanStatus("scrolls")) {
+        ui.toast("بن طومار فعال است.", "🚫");
+        render();
+      }
       return;
     }
 
@@ -163,6 +180,10 @@ export function init({ root, store, ui }) {
     if (repost) {
       const post = store.retweet(repost.dataset.repost);
       if (post && post.reposted) ui.toast("جغد طومار را بازنشر کرد 🦉", "📜");
+      else if (!post && typeof store.getBanStatus === "function" && store.getBanStatus("scrolls")) {
+        ui.toast("بن طومار فعال است.", "🚫");
+        render();
+      }
       return;
     }
 
@@ -196,7 +217,13 @@ export function init({ root, store, ui }) {
         ui.toast("طومار خالی را جغد نمی‌برد!", "📜");
         return;
       }
-      store.addScroll({ text });
+      const post = store.addScroll({ text });
+      if (!post) {
+        const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("scrolls") : null;
+        ui.toast(ban ? "بن طومار فعال است؛ طومار ارسال نشد." : "طومار ارسال نشد؛ دوباره تلاش کن.", "🚫");
+        render();
+        return;
+      }
       draft = "";
       filterTag = "";
       ui.toast("طومار با جغد فرستاده شد 📜", "🦉");
@@ -210,15 +237,24 @@ export function init({ root, store, ui }) {
       const input = form.querySelector("input");
       const text = (input?.value || "").trim();
       if (!text) return;
-      store.addReply(form.dataset.replyForm, text);
+      const replied = store.addReply(form.dataset.replyForm, text);
+      if (!replied) {
+        const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("scrolls") : null;
+        ui.toast(ban ? "بن طومار فعال است؛ پاسخ ارسال نشد." : "پاسخ ارسال نشد.", "🚫");
+        render();
+        return;
+      }
       openReply = null;
       refreshFeed();
     }
   });
 
   store.subscribe(({ type }) => {
-    if (type === "scroll") refreshFeed();
-    else if (type === "house" || type === "storageSync" || type === "remoteSync") render();
+    if (type === "ban") {
+      ui.toast("بن طومار فعال شد؛ امکان انتشار محدود شد.", "🚫");
+      render();
+    } else if (type === "scroll") refreshFeed();
+    else if (["house", "storageSync", "remoteSync", "adminSync"].includes(type)) render();
   });
 
   render();
