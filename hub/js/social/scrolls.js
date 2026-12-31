@@ -38,10 +38,10 @@ export function init({ root, store, ui }) {
     const original = post.repostOf ? store.getScrolls().find((p) => p.id === post.repostOf) : null;
     const body = original || post;
     return `
-      <article class="scroll-post ${post.repostOf ? "is-repost" : ""}" data-post="${post.id}">
+      <article class="scroll-post ${post.repostOf ? "is-repost" : ""}" data-post="${post.id}" data-house="${escapeHtml(body.house || "")}" ${houseVars(body.house)}>
         ${post.repostOf ? `<p class="scroll-post__repost-label">🦉 ${escapeHtml(post.author)} با جغد بازنشر کرد</p>` : ""}
         <div class="scroll-post__head">
-          <span class="scroll-post__avatar" ${houseVars(body.house)} aria-hidden="true">${initials(body.author)}</span>
+          <span class="scroll-post__avatar" aria-hidden="true">${initials(body.author)}</span>
           <div class="scroll-post__who">
             <span class="scroll-post__name">${escapeHtml(body.author)} ${badge(body.house)}</span>
             <time class="scroll-post__time">${escapeHtml(post.time)}</time>
@@ -62,7 +62,7 @@ export function init({ root, store, ui }) {
         </div>
         ${(body.replies || []).length ? `
           <div class="scroll-post__replies">
-            ${body.replies.map((r) => `<div class="scroll-post__reply"><strong>${escapeHtml(r.author)}:</strong> ${formatText(r.text)}</div>`).join("")}
+            ${body.replies.map((r) => `<div class="scroll-post__reply" ${houseVars(r.house)}><strong>${escapeHtml(r.author)}</strong> ${badge(r.house)}: ${formatText(r.text)}</div>`).join("")}
           </div>` : ""}
         ${openReply === body.id && !post.repostOf ? `
           <form class="scroll-post__reply-form" data-reply-form="${body.id}" autocomplete="off">

@@ -696,16 +696,22 @@
 
 .chat__avatar--sm { width: 22px; height: 22px; font-size: 0.62rem; }
 
+/* رنگ حباب و نام هر عضو از گروه خودِ او (--badge-*) گرفته می‌شود */
 .chat__bubble {
   max-width: min(82%, 330px);
   padding: 8px 11px;
-  border: 1px solid color-mix(in srgb, var(--house-main) 20%, var(--hub-line));
+  border: 1px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 34%, var(--hub-line));
+  border-inline-start: 3px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 75%, transparent);
   border-radius: 4px 13px 13px 13px;
-  background: rgba(12, 18, 30, 0.72);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--badge-main, var(--house-main)) 12%, transparent), transparent 55%),
+    rgba(12, 18, 30, 0.72);
 }
 
 .chat__msg.is-mine .chat__bubble {
   border-color: color-mix(in srgb, var(--house-main) 48%, transparent);
+  border-inline-start-width: 1px;
+  border-inline-end: 3px solid color-mix(in srgb, var(--house-main) 75%, transparent);
   border-radius: 13px 4px 13px 13px;
   background: color-mix(in srgb, var(--house-main) 16%, rgba(12, 18, 30, 0.75));
 }
@@ -718,7 +724,7 @@
   font-size: 0.66rem;
 }
 
-.chat__name { color: var(--hub-text); font-weight: 700; }
+.chat__name { color: var(--badge-glow, var(--hub-text)); font-weight: 700; }
 .chat__time { color: rgba(174, 183, 199, 0.7); margin-inline-start: auto; }
 .chat__text { margin: 0; color: var(--hub-text); font-size: 0.78rem; line-height: 1.65; word-break: break-word; }
 
@@ -803,11 +809,15 @@
   border-top: 1px solid color-mix(in srgb, var(--house-main) 22%, transparent);
 }
 
+/* هر طومار با رنگ گروهِ نویسنده‌اش (--badge-*) قاب می‌گیرد */
 .scroll-post {
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--house-main) 20%, var(--hub-line));
+  border: 1px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 28%, var(--hub-line));
+  border-inline-start: 3px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 72%, transparent);
   border-radius: 14px;
-  background: rgba(7, 11, 19, 0.56);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--badge-main, var(--house-main)) 9%, transparent), transparent 45%),
+    rgba(7, 11, 19, 0.56);
   animation: hubFadeIn 280ms ease both;
 }
 
@@ -844,7 +854,7 @@
 }
 
 .scroll-post__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.scroll-post__name { color: var(--hub-text); font-size: 0.76rem; font-weight: 700; }
+.scroll-post__name { display: inline-flex; align-items: center; gap: 6px; color: var(--badge-glow, var(--hub-text)); font-size: 0.76rem; font-weight: 700; }
 .scroll-post__time { color: rgba(174, 183, 199, 0.66); font-size: 0.64rem; }
 
 .scroll-post__text {
@@ -903,7 +913,7 @@
 }
 
 .scroll-post__reply { font-size: 0.73rem; line-height: 1.6; color: var(--hub-text); }
-.scroll-post__reply strong { color: var(--house-glow); }
+.scroll-post__reply strong { color: var(--badge-glow, var(--house-glow)); }
 
 .scroll-post__reply-form {
   display: flex;

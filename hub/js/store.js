@@ -61,10 +61,22 @@ export const HOUSES = {
 export const HOUSE_IDS = Object.keys(HOUSES);
 
 export const PEERS = [
-  { id: "hermione", name: "هرمیون گرنجر", house: "ravenclaw" },
+  { id: "hermione", name: "هرمیون گرنجر", house: "gryffindor" },
   { id: "ron", name: "رون ویزلی", house: "gryffindor" },
   { id: "luna", name: "لونا لاوگود", house: "ravenclaw" },
 ];
+
+/** گروه قطعی اعضای شناخته‌شده؛ رنگ بج/آواتار هر عضو همیشه از گروه خودش گرفته می‌شود */
+export const MEMBER_HOUSES = {
+  "هرمیون گرنجر": "gryffindor",
+  "رون ویزلی": "gryffindor",
+  "جینی ویزلی": "gryffindor",
+  "نویل لانگباتم": "gryffindor",
+  "سدریک دیگوری": "hufflepuff",
+  "لونا لاوگود": "ravenclaw",
+  "پدما پاتیل": "ravenclaw",
+  "دراکو مالفوی": "slytherin",
+};
 
 export const QUEST_DEFS = [
   { id: "library", title: "خواندن ۱۰ صفحه در کتابخانه", target: 10, unit: "صفحه", reward: 15, galleons: 2, step: 1, icon: "📖" },
@@ -156,7 +168,7 @@ function seedScrolls() {
     {
       id: "seed-1",
       author: "هرمیون گرنجر",
-      house: "ravenclaw",
+      house: "gryffindor",
       time: "۱۰:۱۲",
       text: "امروز معمای ابوالهول واقعاً زیرکانه بود! یادآوری کرد که گاهی ساده‌ترین پاسخ، همانی است که جلوی چشممان پرواز می‌کند 🦉 #معمای_ابوالهول #هاگوارتز",
       likes: 14,
@@ -197,7 +209,7 @@ function seedChats() {
   return {
     global: [
       { id: "g1", author: "رون ویزلی", house: "gryffindor", time: "۰۹:۳۰", text: "صبح بخیر همه! کسی امروز اسپلدل را تمام کرد؟" },
-      { id: "g2", author: "هرمیون گرنجر", house: "ravenclaw", time: "۰۹:۳۴", text: "من در شانس سوم پیداش کردم 📖 جدیداً کلمات پنج‌حرفی خیلی جالب شده‌اند." },
+      { id: "g2", author: "هرمیون گرنجر", house: "gryffindor", time: "۰۹:۳۴", text: "من در شانس سوم پیداش کردم 📖 جدیداً کلمات پنج‌حرفی خیلی جالب شده‌اند." },
       { id: "g3", author: "سدریک دیگوری", house: "hufflepuff", time: "۰۹:۴۱", text: "من دنبال اسنیچ در تماشاخانه هستم، اگر کسی ردی دید خبر دهد 🪶" },
       { id: "g4", author: "دراکو مالفوی", house: "slytherin", time: "۰۹:۵۲", text: "البته که اسلیترین امروز جام را پس می‌گیرد." },
     ],
@@ -218,7 +230,7 @@ function seedChats() {
     },
     private: {
       hermione: [
-        { id: "ph1", author: "هرمیون گرنجر", house: "ravenclaw", time: "۰۹:۳۵", text: "سلام! اگر کلمه امروز را حدس زدی، نتیجه‌ات را در طومار به اشتراک بگذار تا مقایسه کنیم." },
+        { id: "ph1", author: "هرمیون گرنجر", house: "gryffindor", time: "۰۹:۳۵", text: "سلام! اگر کلمه امروز را حدس زدی، نتیجه‌ات را در طومار به اشتراک بگذار تا مقایسه کنیم." },
       ],
       ron: [
         { id: "pr1", author: "رون ویزلی", house: "gryffindor", time: "۰۹:۳۸", text: "جارویم را آماده کرده‌م، بعد از مأموریت کتابخانه می‌بینمت!" },
@@ -247,14 +259,29 @@ function mergeState(saved, house) {
   const merged = {
     ...base,
     ...saved,
-    house: HOUSE_IDS.includes(saved.house) ? saved.house : house,
+    house: HOUSE_IDS.includes(house) ? house : (HOUSE_IDS.includes(saved.house) ? saved.house : "gryffindor"),
     user: { ...base.user, ...(saved.user || {}) },
     chat: { ...base.chat, ...(saved.chat || {}) },
     scrolls: Array.isArray(saved.scrolls) ? saved.scrolls : base.scrolls,
     daily: { ...base.daily, ...(saved.daily || {}) },
   };
   merged.daily = refreshDaily(merged.daily);
+  normalizeMemberHouses(merged);
   return merged;
+}
+
+/** گروه پیام‌ها/طومارهای اعضای شناخته‌شده را با نقشهٔ قطعی هماهنگ می‌کند و پیام‌های خود کاربر را به گروه فعلی‌اش می‌رساند */
+function normalizeMemberHouses(state) {
+  const fix = (item) => {
+    if (!item || typeof item !== "object") return;
+    if (item.mine || item.author === state.user.name) item.house = state.house;
+    else if (MEMBER_HOUSES[item.author]) item.house = MEMBER_HOUSES[item.author];
+    if (Array.isArray(item.replies)) item.replies.forEach(fix);
+  };
+  (state.chat.global || []).forEach(fix);
+  Object.values(state.chat.house || {}).forEach((list) => (list || []).forEach(fix));
+  Object.values(state.chat.private || {}).forEach((list) => (list || []).forEach(fix));
+  (state.scrolls || []).forEach(fix);
 }
 
 function refreshDaily(daily) {
@@ -309,6 +336,7 @@ export function createStore() {
   function setHouse(id) {
     if (!HOUSE_IDS.includes(id) || id === state.house) return;
     state.house = id;
+    normalizeMemberHouses(state);
     if (typeof document !== "undefined") document.documentElement.dataset.house = id;
     try { window.localStorage.setItem(HOUSE_KEY, id); } catch { /* نادیده */ }
     persist();
@@ -530,6 +558,8 @@ export function createStore() {
         const next = detectHouse();
         if (next !== state.house) {
           state.house = next;
+          normalizeMemberHouses(state);
+          persist();
           if (typeof document !== "undefined") document.documentElement.dataset.house = next;
           emit("house", { house: next });
         }
