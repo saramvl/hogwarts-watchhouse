@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="داشبورد چالش‌ها و تعاملات هاگوارتز — حدس طلسم، معمای ابوالهول، شکار اسنیچ، چت جغد و طومار جادویی" />
+  <link rel="icon" type="image/png" href="../assets/hogwarts-crest.png" />
+  <link rel="apple-touch-icon" href="../assets/hogwarts-crest.png" />
+  <title>چالش‌ها و تعاملات · هاگوارتز</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/hub-layout.css" />
+  <link rel="stylesheet" href="./css/hub-components.css" />
+
+  <script>
+    /* اعمال زودهنگام تم دانشکده پیش از نقاشی صفحه، هماهنگ با سایت اصلی */
+    (function () {
+      var KEY = "hogwartsMyHouse";
+      var known = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      try {
+        var house = new URLSearchParams(window.location.search).get("house") || "";
+        if (known.indexOf(house) === -1) house = window.localStorage.getItem(KEY) || "";
+        if (known.indexOf(house) !== -1) document.documentElement.dataset.house = house;
+      } catch (error) {
+        /* ذخیره محلی در دسترس نیست */
+      }
+    })();
+  </script>
+</head>
+
+<body>
+  <!-- نوبار اختصاصی: بازگشت، لوگوی هاگوارتز، شمارنده امتیاز گروه -->
+  <header class="hub-nav" aria-label="ناوبری داشبورد">
+    <div class="hub-nav__inner">
+      <button class="hub-back" id="hubBack" type="button" aria-label="بازگشت به صفحه قبلی" title="بازگشت">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M9.5 5.5 4 11l5.5 5.5M4.5 11H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M17 6.5 20 4M17 17.5 20 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".45" />
+        </svg>
+      </button>
+
+      <a class="hub-brand" href="../index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
+        <span class="hub-brand__mark" aria-hidden="true">
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            poster="../assets/logo-vid-poster.webp"
+            tabindex="-1"
+          >
+            <source src="../assets/logo-vid.webm" type="video/webm" />
+          </video>
+        </span>
+      </a>
+
+      <div class="hub-points" id="hubPointsBox" aria-live="polite" aria-label="مجموع امتیاز دانشکده">
+        <img class="hub-points__crest" id="hubPointsCrest" src="../assets/gryffindor/house-gryffindor-crest.webp" alt="" />
+        <span class="hub-points__meta">
+          <span class="hub-points__label">امتیاز گروه</span>
+          <strong class="hub-points__value" id="housePointsValue">۰</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-shell">
+    <!-- نوار وضعیت کاربر + جام گروه‌ها -->
+    <section class="hub-status" id="hubStatus" aria-label="وضعیت کاربر و جام گروه‌ها"></section>
+
+    <!-- چیدمان سه‌ستونه دسکتاپ / تب‌های موبایل -->
+    <div class="hub-grid" id="hubGrid">
+      <section class="hub-column" data-panel="challenges" id="panel-challenges" aria-label="چالش‌های روز">
+        <div class="hub-column__head">
+          <span class="hub-column__eyebrow">آزمون‌های روزانه</span>
+          <h2 class="hub-column__title">چالش‌ها</h2>
+        </div>
+        <div class="hub-card-slot" id="spelldle-root" data-module="spelldle">
+          <div class="hub-loading">طلسم‌ها در حال آماده‌سازی‌اند…</div>
+        </div>
+        <div class="hub-card-slot" id="riddle-root" data-module="riddle">
+          <div class="hub-loading">معمای ابوالهول در راه است…</div>
+        </div>
+      </section>
+
+      <section class="hub-column" data-panel="quests" id="panel-quests" aria-label="مأموریت‌ها و شکار اسنیچ">
+        <div class="hub-column__head">
+          <span class="hub-column__eyebrow">وظایف و شکار</span>
+          <h2 class="hub-column__title">مأموریت‌ها</h2>
+        </div>
+        <div class="hub-card-slot" id="snitch-root" data-module="snitch">
+          <div class="hub-loading">رد بال اسنیچ را دنبال می‌کنیم…</div>
+        </div>
+        <div class="hub-card-slot" id="quests-root" data-module="quests">
+          <div class="hub-loading">فهرست مأموریت‌ها بارگذاری می‌شود…</div>
+        </div>
+      </section>
+
+      <section class="hub-column" data-panel="social" id="panel-social" aria-label="تعاملات و پیام‌رسان جغد">
+        <div class="hub-segment" role="tablist" aria-label="انتخاب بخش تعاملات">
+          <button class="hub-segment__btn is-active" id="socialTabChat" type="button" role="tab" aria-selected="true" aria-controls="socialChatPane" data-social="chat">
+            <span aria-hidden="true">🦉</span> چت جغد
+          </button>
+          <button class="hub-segment__btn" id="socialTabScrolls" type="button" role="tab" aria-selected="false" aria-controls="socialScrollsPane" data-social="scrolls">
+            <span aria-hidden="true">📜</span> طومار جادویی
+          </button>
+        </div>
+
+        <div class="hub-social-pane" id="socialChatPane" role="tabpanel" aria-labelledby="socialTabChat">
+          <div class="hub-card-slot" id="chatroom-root" data-module="chatroom">
+            <div class="hub-loading">جغدها در حال پرواز…</div>
+          </div>
+        </div>
+
+        <div class="hub-social-pane" id="socialScrollsPane" role="tabpanel" aria-labelledby="socialTabScrolls" hidden>
+          <div class="hub-card-slot" id="scrolls-root" data-module="scrolls">
+            <div class="hub-loading">طومارها در حال باز شدن…</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- تب‌های موبایل -->
+  <nav class="hub-mobile-tabs" aria-label="تب‌های داشبورد">
+    <button class="hub-mobile-tabs__btn is-active" type="button" data-mobile-tab="challenges" aria-current="page">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">✨</span>
+      <span>چالش‌ها</span>
+    </button>
+    <button class="hub-mobile-tabs__btn" type="button" data-mobile-tab="quests">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">🪶</span>
+      <span>مأموریت‌ها</span>
+    </button>
+    <button class="hub-mobile-tabs__btn" type="button" data-mobile-tab="social">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">🦉</span>
+      <span>تعاملات</span>
+    </button>
+  </nav>
+
+  <div class="hub-toast-stack" id="hubToast" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
