@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
+  <script src="./assets/house-reset.js"></script>
+  <meta name="theme-color" content="#070a12" />
+  <meta name="description" content="مراسم گروه‌بندی هاگوارتز — آزمون کلاه گروه‌بندی برای تعیین گروه شما" />
+  <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
+  <link rel="apple-touch-icon" href="./assets/hogwarts-crest.png" />
+  <title>مراسم گروه‌بندی | تماشاخانه‌ی هاگوارتز</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./assets/sorting/sorting.css" />
+</head>
+
+<body>
+  <canvas id="starCanvas" aria-hidden="true"></canvas>
+
+  <!-- نوبار مینیمال: بازگشت، لوگو، سهمیهٔ آزمون -->
+  <header class="sort-nav" aria-label="ناوبری آزمون">
+    <div class="sort-nav__inner">
+      <a class="sort-back" id="sortBack" href="./index.html" aria-label="بازگشت" title="بازگشت">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M9.5 5.5 4 11l5.5 5.5M4.5 11H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <a class="sort-brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
+        <span class="sort-brand__mark" aria-hidden="true">
+          <video autoplay muted loop playsinline preload="auto" poster="./assets/logo-vid-poster.webp" tabindex="-1">
+            <source src="./assets/logo-vid.webm" type="video/webm" />
+          </video>
+        </span>
+      </a>
+      <div class="sort-quota" id="sortQuota" aria-live="polite"><span>🎩</span><span>…</span></div>
+    </div>
+  </header>
+
+  <main class="sort-shell">
+    <!-- خوش‌آمدگویی -->
+    <section class="sort-card sort-card--center" id="screen-welcome">
+      <div class="sort-hat" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 92C38 86 82 86 102 92C106 93 108 98 101 100C78 106 42 106 19 100C12 98 14 93 18 92Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M32 90C36 68 42 50 51 34C56 25 65 18 75 18C70 25 68 33 72 41C77 51 82 68 88 90" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M44 65C52 61 62 61 74 66" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M47 76C56 79 65 78 73 75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+          <circle cx="24" cy="36" r="2" fill="currentColor"/>
+          <circle cx="96" cy="42" r="1.8" fill="currentColor"/>
+          <path d="M90 24L92 28L96 30L92 32L90 36L88 32L84 30L88 28L90 24Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <p class="sort-english">HOGWARTS SORTING CEREMONY</p>
+      <p class="sort-eyebrow">مدرسه علوم و فنون جادوگری هاگوارتز</p>
+      <h1 class="sort-title">مراسم گروه‌بندی هاگوارتز</h1>
+      <p class="sort-quote">«شاید ظاهر زیبایی نداشته باشم، اما بر اساس ظاهر قضاوت نکن... هیچ چیز در سرت پنهان نیست که کلاه گروه‌بندی نتواند آن را ببیند.»</p>
+
+      <div class="sort-status" id="welcomeStatus"></div>
+
+      <div class="sort-rules">
+        <p>• این آزمون شامل <strong>۲۵ پرسش غیرکلیشه‌ای</strong> برگرفته از کتاب‌ها، منابع رسمی دنیای جادوگری و روانشناسی فندوم است.</p>
+        <p>• تعداد گزینه‌ها در هر پرسش (از ۲ تا ۶ گزینه) بسته به موقعیت تغییر می‌کند؛ به دنبال پاسخ «درست» نباش، اولین غریزه‌ات را انتخاب کن.</p>
+        <p>• در پایان، کلاه <strong>گروه نهایی تو</strong> را اعلام می‌کند و همان لحظه به‌عنوان گروه تو در سایت ثبت می‌شود.</p>
+        <p>• <strong>دو آزمون اول رایگان</strong> است؛ از آزمون سوم به بعد هر بار <strong>۱۵٬۰۰۰ تومان</strong> هزینه دارد.</p>
+      </div>
+
+      <div class="sort-actions" id="welcomeActions"></div>
+    </section>
+
+    <!-- پرداخت -->
+    <section class="sort-card sort-card--center" id="screen-pay" hidden>
+      <div class="sort-hat sort-hat--sm" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h3.2a1.8 1.8 0 0 1 0 3.6H9.5m0 0h3.6a1.8 1.8 0 0 1 0 3.6H9.5"/></svg>
+      </div>
+      <p class="sort-eyebrow">سهمیهٔ رایگان تمام شده</p>
+      <h2 class="sort-title">آزمون مجدد کلاه گروه‌بندی</h2>
+      <div class="pay__price"><span id="payPrice">۱۵٬۰۰۰</span><small>تومان برای هر آزمون</small></div>
+
+      <ol class="pay__steps">
+        <li class="pay__step">
+          <span class="quiz__num">۱</span>
+          <div>وارد بات تلگرام شو و دستور پرداخت آزمون گروه‌بندی را بزن.<br />
+            <a class="btn btn--ghost" id="payBotLink" href="#" target="_blank" rel="noopener" style="margin-top:8px;min-height:42px">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7 13.1 2.6 11.7c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.6.2 1.5 1.1Z"/></svg>
+              ورود به بات پرداخت
+            </a>
+          </div>
+        </li>
+        <li class="pay__step">
+          <span class="quiz__num">۲</span>
+          <div>این <strong>شناسهٔ پرداخت</strong> را برای بات بفرست تا پس از پرداخت، کد فعال‌سازی را دریافت کنی:<br />
+            <span class="pay__ref" id="payRef">—</span>
+            <button type="button" class="btn btn--text" id="payCopy">کپی</button>
+          </div>
+        </li>
+        <li class="pay__step">
+          <span class="quiz__num">۳</span>
+          <div>کد فعال‌سازی را اینجا وارد کن:
+            <form class="pay__form" id="payForm" autocomplete="off">
+              <input class="sort-input" id="payCode" type="text" inputmode="latin" maxlength="12" placeholder="XXXX-XXXX" aria-label="کد فعال‌سازی" />
+              <button class="btn btn--primary" type="submit">فعال‌سازی و شروع</button>
+            </form>
+            <p class="pay__msg" id="payMsg" aria-live="polite"></p>
+          </div>
+        </li>
+      </ol>
+      <div class="sort-actions">
+        <button type="button" class="btn btn--text" data-go="welcome">بازگشت</button>
+      </div>
+    </section>
+
+    <!-- آزمون -->
+    <section class="sort-card" id="screen-quiz" hidden>
+      <div class="quiz__head">
+        <span class="quiz__counter" id="quizCounter">سوال ۱ از ۲۵</span>
+        <span class="sort-chip sort-chip--muted" id="quizBadge">غریزه آنی</span>
+      </div>
+      <div class="quiz__track"><div class="quiz__fill" id="quizFill"></div></div>
+      <div class="quiz__body" id="quizBody">
+        <h2 class="quiz__question" id="quizQuestion"></h2>
+        <div class="quiz__options" id="quizOptions"></div>
+      </div>
+      <div class="quiz__foot">
+        <button type="button" class="btn btn--text" id="quizPrev">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          سوال قبلی
+        </button>
+        <span>انتخاب هر گزینه، تو را به پرسش بعد می‌برد</span>
+      </div>
+    </section>
+
+    <!-- تعلیق -->
+    <section class="sort-card sort-card--center" id="screen-thinking" hidden>
+      <div class="sort-hat sort-hat--sm" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 92C38 86 82 86 102 92C106 93 108 98 101 100C78 106 42 106 19 100C12 98 14 93 18 92Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M32 90C36 68 42 50 51 34C56 25 65 18 75 18C70 25 68 33 72 41C77 51 82 68 88 90" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 class="sort-title" style="font-size:1.35rem">کلاه گروه‌بندی در حال واکاوی ذهن توست...</h2>
+      <p class="thinking__whisper" id="hatWhisper">«هوم... جالب است. بسیار جالب...»</p>
+      <div class="thinking__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <!-- نتیجه -->
+    <section class="sort-card sort-card--center" id="screen-result" hidden>
+      <div class="result__halo" aria-hidden="true"></div>
+      <p class="sort-eyebrow">حکم نهایی کلاه گروه‌بندی</p>
+      <div class="result__crest"><img id="resultCrest" src="./assets/hogwarts-crest.png" alt="" /></div>
+      <p class="sort-english" id="resultEnglish"></p>
+      <h1 class="result__name" id="resultName"></h1>
+      <p class="result__founder" id="resultFounder"></p>
+      <div class="result__traits" id="resultTraits"></div>
+      <div class="result__analysis" id="resultAnalysis"></div>
+      <div class="sort-actions">
+        <a class="btn btn--primary" id="resultEnter" href="./my-house.html">
+          ورود به تالار گروه من
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <button type="button" class="btn btn--ghost" id="resultRetake">آزمون مجدد</button>
+      </div>
+      <p class="result__note" id="resultNote"></p>
+    </section>
+  </main>
+
+  <script type="module" src="./assets/sorting/sorting.js"></script>
+</body>
+</html>

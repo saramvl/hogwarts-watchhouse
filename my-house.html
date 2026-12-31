@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
+  <script>
+    /* بدون گروه ثبت‌شده، ورود فقط از مسیر مراسم گروه‌بندی (آزمون کلاه) ممکن است */
+    (function () {
+      try {
+        var h = window.localStorage.getItem("hogwartsMyHouse");
+        if (["gryffindor", "hufflepuff", "ravenclaw", "slytherin"].indexOf(h) === -1) {
+          window.location.replace("./test.html");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="theme-color" content="#070a12" />
   <meta name="description" content="گروه من | تماشاخانه‌ی هاگوارتز" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
@@ -2574,7 +2585,7 @@
             id="changeHouseBtn"
             type="button"
           >
-            تغییر گروه
+            آزمون مجدد گروه‌بندی
           </button>
         </div>
 
@@ -2948,10 +2959,8 @@
       });
 
       changeBtn.addEventListener("click", function () {
-        if (changesLeft <= 0) return;
-        changeMode = true;
-        clearPending();
-        showSelection();
+        /* تغییر گروه فقط از طریق آزمون مجدد کلاه گروه‌بندی */
+        window.location.href = "./test.html?start=1";
       });
 
       // کلیک روی باکس گروه من (به‌جز ایکون لینک خالی): باز سوسو زدن ۱۶ ثانیه پیام
@@ -3002,7 +3011,7 @@
       if (currentHouse) {
         showHome();
       } else {
-        showSelection();
+        window.location.replace("./test.html");
       }
     })();
   </script>

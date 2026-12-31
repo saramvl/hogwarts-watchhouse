@@ -1809,6 +1809,11 @@
             chip.removeAttribute("hidden");
             if (cta) cta.setAttribute("hidden", "");
           }
+        } else {
+          /* بدون گروه ثبت‌شده: مسیر «گروه من» به مراسم گروه‌بندی (آزمون کلاه) می‌رود */
+          document.querySelectorAll('a[href$="my-house.html"]').forEach(function (a) {
+            a.setAttribute("href", "./test.html");
+          });
         }
       } catch (error) {
         /* ذخیره‌ی محلی در دسترس نیست */
