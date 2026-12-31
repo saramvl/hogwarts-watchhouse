@@ -3,6 +3,10 @@
  * آماده اتصال به بک‌اند: متد setAdapter({ load, persist, sendChat }) را ببینید.
  */
 
+/** ریشهٔ سایت، مستقل از این‌که پوسته از کدام مسیر بارگذاری شده (hogwarts-challenge.html یا hub/) */
+export const SITE_BASE = new URL("../../", import.meta.url).href;
+export const ASSET_BASE = `${SITE_BASE}assets/`;
+
 export const HOUSE_KEY = "hogwartsMyHouse";
 export const STATE_KEY = "hogwartsHubState_v1";
 export const BUS_EVENT = "hub:store";
@@ -14,8 +18,8 @@ export const HOUSES = {
     en: "GRYFFINDOR",
     main: "#c62f3b",
     glow: "#ff7a66",
-    crest: "../assets/gryffindor/house-gryffindor-crest.webp",
-    button: "../assets/gryffindor/house-button.webp",
+    crest: `${ASSET_BASE}gryffindor/house-gryffindor-crest.webp`,
+    button: `${ASSET_BASE}gryffindor/house-button.webp`,
     trait: "شجاعت و دلیری",
     basePoints: 1240,
   },
@@ -25,8 +29,8 @@ export const HOUSES = {
     en: "HUFFLEPUFF",
     main: "#e8b021",
     glow: "#ffd94d",
-    crest: "../assets/hufflepuff/house-hufflepuff-crest.webp",
-    button: "../assets/hufflepuff/house-button.webp",
+    crest: `${ASSET_BASE}hufflepuff/house-hufflepuff-crest.webp`,
+    button: `${ASSET_BASE}hufflepuff/house-button.webp`,
     trait: "وفاداری و صبر",
     basePoints: 1085,
   },
@@ -36,8 +40,8 @@ export const HOUSES = {
     en: "RAVENCLAW",
     main: "#3a7bd5",
     glow: "#7db8ff",
-    crest: "../assets/ravenclaw/house-ravenclaw-crest.webp",
-    button: "../assets/ravenclaw/house-button.webp",
+    crest: `${ASSET_BASE}ravenclaw/house-ravenclaw-crest.webp`,
+    button: `${ASSET_BASE}ravenclaw/house-button.webp`,
     trait: "خرد و دانش",
     basePoints: 1310,
   },
@@ -47,8 +51,8 @@ export const HOUSES = {
     en: "SLYTHERIN",
     main: "#2e9e5b",
     glow: "#5fe08a",
-    crest: "../assets/slytherin/house-slytherin-crest.webp",
-    button: "../assets/slytherin/house-button.webp",
+    crest: `${ASSET_BASE}slytherin/house-slytherin-crest.webp`,
+    button: `${ASSET_BASE}slytherin/house-button.webp`,
     trait: "جاه‌طلبی و زیرکی",
     basePoints: 1190,
   },

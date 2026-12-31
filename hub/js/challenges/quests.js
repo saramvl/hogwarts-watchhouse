@@ -2,11 +2,11 @@
  * quests.js — مأموریت‌های روزانه (کتابخانه/تماشاخانه/جغد) و وضعیت شکار اسنیچ طلایی
  */
 
-import { hashString, todayKey } from "../store.js";
+import { hashString, todayKey, SITE_BASE } from "../store.js";
 
 const SNITCH_SPOTS = [
-  { id: "library", label: "کتابخانه", icon: "📚", href: "../my-house.html" },
-  { id: "watchhouse", label: "تماشاخانه", icon: "🎬", href: "../watchhouse.html" },
+  { id: "library", label: "کتابخانه", icon: "📚", href: `${SITE_BASE}my-house.html` },
+  { id: "watchhouse", label: "تماشاخانه", icon: "🎬", href: `${SITE_BASE}watchhouse.html` },
 ];
 
 /** محل اسنیچ امروز به‌صورت قطعی از روی تاریخ انتخاب می‌شود */

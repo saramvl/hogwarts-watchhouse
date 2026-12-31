@@ -4,7 +4,7 @@
  * تب‌های موبایل و تعاملات، و بارگذاری پویای ماژول‌ها (dynamic import).
  */
 
-import { createStore, HOUSES } from "./store.js";
+import { createStore, HOUSES, SITE_BASE } from "./store.js";
 
 const store = createStore();
 const faNum = (n) => Math.round(Number(n) || 0).toLocaleString("fa-IR");
@@ -50,11 +50,11 @@ function setupBackButton() {
     })();
     if (window.history.length > 1 && sameOrigin) {
       /* اگر مرورگر صفحه‌ای برای بازگشت نداشت، به خانه برو */
-      const fallback = window.setTimeout(() => { window.location.href = "../index.html"; }, 900);
+      const fallback = window.setTimeout(() => { window.location.href = `${SITE_BASE}index.html`; }, 900);
       window.addEventListener("pagehide", () => window.clearTimeout(fallback), { once: true });
       window.history.back();
     } else {
-      window.location.href = "../index.html";
+      window.location.href = `${SITE_BASE}index.html`;
     }
   });
 }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070a12" />
-  <meta name="description" content="چالش هاگوارتز | تماشاخانه‌ی هاگوارتز" />
+  <meta name="description" content="داشبورد چالش‌ها و تعاملات هاگوارتز — حدس طلسم، معمای ابوالهول، شکار اسنیچ، چت جغد و طومار جادویی" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
   <link rel="apple-touch-icon" href="./assets/hogwarts-crest.png" />
   <title>چالش هاگوارتز | تماشاخانه‌ی هاگوارتز</title>
@@ -16,914 +16,137 @@
     rel="stylesheet"
   />
 
-  <style>
-    :root {
-      color-scheme: dark;
-      --night: #070a12;
-      --navy: #101a2b;
-      --silver: #e5e8ef;
-      --muted: #aeb7c7;
-      --gold: #e8ca82;
-      --gold-bright: #fff0b5;
-      --line: rgba(225, 232, 243, 0.14);
-    }
+  <link rel="stylesheet" href="./hub/css/hub-layout.css" />
+  <link rel="stylesheet" href="./hub/css/hub-components.css" />
 
-    @property --orbit-angle {
-      syntax: "<angle>";
-      inherits: false;
-      initial-value: 0deg;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 92px;
-      background-color: #04060b;
-    }
-
-    body {
-      margin: 0;
-      min-width: 320px;
-      overflow-x: hidden;
-      background-color: #04060b;
-      color: var(--silver);
-      font-family: "Vazirmatn", system-ui, sans-serif;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font: inherit;
-    }
-
-    ::selection {
-      background: rgba(232, 202, 130, 0.3);
-      color: #fff;
-    }
-    /* نوبار شیشه‌ای */
-    .site-header {
-      position: fixed;
-      z-index: 20;
-      inset-inline: 0;
-      top: 14px;
-      padding-inline: 0;
-      transition:
-        opacity 0.35s ease,
-        transform 0.35s ease,
-        visibility 0.35s ease;
-    }
-
-    .site-header.nav-hidden {
-      opacity: 0;
-      transform: translateY(calc(-100% - 24px));
-      pointer-events: none;
-      visibility: hidden;
-    }
-
-    .nav-shell {
-      width: min(1320px, 84%);
-      margin-inline: auto;
-    }
-
-    .nav-glass {
-      position: relative;
-      isolation: isolate;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      min-height: 62px;
-      padding: 0 14px;
-      border: 1px solid rgba(225, 232, 243, 0.1);
-      border-radius: 999px;
-      background: rgba(7, 11, 20, 0.47);
-      box-shadow:
-        0 12px 36px rgba(0, 0, 0, 0.24),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
-      backdrop-filter: blur(12px) saturate(150%);
-    }
-
-    /* خط باریک و نور زرد چرخان */
-    .nav-glass::before {
-      content: "";
-      position: absolute;
-      z-index: 3;
-      inset: -2px;
-      padding: 2px;
-      border-radius: inherit;
-      pointer-events: none;
-      background: conic-gradient(
-        from var(--orbit-angle),
-        transparent 0deg 344deg,
-        rgba(255, 214, 126, 0.05) 350deg,
-        rgba(255, 214, 126, 0.45) 356deg,
-        var(--gold-bright) 359deg,
-        transparent 360deg
-      );
-      -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      filter: drop-shadow(0 0 3px rgba(255, 213, 115, 0.55));
-      animation:
-        border-orbit 7s linear infinite,
-        border-twinkle 1.8s ease-in-out infinite;
-    }
-
-    @keyframes border-orbit {
-      to {
-        --orbit-angle: 360deg;
-      }
-    }
-
-    @keyframes border-twinkle {
-      0%,
-      100% {
-        opacity: 0.52;
-      }
-      50% {
-        opacity: 1;
-      }
-    }
-
-    .nav-glass > * {
-      position: relative;
-      z-index: 2;
-    }
-
-    .brand {
-      display: inline-flex;
-      flex: 0 0 auto;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .brand__mark {
-      position: relative;
-      display: grid;
-      width: 106px;
-      height: 62px;
-      flex: 0 0 auto;
-      place-items: center;
-    }
-
-    .brand__fallback,
-    .brand__image,
-    .brand__video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .brand__image,
-    .brand__video {
-      filter: drop-shadow(0 2px 9px rgba(232, 202, 130, 0.18));
-    }
-
-    .brand__copy {
-      display: grid;
-      gap: 3px;
-    }
-
-    .brand__name {
-      direction: ltr;
-      color: #f2ead6;
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 0.84rem;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      line-height: 1;
-    }
-
-    .brand__subtitle {
-      color: #aeb6c5;
-      font-size: 0.62rem;
-      letter-spacing: 0.02em;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(20px, 2.4vw, 34px);
-    }
-
-    .nav-links a:not(.mobile-cta) {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-      padding-block: 4px;
-      color: rgba(229, 232, 239, 0.74);
-      font-size: 0.83rem;
-      transition: color 180ms ease;
-    }
-
-    .nav-links a.mobile-cta {
-      display: none;
-    }
-
-    .nav-links a:not(.mobile-cta):hover,
-    .nav-links a.is-active {
-      color: #fff;
-    }
-
-    .nav-links a:not(.mobile-cta):focus-visible {
-      border-radius: 999px;
-      outline: 1px solid rgba(232, 202, 130, 0.6);
-      outline-offset: 5px;
-    }
-
-    /* هلال باریک زیر نام بخش‌ها؛ نور روی آن از چپ به راست یا برعکس حرکت می‌کند */
-    .nav-crescent {
-      display: block;
-      width: 40px;
-      height: 10px;
-      overflow: visible;
-      opacity: 0.5;
-      transform: scaleX(0.92);
-      transition:
-        opacity 220ms ease,
-        transform 220ms ease;
-      pointer-events: none;
-    }
-
-    .nav-links a:not(.mobile-cta):hover .nav-crescent,
-    .nav-links a:not(.mobile-cta):focus-visible .nav-crescent,
-    .nav-links a.is-active .nav-crescent {
-      opacity: 1;
-      transform: scaleX(1);
-    }
-
-    .nav-crescent__base {
-      fill: none;
-      stroke: rgba(232, 202, 130, 0.34);
-      stroke-width: 0.75;
-      stroke-linecap: round;
-    }
-
-    .nav-links a.is-active .nav-crescent__base {
-      stroke: rgba(232, 202, 130, 0.55);
-    }
-
-    .nav-crescent__light {
-      fill: none;
-      stroke: #ffe9a8;
-      stroke-width: 1.05;
-      stroke-linecap: round;
-      stroke-dasharray: 16 84;
-      stroke-dashoffset: 16;
-      opacity: 0;
-      filter:
-        drop-shadow(0 0 2px rgba(255, 214, 126, 0.85))
-        drop-shadow(0 0 5px rgba(255, 190, 90, 0.35));
-    }
-
-    .nav-links a.crescent-go .nav-crescent__light {
-      opacity: 1;
-      animation: crescent-travel 0.75s cubic-bezier(0.45, 0, 0.25, 1) backwards;
-    }
-
-    .nav-links a.crescent-go.crescent-reverse .nav-crescent__light {
-      animation-direction: reverse;
-    }
-
-    @keyframes crescent-travel {
-      from {
-        stroke-dashoffset: 16;
-      }
-      to {
-        stroke-dashoffset: -84;
-      }
-    }
-
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex: 0 0 auto;
-      min-height: 38px;
-      padding: 0 15px;
-      border: 1px solid rgba(232, 202, 130, 0.38);
-      border-radius: 999px;
-      background: rgba(232, 202, 130, 0.07);
-      color: #f2e4bf;
-      font-size: 0.79rem;
-      transition:
-        background 180ms ease,
-        border-color 180ms ease,
-        transform 180ms ease;
-    }
-
-    .nav-cta:hover {
-      transform: translateY(-1px);
-      border-color: rgba(255, 225, 153, 0.8);
-      background: rgba(232, 202, 130, 0.16);
-    }
-
-    .nav-cta svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .menu-toggle,
-    .mobile-cta {
-      display: none;
-    }
-    @media (max-width: 920px) {
-      .site-header {
-        top: 10px;
-        padding-inline: 0;
-      }
-
-      .nav-shell {
-        width: min(1320px, 88%);
-      }
-
-      .nav-glass {
-        min-height: 60px;
-        padding-inline: 12px;
-        border-radius: 999px;
-        background: rgba(7, 11, 20, 0.37);
-      }
-
-      .nav-links,
-      .nav-cta {
-        display: none;
-      }
-
-      .menu-toggle {
-        display: grid;
-        width: 42px;
-        height: 42px;
-        flex: 0 0 auto;
-        place-content: center;
-        gap: 5px;
-        border: 1px solid rgba(225, 232, 243, 0.14);
-        border-radius: 13px;
-        background: rgba(255, 255, 255, 0.04);
-        color: #fff;
-        cursor: pointer;
-      }
-
-      .menu-toggle span {
-        display: block;
-        width: 17px;
-        height: 1px;
-        background: #e6d5a6;
-        transition:
-          transform 180ms ease,
-          opacity 180ms ease;
-      }
-
-      .nav-glass.is-open .menu-toggle span:first-child {
-        transform: translateY(3px) rotate(45deg);
-      }
-
-      .nav-glass.is-open .menu-toggle span:last-child {
-        transform: translateY(-3px) rotate(-45deg);
-      }
-
-      .nav-glass.is-open .nav-links {
-        position: absolute;
-        z-index: 5;
-        top: calc(100% + 11px);
-        right: 0;
-        left: 0;
-        display: flex;
-        align-items: stretch;
-        flex-direction: column;
-        gap: 3px;
-        padding: 10px;
-        border: 1px solid rgba(225, 232, 243, 0.14);
-        border-radius: 17px;
-        background: rgba(8, 13, 23, 0.57);
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
-        -webkit-backdrop-filter: blur(12px) saturate(150%);
-        backdrop-filter: blur(12px) saturate(150%);
-      }
-
-      .nav-glass.is-open .nav-links a {
-        align-items: flex-start;
-        gap: 0;
-        padding: 12px 13px;
-        border-radius: 10px;
-      }
-
-      .nav-glass.is-open .nav-links a:hover {
-        background: rgba(255, 255, 255, 0.05);
-      }
-
-      .nav-glass.is-open .nav-links .nav-crescent {
-        visibility: hidden;
-      }
-
-      .nav-glass.is-open .nav-links a.is-active .nav-crescent,
-      .nav-glass.is-open .nav-links a.crescent-go .nav-crescent,
-      .nav-glass.is-open .nav-links a:focus-visible .nav-crescent {
-        visibility: visible;
-      }
-
-      .nav-glass.is-open .nav-links .mobile-cta {
-        display: block;
-        margin-top: 5px;
-        background: linear-gradient(135deg, #f0d995, #cbaa61);
-        color: #17150f;
-        text-align: center;
-        font-weight: 600;
-      }
-
-    }
-    @media (max-width: 620px) {
-      .site-header {
-        padding-inline: 0;
-      }
-
-      .nav-shell {
-        width: 92%;
-      }
-
-      .nav-glass {
-        min-height: 56px;
-        padding-inline: 10px;
-      }
-
-      .brand {
-        gap: 8px;
-        min-width: 0;
-      }
-
-      .brand__mark {
-        width: 92px;
-        height: 54px;
-      }
-
-      .brand__name {
-        font-size: 0.82rem;
-      }
-
-      .brand__subtitle {
-        font-size: 0.61rem;
-      }
-
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-    
-    /* رنگ نور گروه کاربر: روی هلال نوبار اعمال می‌شود (پیش‌فرض طلایی) */
-    :root {
-      --house-main: #e8ca82;
-      --house-glow: #ffe9a8;
-    }
-
-    html[data-house="gryffindor"] {
-      --house-main: #c62f3b;
-      --house-glow: #ff7a66;
-    }
-
-    html[data-house="hufflepuff"] {
-      --house-main: #e8b021;
-      --house-glow: #ffd94d;
-    }
-
-    html[data-house="ravenclaw"] {
-      --house-main: #3a7bd5;
-      --house-glow: #7db8ff;
-    }
-
-    html[data-house="slytherin"] {
-      --house-main: #2e9e5b;
-      --house-glow: #5fe08a;
-    }
-
-    .nav-crescent__base {
-      stroke: color-mix(in srgb, var(--house-glow) 34%, transparent);
-    }
-
-    .nav-links a.is-active .nav-crescent__base {
-      stroke: color-mix(in srgb, var(--house-glow) 55%, transparent);
-    }
-
-    .nav-crescent__light {
-      stroke: var(--house-glow);
-      filter:
-        drop-shadow(0 0 2px color-mix(in srgb, var(--house-glow) 85%, transparent))
-        drop-shadow(0 0 5px color-mix(in srgb, var(--house-glow) 35%, transparent));
-    }
-    /* تم نوبار بر اساس گروه کاربر: بدنه‌ی شیشه‌ای، حاشیه، هاله‌ی نور، لینک فعال و دکمه‌ی CTA */
-    html[data-house] .nav-glass {
-      border-color: var(--house-main);
-      border-color: color-mix(in srgb, var(--house-main) 55%, transparent);
-      background: rgba(7, 11, 20, 0.47);
-      background:
-        linear-gradient(
-          180deg,
-          color-mix(in srgb, var(--house-main) 16%, transparent),
-          color-mix(in srgb, var(--house-main) 7%, transparent)
-        ),
-        rgba(7, 11, 20, 0.47);
-      box-shadow:
-        0 14px 38px -12px color-mix(in srgb, var(--house-main) 55%, transparent),
-        0 12px 36px rgba(0, 0, 0, 0.24),
-        inset 0 1px 0 color-mix(in srgb, var(--house-glow) 18%, transparent);
-    }
-
-    html[data-house] .brand__image,
-    html[data-house] .brand__video {
-      filter: drop-shadow(0 2px 9px color-mix(in srgb, var(--house-glow) 45%, transparent));
-    }
-
-    html[data-house] .nav-links a.is-active {
-      color: var(--house-glow);
-    }
-
-    html[data-house] .nav-links a:not(.mobile-cta):focus-visible {
-      outline-color: var(--house-main);
-      outline-color: color-mix(in srgb, var(--house-main) 65%, transparent);
-    }
-
-    html[data-house] .nav-cta {
-      border-color: var(--house-main);
-      border-color: color-mix(in srgb, var(--house-main) 60%, transparent);
-      background: color-mix(in srgb, var(--house-main) 14%, transparent);
-      color: var(--house-glow);
-    }
-
-    html[data-house] .nav-glass.is-open .nav-links .mobile-cta {
-      border: 1px solid color-mix(in srgb, var(--house-main) 55%, transparent);
-      background: linear-gradient(
-        135deg,
-        var(--house-glow),
-        color-mix(in srgb, var(--house-main) 72%, var(--house-glow))
-      );
-      color: #17150f;
-      box-shadow: 0 10px 24px color-mix(in srgb, var(--house-main) 32%, transparent);
-    }
-
-    html[data-house] .nav-glass.is-open .nav-links .mobile-cta:hover {
-      filter: brightness(1.07);
-    }
-
-    html[data-house] .nav-crescent__base {
-      stroke: var(--house-main);
-      stroke: color-mix(in srgb, var(--house-glow) 45%, transparent);
-    }
-
-    html[data-house] .nav-links a.is-active .nav-crescent__base {
-      stroke: color-mix(in srgb, var(--house-glow) 68%, transparent);
-    }
-
-    @media (max-width: 920px) {
-      html[data-house] .nav-glass {
-        background: rgba(7, 11, 20, 0.37);
-        background:
-          linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--house-main) 16%, transparent),
-            color-mix(in srgb, var(--house-main) 7%, transparent)
-          ),
-          rgba(7, 11, 20, 0.37);
-      }
-
-      html[data-house] .nav-glass.is-open {
-        background: rgba(8, 13, 23, 0.57);
-        background:
-          linear-gradient(
-            180deg,
-            color-mix(in srgb, var(--house-main) 16%, transparent),
-            color-mix(in srgb, var(--house-main) 7%, transparent)
-          ),
-          rgba(8, 13, 23, 0.57);
-      }
-    }
-
-    
-    /* پترن و رنگ پس‌زمینه بر اساس گروه کاربر */
-    :root {
-      --house-pattern: none;
-      --house-ink: #1c3565;
-    }
-
-    html[data-house="gryffindor"] {
-      --house-pattern: url("./assets/gryffindor/house-gryffindor-pattern.webp");
-      --house-ink: #6d1420;
-    }
-
-    html[data-house="hufflepuff"] {
-      --house-pattern: url("./assets/hufflepuff/house-hufflepuff-pattern.webp");
-      --house-ink: #7a5200;
-    }
-
-    html[data-house="ravenclaw"] {
-      --house-pattern: url("./assets/ravenclaw/house-ravenclaw-pattern.webp");
-      --house-ink: #173f66;
-    }
-
-    html[data-house="slytherin"] {
-      --house-pattern: url("./assets/slytherin/house-slytherin-pattern.webp");
-      --house-ink: #0c4a26;
-    }
-
-    /* بدنه‌ی صفحه‌ی چالش: فعلاً فقط نوبار؛ پس‌زمینه با پترن و رنگ گروه کاربر */
-    .challenge-main {
-      min-height: 100svh;
-      padding: 126px 0 48px;
-      background-color: #070a12;
-      background-image:
-        radial-gradient(
-          ellipse 90% 55% at 50% 0%,
-          color-mix(in srgb, var(--house-main) 18%, transparent),
-          transparent 62%
-        ),
-        linear-gradient(rgba(4, 6, 11, 0.55), rgba(4, 6, 11, 0.78)),
-        var(--house-pattern);
-      background-size: 100% 100%, 100% 100%, 540px auto;
-      background-position: 0 0, 0 0, center top;
-      background-repeat: no-repeat, no-repeat, repeat;
-    }
-
-    :root:not([data-house]) .challenge-main {
-      background-image:
-        linear-gradient(135deg, rgba(18, 29, 56, 0.9), rgba(6, 6, 6, 0.95) 75%),
-        var(--house-pattern);
-    }
-  </style>
   <script>
-    /* تم گروه: اول از پارامتر لینک داشبورد، و در صورت عدم موجودیت از گروه ذخیره‌شده به‌صورت محلی */
-    try {
-      var __knownHouses = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
-      var __houseParam = new URLSearchParams(window.location.search).get("house") || "";
-      if (__knownHouses.indexOf(__houseParam) === -1) {
-        __houseParam = window.localStorage.getItem("hogwartsMyHouse") || "";
+    /* اعمال زودهنگام تم دانشکده پیش از نقاشی صفحه، هماهنگ با سایت اصلی */
+    (function () {
+      var KEY = "hogwartsMyHouse";
+      var known = ["gryffindor", "hufflepuff", "ravenclaw", "slytherin"];
+      try {
+        var house = new URLSearchParams(window.location.search).get("house") || "";
+        if (known.indexOf(house) === -1) house = window.localStorage.getItem(KEY) || "";
+        if (known.indexOf(house) !== -1) document.documentElement.dataset.house = house;
+      } catch (error) {
+        /* ذخیره محلی در دسترس نیست */
       }
-      if (__knownHouses.indexOf(__houseParam) !== -1) {
-        document.documentElement.dataset.house = __houseParam;
-      }
-    } catch (error) {}
+    })();
   </script>
 </head>
 
 <body>
-  <header class="site-header">
-    <div class="nav-shell">
-      <div class="nav-glass" id="nav-glass">
-        <a class="brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
-          <span class="brand__mark" aria-hidden="true">
-            <video
-              class="brand__video"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="auto"
-              poster="./assets/logo-vid-poster.webp"
-              aria-hidden="true"
-              tabindex="-1"
-            >
-              <source src="./assets/logo-vid.webm" type="video/webm" />
-            </video>
-          </span>
-        </a>
+  <!-- نوبار اختصاصی: بازگشت، لوگوی هاگوارتز، شمارنده امتیاز گروه -->
+  <header class="hub-nav" aria-label="ناوبری داشبورد">
+    <div class="hub-nav__inner">
+      <button class="hub-back" id="hubBack" type="button" aria-label="بازگشت به صفحه قبلی" title="بازگشت">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M9.5 5.5 4 11l5.5 5.5M4.5 11H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M17 6.5 20 4M17 17.5 20 20" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".45" />
+        </svg>
+      </button>
 
-        <nav class="nav-links" id="primary-nav" aria-label="منوی اصلی">
-          <a class="has-crescent" href="./index.html">
-            خانه
-            <svg
-              class="nav-crescent"
-              viewBox="0 0 44 12"
-              dir="ltr"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                class="nav-crescent__base"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-              <path
-                class="nav-crescent__light"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-            </svg>
-          </a>
-          <a class="has-crescent" href="./watchhouse.html">
-            تماشاخانه
-            <svg
-              class="nav-crescent"
-              viewBox="0 0 44 12"
-              dir="ltr"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                class="nav-crescent__base"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-              <path
-                class="nav-crescent__light"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-            </svg>
-          </a>
-          <a class="has-crescent" href="./my-house.html">
-            دانشکده‌ها
-            <svg
-              class="nav-crescent"
-              viewBox="0 0 44 12"
-              dir="ltr"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                class="nav-crescent__base"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-              <path
-                class="nav-crescent__light"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-            </svg>
-          </a>
-          <a class="has-crescent" href="./index.html#library">
-            کتابخانه
-            <svg
-              class="nav-crescent"
-              viewBox="0 0 44 12"
-              dir="ltr"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                class="nav-crescent__base"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-              <path
-                class="nav-crescent__light"
-                pathLength="100"
-                d="M2.5 2 Q22 12.5 41.5 2"
-              />
-            </svg>
-          </a>
-          <a class="mobile-cta" href="./index.html#world">ماجراجویی را آغاز کن</a>
-        </nav>
+      <a class="hub-brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
+        <span class="hub-brand__mark" aria-hidden="true">
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            poster="./assets/logo-vid-poster.webp"
+            tabindex="-1"
+          >
+            <source src="./assets/logo-vid.webm" type="video/webm" />
+          </video>
+        </span>
+      </a>
 
-        <a class="nav-cta" href="./index.html#world">
-          <span>شروع ماجراجویی</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M19 12H5m6-6-6 6 6 6"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </a>
-
-        <button
-          class="menu-toggle"
-          type="button"
-          aria-label="باز و بسته کردن منو"
-          aria-controls="primary-nav"
-          aria-expanded="false"
-        >
-          <span></span>
-          <span></span>
-        </button>
+      <div class="hub-points" id="hubPointsBox" aria-live="polite" aria-label="مجموع امتیاز دانشکده">
+        <img class="hub-points__crest" id="hubPointsCrest" src="./assets/gryffindor/house-gryffindor-crest.webp" alt="" />
+        <span class="hub-points__meta">
+          <span class="hub-points__label">امتیاز گروه</span>
+          <strong class="hub-points__value" id="housePointsValue">۰</strong>
+        </span>
       </div>
     </div>
   </header>
 
-  <main class="challenge-main" aria-label="چالش هاگوارتز"></main>
+  <main class="hub-shell">
+    <!-- نوار وضعیت کاربر + جام گروه‌ها -->
+    <section class="hub-status" id="hubStatus" aria-label="وضعیت کاربر و جام گروه‌ها"></section>
 
-  <script>
-    const navGlass = document.querySelector("#nav-glass");
-    const siteHeader = document.querySelector(".site-header");
-    const menuToggle = document.querySelector(".menu-toggle");
-    const menuLinks = document.querySelectorAll("#primary-nav a");
+    <!-- چیدمان سه‌ستونه دسکتاپ / تب‌های موبایل -->
+    <div class="hub-grid" id="hubGrid">
+      <section class="hub-column" data-panel="challenges" id="panel-challenges" aria-label="چالش‌های روز">
+        <div class="hub-column__head">
+          <span class="hub-column__eyebrow">آزمون‌های روزانه</span>
+          <h2 class="hub-column__title">چالش‌ها</h2>
+        </div>
+        <div class="hub-card-slot" id="spelldle-root" data-module="spelldle">
+          <div class="hub-loading">طلسم‌ها در حال آماده‌سازی‌اند…</div>
+        </div>
+        <div class="hub-card-slot" id="riddle-root" data-module="riddle">
+          <div class="hub-loading">معمای ابوالهول در راه است…</div>
+        </div>
+      </section>
 
-    function closeMenu() {
-      navGlass.classList.remove("is-open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    }
+      <section class="hub-column" data-panel="quests" id="panel-quests" aria-label="مأموریت‌ها و شکار اسنیچ">
+        <div class="hub-column__head">
+          <span class="hub-column__eyebrow">وظایف و شکار</span>
+          <h2 class="hub-column__title">مأموریت‌ها</h2>
+        </div>
+        <div class="hub-card-slot" id="snitch-root" data-module="snitch">
+          <div class="hub-loading">رد بال اسنیچ را دنبال می‌کنیم…</div>
+        </div>
+        <div class="hub-card-slot" id="quests-root" data-module="quests">
+          <div class="hub-loading">فهرست مأموریت‌ها بارگذاری می‌شود…</div>
+        </div>
+      </section>
 
-    menuToggle.addEventListener("click", () => {
-      const isOpen = navGlass.classList.toggle("is-open");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-      if (isOpen) siteHeader.classList.remove("nav-hidden");
-    });
+      <section class="hub-column" data-panel="social" id="panel-social" aria-label="تعاملات و پیام‌رسان جغد">
+        <div class="hub-segment" role="tablist" aria-label="انتخاب بخش تعاملات">
+          <button class="hub-segment__btn is-active" id="socialTabChat" type="button" role="tab" aria-selected="true" aria-controls="socialChatPane" data-social="chat">
+            <span aria-hidden="true">🦉</span> چت جغد
+          </button>
+          <button class="hub-segment__btn" id="socialTabScrolls" type="button" role="tab" aria-selected="false" aria-controls="socialScrollsPane" data-social="scrolls">
+            <span aria-hidden="true">📜</span> طومار جادویی
+          </button>
+        </div>
 
-    menuLinks.forEach((link) => {
-      link.addEventListener("click", closeMenu);
-    });
+        <div class="hub-social-pane" id="socialChatPane" role="tabpanel" aria-labelledby="socialTabChat">
+          <div class="hub-card-slot" id="chatroom-root" data-module="chatroom">
+            <div class="hub-loading">جغدها در حال پرواز…</div>
+          </div>
+        </div>
 
-    /* نوبار هنگام اسکرول به پایین نرم محو و مخفی می‌شود و هنگام اسکرول به بالا برمی‌گردد */
-    let lastScrollY = window.scrollY;
-    let scrollTicking = false;
+        <div class="hub-social-pane" id="socialScrollsPane" role="tabpanel" aria-labelledby="socialTabScrolls" hidden>
+          <div class="hub-card-slot" id="scrolls-root" data-module="scrolls">
+            <div class="hub-loading">طومارها در حال باز شدن…</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
 
-    function updateNavbarVisibility() {
-      const currentScrollY = window.scrollY;
+  <!-- تب‌های موبایل -->
+  <nav class="hub-mobile-tabs" aria-label="تب‌های داشبورد">
+    <button class="hub-mobile-tabs__btn is-active" type="button" data-mobile-tab="challenges" aria-current="page">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">✨</span>
+      <span>چالش‌ها</span>
+    </button>
+    <button class="hub-mobile-tabs__btn" type="button" data-mobile-tab="quests">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">🪶</span>
+      <span>مأموریت‌ها</span>
+    </button>
+    <button class="hub-mobile-tabs__btn" type="button" data-mobile-tab="social">
+      <span class="hub-mobile-tabs__icon" aria-hidden="true">🦉</span>
+      <span>تعاملات</span>
+    </button>
+  </nav>
 
-      if (navGlass.classList.contains("is-open")) {
-        siteHeader.classList.remove("nav-hidden");
-      } else if (currentScrollY > lastScrollY + 5 && currentScrollY > 140) {
-        siteHeader.classList.add("nav-hidden");
-      } else if (currentScrollY < lastScrollY - 5 || currentScrollY <= 140) {
-        siteHeader.classList.remove("nav-hidden");
-      }
+  <div class="hub-toast-stack" id="hubToast" aria-live="polite" aria-atomic="false"></div>
 
-      lastScrollY = currentScrollY;
-      scrollTicking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!scrollTicking) {
-          window.requestAnimationFrame(updateNavbarVisibility);
-          scrollTicking = true;
-        }
-      },
-      { passive: true },
-    );
-
-    /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
-    const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
-    const finePointer = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    function playCrescentLight(link, force = false) {
-      if (reducedMotion) return;
-      if (link.classList.contains("crescent-go") && !force) return;
-
-      link.classList.remove("crescent-go", "crescent-reverse");
-      void link.offsetWidth; // راه‌اندازی دوباره‌ی انیمیشن
-      link.classList.toggle("crescent-reverse", Math.random() < 0.5);
-      link.classList.add("crescent-go");
-    }
-
-    crescentLinks.forEach((link) => {
-      const lightPath = link.querySelector(".nav-crescent__light");
-
-      lightPath?.addEventListener("animationend", () => {
-        link.classList.remove("crescent-go", "crescent-reverse");
-      });
-
-      link.addEventListener("click", () => {
-        playCrescentLight(link, true);
-        crescentLinks.forEach((item) => {
-          item.classList.toggle("is-active", item === link);
-        });
-      });
-
-      link.addEventListener("focus", () => playCrescentLight(link));
-
-      if (finePointer) {
-        link.addEventListener("mouseenter", () => playCrescentLight(link));
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 920) closeMenu();
-    });
-      </script>
+  <script type="module" src="./hub/js/main.js"></script>
 </body>
 </html>
