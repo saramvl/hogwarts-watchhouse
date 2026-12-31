@@ -2008,6 +2008,43 @@
       line-height: 1.6;
     }
 
+    /* کارت hogwarts-challenge: مُهر مومی شفاف، بدون پس‌زمینه و border؛ هاور همانند کارت‌های قبلی */
+    .dash-card--challenge {
+      border: none;
+      background: transparent;
+      overflow: visible;
+      box-shadow: none;
+    }
+
+    .dash-card--challenge:hover {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    /* مُهر در بالای کارت می‌نشیند تا عنوان زیر آن، روی پس‌زمینه‌ی صفحه خوانا باشد */
+    .dash-card--challenge .dash-card__img {
+      inset: 0 0 14% 0;
+      overflow: visible;
+    }
+
+    .dash-card--challenge .dash-card__img img {
+      object-fit: contain;
+      filter:
+        brightness(0.55) saturate(0.92)
+        drop-shadow(0 16px 22px rgba(0, 0, 0, 0.5));
+    }
+
+    .dash-card--challenge:hover .dash-card__img img {
+      filter:
+        brightness(0.98) saturate(1)
+        drop-shadow(0 22px 30px rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0 28px color-mix(in srgb, var(--house-glow) 45%, transparent));
+    }
+
+    .dash-card--challenge .dash-card__body {
+      padding-bottom: 5%;
+    }
+
 
 
 
@@ -2942,6 +2979,14 @@
           imgByHouse: "history-house.webp",
           alt: "تاریخچه گروه",
           cardClass: "dash-card--history",
+        },
+        {
+          id: "hogwarts-challenge",
+          title: "چالش هاگوارتز",
+          href: "./hogwarts-challenge.html",
+          imgByHouse: "hogwarts-challenge.webp",
+          alt: "مهر مومی چالش هاگوارتز",
+          cardClass: "dash-card--challenge",
         },
       ];
 
