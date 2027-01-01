@@ -234,7 +234,7 @@
      Bump USER_DB_GEN to wipe every ordinary account, session, house choice and
      profile on each browser's next visit, so everyone signs up/tests again.
      Staff accounts keep only their username, e-mail and password credentials. */
-  var USER_DB_GEN = "2027-01-01-purge-1";
+  var USER_DB_GEN = "2026-12-31-purge-2";
   var USER_DB_GEN_KEY = "hogwartsUserDbGen";
   var STAFF_KEEP_FIELDS = [
     "username", "email", "passwordHash", "passwordSalt", "passwordFallback",
@@ -1022,14 +1022,15 @@
     }
   }
 
-  /* Theme rule: before login everything stays yellow (no data-house attribute).
-     After login the user's exclusive house colour is applied, and any other script
-     that tries to change it is pulled back to the account's house. */
+  /* Theme rule: until the group is determined everything stays yellow (no data-house).
+     Once the hat has assigned a house, that house colour is applied everywhere, and
+     other scripts that try to change it are pulled back to the stored house. */
   function syncTheme() {
     var root = document.documentElement;
     if (!root) return;
     var state = getState();
-    var want = state.isAuthenticated && state.house ? state.house : "";
+    /* The group is known after the sorting hat; from then on the site uses that colour. */
+    var want = state.hasHouse ? state.house : "";
     var current = root.getAttribute("data-house") || "";
     if (current === want) return;
     if (want) root.setAttribute("data-house", want);

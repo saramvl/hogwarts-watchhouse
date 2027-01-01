@@ -160,12 +160,15 @@
       <p class="result__founder" id="resultFounder"></p>
       <div class="result__traits" id="resultTraits"></div>
       <div class="result__analysis" id="resultAnalysis"></div>
-      <div class="sort-actions">
-        <a class="btn btn--primary" id="resultEnter" href="./my-house.html">
-          <span id="resultEnterLabel">ورود به تالار گروه من</span>
+      <div class="sort-actions result__actions">
+        <button type="button" class="btn btn--ghost" id="resultRetake">آزمون مجدد</button>
+        <a class="btn btn--ghost" id="resultHome" href="./index.html">خانه</a>
+        <a class="btn btn--ghost" id="resultWatchhouse" href="./watchhouse.html">تماشاخانه</a>
+        <a class="btn btn--primary result__enter" id="resultEnter" href="./my-house.html">
+          <span id="resultEnterLabel">ورود به تالار</span>
+          <span class="result__hall" id="resultHall"></span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
         </a>
-        <button type="button" class="btn btn--ghost" id="resultRetake">آزمون مجدد</button>
       </div>
       <p class="result__note" id="resultNote"></p>
     </section>
