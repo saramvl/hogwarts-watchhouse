@@ -9,6 +9,7 @@
   <title>پنل مدیریت | تماشاخانه‌ی هاگوارتز</title>
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
   <link rel="stylesheet" href="./assets/auth.css" />
+  <link rel="stylesheet" href="./assets/site.css" />
   <link rel="stylesheet" href="./assets/admin.css" />
   <script src="./assets/auth.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,20 +48,116 @@
   </section>
 
   <div class="admin-app" id="adminAppView" hidden>
-    <header class="admin-topbar">
-      <a class="admin-brand" href="./index.html" aria-label="بازگشت به صفحهٔ اصلی هاگوارتز">
-        <img src="./assets/hogwarts-crest.png" alt="" />
-        <span>
-          <small>HOGWARTS WATCHHOUSE</small>
-          <strong>پنل مدیریت</strong>
-        </span>
-      </a>
-      <div class="admin-topbar__account">
-        <span class="admin-role-badge" id="adminRoleBadge"></span>
-        <span class="admin-username" id="adminUsernameLabel" dir="ltr"></span>
-        <button type="button" class="admin-button admin-button--ghost" id="adminLogout" title="بازگشت به سایت بدون خروج از حساب" aria-label="خروج از پنل مدیریت و بازگشت به سایت">خروج از پنل</button>
+  <header class="site-header admin-site-header">
+    <div class="nav-shell">
+      <div class="nav-glass" id="nav-glass" data-no-auth-nav>
+        <a class="brand" href="./index.html" aria-label="هاگوارتز، صفحه‌ی اصلی">
+          <span class="brand__mark" aria-hidden="true">
+            <img class="brand__image" src="./assets/hogwarts-crest.png" alt="" />
+          </span>
+        </a>
+
+        <nav class="nav-links" id="primary-nav" aria-label="منوی اصلی">
+          <a class="has-crescent" href="./index.html">
+                      خانه
+                      <svg
+                        class="nav-crescent"
+                        viewBox="0 0 44 12"
+                        dir="ltr"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          class="nav-crescent__base"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                        <path
+                          class="nav-crescent__light"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                      </svg>
+                    </a>
+          <a class="has-crescent" href="./watchhouse.html">
+                      تماشاخانه
+                      <svg
+                        class="nav-crescent"
+                        viewBox="0 0 44 12"
+                        dir="ltr"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          class="nav-crescent__base"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                        <path
+                          class="nav-crescent__light"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                      </svg>
+                    </a>
+          <a class="has-crescent" href="./my-house.html">
+                      دانشکده‌ها
+                      <svg
+                        class="nav-crescent"
+                        viewBox="0 0 44 12"
+                        dir="ltr"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          class="nav-crescent__base"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                        <path
+                          class="nav-crescent__light"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                      </svg>
+                    </a>
+          <a class="has-crescent is-active" href="./admin.html">
+                      پنل مدیریت
+                      <svg
+                        class="nav-crescent"
+                        viewBox="0 0 44 12"
+                        dir="ltr"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <path
+                          class="nav-crescent__base"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                        <path
+                          class="nav-crescent__light"
+                          pathLength="100"
+                          d="M2.5 2 Q22 12.5 41.5 2"
+                        />
+                      </svg>
+                    </a>
+        </nav>
+
+        <div class="admin-topbar__account">
+          <span class="admin-role-badge" id="adminRoleBadge"></span>
+          <span class="admin-username" id="adminUsernameLabel" dir="ltr"></span>
+          <button type="button" class="auth-nav__button" data-auth-logout>خروج</button>
+          <button type="button" class="admin-button admin-button--ghost" id="adminLogout" title="بازگشت به سایت بدون خروج از حساب" aria-label="بازگشت به سایت بدون خروج از حساب">بازگشت به سایت</button>
+        </div>
+
+        <button class="menu-toggle" type="button" aria-label="باز و بسته کردن منو" aria-controls="primary-nav" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
 
     <div class="admin-layout">
       <aside class="admin-sidebar">
@@ -76,6 +173,16 @@
 
   <div class="admin-toast-stack" id="adminToastStack" aria-live="polite" aria-atomic="false"></div>
   <noscript><p class="admin-noscript">برای استفاده از پنل مدیریت، جاوااسکریپت مرورگر را فعال کن.</p></noscript>
+  <script>
+    (function () {
+      var navGlass = document.getElementById("nav-glass");
+      var toggle = document.querySelector(".admin-site-header .menu-toggle");
+      toggle.addEventListener("click", function () {
+        var open = navGlass.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(open));
+      });
+    })();
+  </script>
   <script src="./assets/password-toggle.js"></script>
   <script type="module" src="./assets/admin.js"></script>
 </body>

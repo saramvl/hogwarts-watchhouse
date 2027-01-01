@@ -89,18 +89,15 @@
     $("accountSessionText").textContent = !state.hasHouse
       ? "حساب تو فعال است، اما برای باز شدن کامل سایت هنوز باید گروهت را با آزمون انتخاب کنی."
       : isStaff
-        ? "حساب " + account.username + " فعال است و می‌توانی از پنل مدیریت با دسترسی اختصاص‌یافته استفاده کنی."
+        ? "حساب " + account.username + " فعال است؛ علاوه بر بخش‌های عادی سایت، از پنل مدیریت با دسترسی اختصاص‌یافته‌ات هم استفاده می‌کنی."
         : "حساب " + account.username + " فعال است و همهٔ بخش‌های سایت برایت باز است.";
     $("accountContinue").href = !state.hasHouse
       ? auth.testUrl(next)
-      : isStaff
-        ? auth.siteUrl("admin.html")
-        : auth.siteUrl("my-house.html");
+      : auth.siteUrl("my-house.html");
     $("accountContinue").textContent = !state.hasHouse
       ? "رفتن به آزمون گروه‌بندی"
-      : isStaff
-        ? "ورود به پنل مدیریت"
-        : "ادامه و ورود به گروه من";
+      : "ادامه و ورود به گروه من";
+    $("accountAdmin").hidden = !(state.hasHouse && isStaff);
   }
 
   function render() {

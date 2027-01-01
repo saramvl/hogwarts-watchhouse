@@ -145,26 +145,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 
 /* Application shell */
 .admin-app { min-height: 100svh; }
-.admin-topbar {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 13px clamp(16px, 4vw, 48px);
-  border-bottom: 1px solid var(--admin-line);
-  background: rgba(7, 10, 18, 0.9);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-.admin-brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
-.admin-brand img { width: 38px; height: 44px; object-fit: contain; }
-.admin-brand span { display: grid; gap: 2px; }
-.admin-brand small { color: var(--admin-gold); font-family: Cinzel, Georgia, serif; font-size: 9px; letter-spacing: 0.1em; }
-.admin-brand strong { font-size: 16px; }
-.admin-topbar__account { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.admin-topbar__account { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .admin-role-badge,
 .admin-chip {
   display: inline-flex;
@@ -180,8 +161,8 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 .admin-role-badge--house { color: #b9d8ff; border-color: rgba(125, 184, 255, 0.35); background: rgba(58, 123, 213, 0.12); }
 .admin-username { max-width: 220px; overflow: hidden; color: var(--admin-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.admin-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; width: min(1500px, 96%); margin: 0 auto; padding: 26px 0 50px; }
-.admin-sidebar { align-self: start; position: sticky; top: 94px; }
+.admin-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; width: min(1500px, 96%); margin: 0 auto; padding: 104px 0 50px; }
+.admin-sidebar { align-self: start; position: sticky; top: 104px; }
 .admin-sidebar nav { display: grid; gap: 6px; }
 .admin-nav-button {
   display: flex;
@@ -189,16 +170,16 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   min-height: 46px;
   align-items: center;
   gap: 10px;
-  padding: 10px 13px;
+  padding: 10px 16px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 999px;
   color: var(--admin-muted);
   background: transparent;
   text-align: right;
   transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 .admin-nav-button:hover { color: var(--admin-text); background: rgba(232, 202, 130, 0.07); }
-.admin-nav-button.is-active { color: var(--admin-gold-bright); border-color: var(--admin-line); background: rgba(232, 202, 130, 0.12); }
+.admin-nav-button.is-active { color: var(--admin-gold-bright); border-color: var(--admin-gold); background: rgba(232, 202, 130, 0.14); box-shadow: 0 0 18px -8px var(--admin-gold); }
 .admin-nav-button__icon { width: 22px; text-align: center; font-size: 17px; }
 .admin-nav-button__label { font-size: 12px; font-weight: 600; }
 .admin-sidebar-note { display: flex; gap: 9px; margin-top: 22px; padding: 13px; border: 1px dashed var(--admin-line); border-radius: 13px; color: var(--admin-muted); font-size: 10px; line-height: 1.8; }
@@ -299,12 +280,9 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 }
 
 @media (max-width: 760px) {
-  .admin-topbar { position: static; align-items: flex-start; padding: 12px 16px; }
-  .admin-brand small { font-size: 8px; }
-  .admin-brand strong { font-size: 14px; }
   .admin-topbar__account { gap: 6px; }
   .admin-username { max-width: 130px; }
-  .admin-layout { display: block; width: min(100% - 28px, 1500px); padding-top: 16px; }
+  .admin-layout { display: block; width: min(100% - 28px, 1500px); padding-top: 96px; }
   .admin-sidebar { position: static; margin-bottom: 18px; }
   .admin-sidebar nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 5px; }
   .admin-nav-button { width: auto; min-width: max-content; min-height: 40px; padding: 8px 11px; }
@@ -322,9 +300,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 @media (max-width: 500px) {
   .admin-login-view { padding: 14px; }
   .admin-login-card { padding: 25px 19px; border-radius: 20px; }
-  .admin-topbar { gap: 8px; }
-  .admin-brand img { width: 30px; height: 36px; }
-  .admin-brand small { display: none; }
+  .admin-topbar__account { gap: 5px; }
   .admin-role-badge { font-size: 9px; }
   .admin-username { display: none; }
   .admin-layout { width: calc(100% - 22px); }
