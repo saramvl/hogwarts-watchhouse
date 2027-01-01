@@ -5,8 +5,8 @@ import { makeId } from "../lib/crypto.js";
 import { AppError } from "../lib/errors.js";
 import { faTimeLabel, isHouse, todayKey } from "../lib/normalize.js";
 import { effectiveHouse, requireHouse } from "../middleware/auth.js";
-import { requireNotBanned } from "../middleware/ban.js";
 import { validate } from "../middleware/validate.js";
+import { getActiveBanForUser } from "../services/moderation.js";
 import { advanceUserQuest } from "../services/progression.js";
 
 export function createChatRouter(getRealtime) {
@@ -210,10 +210,20 @@ export function createChatRouter(getRealtime) {
     }
   });
 
-  router.post("/messages", requireNotBanned("chat"), validate(sendSchema), (req, res, next) => {
+  router.post("/messages", validate(sendSchema), (req, res, next) => {
     try {
       const db = getDb();
       const { channel, text, replyToId } = req.body;
+      // Bans apply only to Great Hall (global) and house group chats — never to private DMs or Saved Letters
+      if (channel === "global" || channel === "house") {
+        const ban = getActiveBanForUser(req.user.id, "chat", Date.now(), db);
+        if (ban) {
+          throw new AppError(403, "بن چت گروهی و تالار بزرگ فعال است.", {
+            code: "BANNED",
+            details: { ban },
+          });
+        }
+      }
       const myHouse = effectiveHouse(req.user);
       let targetHouse = null;
       let recipientId = null;

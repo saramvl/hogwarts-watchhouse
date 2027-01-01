@@ -171,7 +171,9 @@ export function init({ root, store, ui }) {
     const myHouse = store.getHouseInfo();
     const list = contacts();
     const activePeer = channel === "private" ? ensurePeer() : null;
-    const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("chat") : null;
+    const activeBan = typeof store.getBanStatus === "function" ? store.getBanStatus("chat") : null;
+    // Private DMs and Saved Letters are never blocked by chat bans — only global & house chats
+    const ban = channel === "global" || channel === "house" ? activeBan : null;
     if (banTimer) {
       window.clearTimeout(banTimer);
       banTimer = null;
@@ -226,7 +228,7 @@ export function init({ root, store, ui }) {
               </button>`).join("")}
           </div>` : ""}
 
-        ${ban ? `<div class="chat__ban" role="alert">بن چت فعال است؛ تا ${banDate(ban.expiresAt)} نمی‌توانی پیام بفرستی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
+        ${ban ? `<div class="chat__ban" role="alert">بن چت در تالار بزرگ و گروه فعال است؛ تا ${banDate(ban.expiresAt)} نمی‌توانی اینجا پیام بفرستی (خصوصی و Saved Letters آزاد است). دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
 
         <div class="chat__messages" id="chatMessages" role="log" aria-live="polite">
           ${renderMessages()}

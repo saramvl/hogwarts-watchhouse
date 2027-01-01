@@ -378,7 +378,7 @@ describe("Hogwarts Watchhouse API", () => {
     assert.equal(banRes.status, 201);
     createdBanId = banRes.json.ban.id;
 
-    // Banned member blocked from chat & scrolls
+    // Banned member blocked from global, house chat & scrolls — but ALLOWED in private & Saved Letters
     const blockedChat = await req("/chat/messages", {
       method: "POST",
       cookie: memberCookie,
@@ -386,6 +386,28 @@ describe("Hogwarts Watchhouse API", () => {
     });
     assert.equal(blockedChat.status, 403);
     assert.equal(blockedChat.json.code, "BANNED");
+
+    const blockedHouseChat = await req("/chat/messages", {
+      method: "POST",
+      cookie: memberCookie,
+      body: { channel: "house", text: "نباید در گروه ارسال شود" },
+    });
+    assert.equal(blockedHouseChat.status, 403);
+    assert.equal(blockedHouseChat.json.code, "BANNED");
+
+    const allowedPrivate = await req("/chat/messages", {
+      method: "POST",
+      cookie: memberCookie,
+      body: { channel: "private", peerId: "member_hermione", text: "پیام خصوصی آزاد است" },
+    });
+    assert.equal(allowedPrivate.status, 201);
+
+    const allowedSaved = await req("/chat/messages", {
+      method: "POST",
+      cookie: memberCookie,
+      body: { channel: "private", peerId: "saved", text: "یادداشت شخصی آزاد است" },
+    });
+    assert.equal(allowedSaved.status, 201);
 
     const blockedScroll = await req("/scrolls", {
       method: "POST",
