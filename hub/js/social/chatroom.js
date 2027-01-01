@@ -12,6 +12,63 @@ const CHANNELS = [
   { id: "private", label: "خصوصی", icon: "✉️" },
 ];
 
+const APPLE_EMOJI_CDN = "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/";
+
+const EMOJI_CATEGORIES = [
+  {
+    id: "faces",
+    label: "شکلک‌ها",
+    items: [
+      ["😀", "1f600"], ["😁", "1f601"], ["😂", "1f602"], ["🤣", "1f923"], ["😊", "1f60a"], ["😇", "1f607"], ["🥰", "1f970"],
+      ["😍", "1f60d"], ["😘", "1f618"], ["😉", "1f609"], ["😎", "1f60e"], ["🤩", "1f929"], ["🥳", "1f973"], ["😏", "1f60f"],
+      ["🤔", "1f914"], ["🤨", "1f928"], ["😌", "1f60c"], ["😴", "1f634"], ["🥹", "1f979"], ["🥺", "1f97a"], ["😭", "1f62d"],
+      ["😮", "1f62e"], ["😱", "1f631"], ["😳", "1f633"], ["🤯", "1f92f"], ["😅", "1f605"], ["🥲", "1f972"], ["🤪", "1f92a"],
+      ["😤", "1f624"], ["😡", "1f621"], ["🤫", "1f92b"], ["🤭", "1f92d"], ["🙄", "1f644"], ["😬", "1f62c"], ["🤗", "1f917"],
+    ],
+  },
+  {
+    id: "magic",
+    label: "هاگوارتز",
+    items: [
+      ["🦉", "1f989"], ["🪄", "1fa84"], ["✨", "2728"], ["⚡", "26a1"], ["🔮", "1f52e"], ["📜", "1f4dc"], ["📖", "1f4d6"],
+      ["🏰", "1f3f0"], ["🦁", "1f981"], ["🐍", "1f40d"], ["🦅", "1f985"], ["🦡", "1f9a1"], ["🏆", "1f3c6"], ["🪙", "1fa99"],
+      ["🔥", "1f525"], ["🌙", "1f319"], ["⭐", "2b50"], ["🌟", "1f31f"], ["🕯️", "1f56f-fe0f"], ["🧪", "1f9ea"], ["🎩", "1f3a9"],
+      ["🧙", "1f9d9"], ["✉️", "2709-fe0f"], ["🗝️", "1f5dd-fe0f"], ["📚", "1f4da"], ["🎬", "1f3ac"], ["🍿", "1f37f"], ["☕", "2615"],
+    ],
+  },
+  {
+    id: "hands",
+    label: "قلب و دست",
+    items: [
+      ["❤️", "2764-fe0f"], ["🧡", "1f9e1"], ["💛", "1f49b"], ["💚", "1f49a"], ["💙", "1f499"], ["💜", "1f49c"], ["🖤", "1f5a4"],
+      ["🤍", "1f90d"], ["💖", "1f496"], ["💗", "1f497"], ["💕", "1f495"], ["💔", "1f494"], ["💯", "1f4af"], ["👑", "1f451"],
+      ["👍", "1f44d"], ["👎", "1f44e"], ["👏", "1f44f"], ["🙌", "1f64c"], ["🙏", "1f64f"], ["🤝", "1f91d"], ["👌", "1f44c"],
+      ["✌️", "270c-fe0f"], ["🤞", "1f91e"], ["🫶", "1faf6"], ["💪", "1f4aa"], ["👋", "1f44b"], ["🫡", "1fae1"], ["🎉", "1f389"],
+    ],
+  },
+];
+
+function emojiToUnified(str) {
+  return Array.from(str)
+    .map((ch) => ch.codePointAt(0).toString(16).padStart(4, "0"))
+    .join("-");
+}
+
+function appleEmojiImg(char, exactHex = "") {
+  const full = exactHex || emojiToUnified(char);
+  const altHex = full.replace(/-fe0f/g, "");
+  const fallbackScript = altHex !== full
+    ? `if(!this.dataset.t){this.dataset.t=1;this.src='${APPLE_EMOJI_CDN}${altHex}.png';}else{this.replaceWith(document.createTextNode(this.alt));}`
+    : `this.replaceWith(document.createTextNode(this.alt));`;
+  return `<img class="apple-emoji" src="${APPLE_EMOJI_CDN}${full}.png" alt="${escapeHtml(char)}" loading="lazy" decoding="async" onerror="${fallbackScript}" />`;
+}
+
+const EMOJI_REGEX = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)/gu;
+
+function formatChatText(text) {
+  return escapeHtml(text).replace(EMOJI_REGEX, (match) => appleEmojiImg(match));
+}
+
 const escapeHtml = (value) => String(value ?? "")
   .replace(/&/g, "&amp;")
   .replace(/</g, "&lt;")
@@ -53,6 +110,8 @@ export function init({ root, store, ui }) {
   let userSearchResults = [];
   let searchTimer = null;
   let customPeer = null;
+  let emojiOpen = false;
+  let emojiTab = "faces";
 
   function contacts() {
     const list = store.getContacts() || [];
@@ -111,9 +170,9 @@ export function init({ root, store, ui }) {
           ${m.replyTo ? `
             <div class="chat__reply-quote" ${replyVars(m.replyTo.house)}>
               <strong>${escapeHtml(m.replyTo.author)}</strong>
-              <span>${escapeHtml(m.replyTo.text)}</span>
+              <span>${formatChatText(m.replyTo.text)}</span>
             </div>` : ""}
-          <p class="chat__text">${escapeHtml(m.text)}</p>
+          <p class="chat__text">${formatChatText(m.text)}</p>
           ${m.system ? "" : `
             <div class="chat__msg-actions">
               <button type="button" class="chat__reply-btn" data-reply-msg="${escapeHtml(m.id)}">پاسخ</button>
@@ -165,6 +224,38 @@ export function init({ root, store, ui }) {
             <span dir="ltr">@${escapeHtml(u.username)}</span>
           </button>`).join("")}
       </div>`;
+  }
+
+  function renderEmojiPicker() {
+    if (!emojiOpen) return "";
+    const activeCat = EMOJI_CATEGORIES.find((c) => c.id === emojiTab) || EMOJI_CATEGORIES[0];
+    return `
+      <div class="chat__emoji-picker" id="chatEmojiPicker" role="dialog" aria-label="انتخاب ایموجی">
+        <div class="chat__emoji-tabs" role="tablist">
+          ${EMOJI_CATEGORIES.map((c) => `
+            <button type="button" role="tab" class="chat__emoji-tab ${c.id === emojiTab ? "is-active" : ""}" aria-selected="${c.id === emojiTab}" data-emoji-tab="${c.id}">${c.label}</button>`).join("")}
+        </div>
+        <div class="chat__emoji-grid">
+          ${activeCat.items.map(([char, hex]) => `
+            <button type="button" class="chat__emoji-item" data-pick-emoji="${escapeHtml(char)}" aria-label="${escapeHtml(char)}">${appleEmojiImg(char, hex)}</button>`).join("")}
+        </div>
+      </div>`;
+  }
+
+  function insertEmojiAtCursor(emoji) {
+    const input = root.querySelector("#chatInput");
+    if (!input) {
+      draft += emoji;
+      return;
+    }
+    const start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+    const end = typeof input.selectionEnd === "number" ? input.selectionEnd : input.value.length;
+    const next = input.value.slice(0, start) + emoji + input.value.slice(end);
+    input.value = next.slice(0, 1000);
+    draft = input.value;
+    const caret = Math.min(input.value.length, start + emoji.length);
+    input.focus({ preventScroll: true });
+    try { input.setSelectionRange(caret, caret); } catch { /* ignore */ }
   }
 
   function render() {
@@ -240,10 +331,16 @@ export function init({ root, store, ui }) {
             <button type="button" class="chat__reply-bar__cancel" data-cancel-reply aria-label="لغو پاسخ">×</button>
           </div>` : ""}
 
-        <form class="chat__composer" id="chatComposer" autocomplete="off">
-          <input class="hub-input" id="chatInput" type="text" maxlength="1000" placeholder="${channel === "private" && activePeer?.saved ? "یادداشت یا نامه برای خودت…" : "پیامی بنویسید…"}" aria-label="متن پیام" value="${escapeHtml(draft)}" ${composerDisabled ? "disabled" : ""} />
-          <button class="hub-btn" type="submit" ${composerDisabled ? "disabled" : ""}>ارسال</button>
-        </form>
+        <div class="chat__composer-wrap">
+          ${renderEmojiPicker()}
+          <form class="chat__composer" id="chatComposer" autocomplete="off">
+            <button type="button" class="chat__emoji-btn" id="chatEmojiToggle" aria-label="انتخاب ایموجی" aria-expanded="${emojiOpen}" title="ایموجی" ${composerDisabled ? "disabled" : ""}>
+              ${appleEmojiImg("😊", "1f60a")}
+            </button>
+            <input class="hub-input" id="chatInput" type="text" maxlength="1000" placeholder="${channel === "private" && activePeer?.saved ? "یادداشت یا نامه برای خودت…" : "پیامی بنویسید…"}" aria-label="متن پیام" value="${escapeHtml(draft)}" ${composerDisabled ? "disabled" : ""} />
+            <button class="hub-btn" type="submit" ${composerDisabled ? "disabled" : ""}>ارسال</button>
+          </form>
+        </div>
         ${renderReportPanel()}
       </article>`;
 
@@ -276,6 +373,22 @@ export function init({ root, store, ui }) {
   }
 
   root.addEventListener("click", (event) => {
+    if (event.target.closest("#chatEmojiToggle")) {
+      emojiOpen = !emojiOpen;
+      render();
+      return;
+    }
+    const emojiTabBtn = event.target.closest("[data-emoji-tab]");
+    if (emojiTabBtn) {
+      emojiTab = emojiTabBtn.dataset.emojiTab;
+      render();
+      return;
+    }
+    const pickEmoji = event.target.closest("[data-pick-emoji]");
+    if (pickEmoji) {
+      insertEmojiAtCursor(pickEmoji.dataset.pickEmoji);
+      return;
+    }
     const tab = event.target.closest("[data-channel]");
     if (tab) {
       channel = tab.dataset.channel;
@@ -409,8 +522,29 @@ export function init({ root, store, ui }) {
     }
     draft = "";
     replyTarget = null;
+    emojiOpen = false;
     render();
     root.querySelector("#chatInput")?.focus({ preventScroll: true });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!emojiOpen) return;
+    if (event.target.closest("#chatEmojiPicker") || event.target.closest("#chatEmojiToggle")) return;
+    emojiOpen = false;
+    const picker = root.querySelector("#chatEmojiPicker");
+    if (picker) picker.hidden = true;
+    const btn = root.querySelector("#chatEmojiToggle");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && emojiOpen) {
+      emojiOpen = false;
+      const picker = root.querySelector("#chatEmojiPicker");
+      if (picker) picker.hidden = true;
+      const btn = root.querySelector("#chatEmojiToggle");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
   });
 
   window.addEventListener("hub:open-chat", (event) => {
