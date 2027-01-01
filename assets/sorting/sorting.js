@@ -101,8 +101,8 @@ function syncResultEntry() {
   const link = $("resultEnter");
   if (!link) return;
   link.href = entry.href;
-  const label = $("resultEnterLabel");
-  if (label) label.textContent = entry.label;
+  const hall = $("resultHall");
+  if (hall && state.result) hall.textContent = HOUSES[state.result.letter].english;
 }
 
 function renderWelcome() {
@@ -354,6 +354,7 @@ function revealResult() {
   $("resultEnglish").textContent = house.english;
   $("resultName").textContent = house.name;
   $("resultFounder").textContent = house.founder;
+  $("resultHall").textContent = house.english;
 
   $("resultTraits").innerHTML = house.traits.map((t) => `<span class="sort-chip">${t}</span>`).join("");
 

@@ -708,3 +708,28 @@ html:not([data-house]) .btn--primary { background: linear-gradient(135deg, #f0d9
   .sort-nav__inner > .auth-header-actions { gap: 6px; }
   .sort-nav .auth-nav__user { display: none; }
 }
+
+/* ------------------------------ اکشن‌های نتیجه (رنگ گروه) ------------------------------ */
+
+.result__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(600px, 100%);
+  margin-inline: auto;
+}
+.result__actions .btn { width: 100%; }
+.result__enter { grid-column: 1 / -1; }
+
+.result__hall {
+  font-family: "Harry P", "Cinzel", serif;
+  font-size: 1.15em;
+  letter-spacing: 0.08em;
+  color: #fff4e0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 720px) {
+  .result__actions { grid-template-columns: 1fr; }
+  .result__actions .btn { min-height: 48px; }
+}
