@@ -443,6 +443,29 @@ $("resultEnter").addEventListener("click", () => {
   window.addEventListener("resize", resize, { passive: true });
 })();
 
+/* ------------------------------ موسیقی ------------------------------ */
+
+const MUSIC_VOLUME = 0.35;
+const music = $("sortMusic");
+const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"];
+
+function playMusic() {
+  if (!music || !music.paused) return;
+  const attempt = music.play();
+  if (attempt && typeof attempt.catch === "function") attempt.catch(() => { /* مرورگر تا اولین تعامل کاربر پخش را نمی‌دهد */ });
+}
+
+if (music) {
+  music.volume = MUSIC_VOLUME;
+  playMusic();
+  /* مرورگرها پخش صدا را تا اولین کلیک/لمس/کلید روی صفحه متوقف می‌کنند */
+  const unlock = () => {
+    playMusic();
+    UNLOCK_EVENTS.forEach((type) => document.removeEventListener(type, unlock, true));
+  };
+  UNLOCK_EVENTS.forEach((type) => document.addEventListener(type, unlock, true));
+}
+
 /* ------------------------------ شروع ------------------------------ */
 
 renderQuota();

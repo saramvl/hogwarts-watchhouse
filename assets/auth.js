@@ -393,10 +393,8 @@
   function getPostAuthUrl(rawNext) {
     var next = safeNext(rawNext);
     var state = getState();
-    var account = state.account;
-    var isStaff = account && (account.role === "full" || account.role === "house");
-    if (isStaff && state.hasHouse) return next || siteUrl("admin.html");
     if (!state.hasHouse) return testUrl(next);
+    /* Staff accounts use the normal member site too; the admin panel is one nav link away. */
     return next || siteUrl("my-house.html");
   }
 
@@ -854,6 +852,8 @@
   function injectNav() {
     if (!document.body) return;
     var header = document.querySelector(".nav-glass, .hub-nav__inner, .sort-nav__inner, .account-nav");
+    /* The staff panel header carries its own account controls. */
+    if (header && header.hasAttribute("data-no-auth-nav")) return;
     if (!header || header.querySelector(".auth-nav")) {
       updateNav();
       return;
@@ -906,7 +906,7 @@
       nav.appendChild(makeNavLink("ورود", accountUrl("login")));
       nav.appendChild(makeNavLink("ثبت‌نام", accountUrl("register")));
     }
-    if (isStaff && menu) {
+    if (isStaff && menu && !menu.querySelector('a[href$="admin.html"]')) {
       var adminLink = makeNavLink("پنل مدیریت", siteUrl("admin.html"), "auth-nav__admin");
       adminLink.setAttribute("data-staff-admin", "");
       menu.appendChild(adminLink);
@@ -914,6 +914,7 @@
   }
 
   function refresh() {
+    syncTheme();
     if (!document.body) return;
     injectNav();
     if (isProtectedPage()) {
@@ -980,8 +981,29 @@
     }
   }
 
+  /* Theme rule: before login everything stays yellow (no data-house attribute).
+     After login the user's exclusive house colour is applied, and any other script
+     that tries to change it is pulled back to the account's house. */
+  function syncTheme() {
+    var root = document.documentElement;
+    if (!root) return;
+    var state = getState();
+    var want = state.isAuthenticated && state.house ? state.house : "";
+    var current = root.getAttribute("data-house") || "";
+    if (current === want) return;
+    if (want) root.setAttribute("data-house", want);
+    else root.removeAttribute("data-house");
+  }
+
+  function watchTheme() {
+    if (typeof MutationObserver === "undefined" || !document.documentElement) return;
+    var observer = new MutationObserver(function () { syncTheme(); });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-house"] });
+  }
+
   function init() {
     document.documentElement.classList.remove("auth-boot");
+    syncTheme();
     injectNav();
     refresh();
     checkPublicLocation();
@@ -1008,6 +1030,8 @@
     document.documentElement.classList.add("auth-boot");
   }
   window.__hogwartsAuthActive = true;
+  syncTheme();
+  watchTheme();
 
   window.HogwartsAuth = {
     KEYS: {
