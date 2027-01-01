@@ -723,8 +723,9 @@
   background: color-mix(in srgb, var(--house-main) 45%, transparent);
 }
 
-.chat__msg { display: flex; gap: 8px; align-items: flex-start; }
-.chat__msg.is-mine { flex-direction: row-reverse; }
+/* RTL: flex-direction row starts on RIGHT (my messages), row-reverse starts on LEFT (others) */
+.chat__msg { display: flex; gap: 8px; align-items: flex-start; flex-direction: row-reverse; }
+.chat__msg.is-mine { flex-direction: row; }
 
 .chat__avatar {
   display: grid;
@@ -742,23 +743,24 @@
 
 .chat__avatar--sm { width: 22px; height: 22px; font-size: 0.62rem; }
 
-/* رنگ حباب و نام هر عضو از گروه خودِ او (--badge-*) گرفته می‌شود */
+/* Others on LEFT: left-edge house accent */
 .chat__bubble {
   max-width: min(82%, 330px);
   padding: 8px 11px;
   border: 1px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 34%, var(--hub-line));
-  border-inline-start: 3px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 75%, transparent);
-  border-radius: 4px 13px 13px 13px;
+  border-inline-end: 3px solid color-mix(in srgb, var(--badge-main, var(--house-main)) 75%, transparent);
+  border-radius: 13px 4px 13px 13px;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--badge-main, var(--house-main)) 12%, transparent), transparent 55%),
+    linear-gradient(270deg, color-mix(in srgb, var(--badge-main, var(--house-main)) 12%, transparent), transparent 55%),
     rgba(12, 18, 30, 0.72);
 }
 
+/* Own messages on RIGHT: right-edge house accent */
 .chat__msg.is-mine .chat__bubble {
   border-color: color-mix(in srgb, var(--house-main) 48%, transparent);
-  border-inline-start-width: 1px;
-  border-inline-end: 3px solid color-mix(in srgb, var(--house-main) 75%, transparent);
-  border-radius: 13px 4px 13px 13px;
+  border-inline-end-width: 1px;
+  border-inline-start: 3px solid color-mix(in srgb, var(--house-main) 75%, transparent);
+  border-radius: 4px 13px 13px 13px;
   background: color-mix(in srgb, var(--house-main) 16%, rgba(12, 18, 30, 0.75));
 }
 

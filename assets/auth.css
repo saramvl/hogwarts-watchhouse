@@ -269,12 +269,28 @@ body.auth-gate-open {
 
 .account-nav__brand {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
   color: var(--auth-gold-soft);
   text-decoration: none;
-  font-family: Cinzel, Vazirmatn, serif;
-  font-size: 15px;
+}
+
+.account-nav__brand .brand__mark {
+  position: relative;
+  display: grid;
+  width: 106px;
+  height: 62px;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.account-nav__brand .brand__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 9px rgba(232, 202, 130, 0.18));
 }
 
 .account-nav__brand img {

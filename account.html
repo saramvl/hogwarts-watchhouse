@@ -18,8 +18,21 @@
 <body class="account-body">
   <header class="account-nav" aria-label="ناوبری حساب کاربری">
     <a class="account-nav__brand" href="./index.html" aria-label="هاگوارتز، صفحهٔ اصلی">
-      <img src="./assets/hogwarts-crest.png" alt="" />
-      <span>HOGWARTS</span>
+      <span class="brand__mark" aria-hidden="true">
+        <video
+          class="brand__video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          poster="./assets/logo-vid-poster.webp"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <source src="./assets/logo-vid.webm" type="video/webm" />
+        </video>
+      </span>
     </a>
     <nav class="account-nav__links" aria-label="صفحه‌های عمومی">
       <a href="./index.html">خانه</a>
