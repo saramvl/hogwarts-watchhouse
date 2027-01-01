@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getDb, withTransaction } from "../../db/index.js";
 import { makeId } from "../lib/crypto.js";
 import { AppError } from "../lib/errors.js";
-import { faTimeLabel, todayKey } from "../lib/normalize.js";
+import { countWords, faTimeLabel, todayKey } from "../lib/normalize.js";
 import { effectiveHouse, requireHouse } from "../middleware/auth.js";
 import { requireNotBanned } from "../middleware/ban.js";
 import { validate } from "../middleware/validate.js";
@@ -12,14 +12,28 @@ import { advanceUserQuest } from "../services/progression.js";
 const router = Router();
 router.use(requireHouse);
 
+const MAX_SCROLL_WORDS = 300;
+const HASHTAG_RE = /(?:^|\s)(#[\p{L}\p{N}_\u200c]+)/gu;
+
 const createScrollSchema = z.object({
-  text: z.string().trim().min(1, "طومار خالی را جغد نمی‌برد!").max(240, "طومار نباید بیشتر از ۲۴۰ نویسه باشد."),
+  text: z.string().trim().min(1, "طومار خالی را جغد نمی‌برد!").max(5000, "متن بیش از حد طولانی است."),
   grid: z.string().max(120).optional(),
 });
 
 const replySchema = z.object({
-  text: z.string().trim().min(1, "پاسخ خالی است.").max(160, "پاسخ نباید بیشتر از ۱۶۰ نویسه باشد."),
+  text: z.string().trim().min(1, "پاسخ خالی است.").max(1000, "پاسخ بیش از حد طولانی است."),
 });
+
+function extractHashtags(text) {
+  const found = [];
+  const src = String(text || "");
+  let match;
+  HASHTAG_RE.lastIndex = 0;
+  while ((match = HASHTAG_RE.exec(src)) !== null) {
+    found.push(match[1]);
+  }
+  return found;
+}
 
 function loadScrollsList(userId, tag = "", limit = 60, db = getDb()) {
   const rows = tag
@@ -120,6 +134,28 @@ function loadScrollsList(userId, tag = "", limit = 60, db = getDb()) {
   });
 }
 
+router.get("/hashtags", (req, res) => {
+  const q = String(req.query.q || "").trim().replace(/^#/, "").toLowerCase();
+  const db = getDb();
+  const rows = db.prepare(`
+    SELECT body FROM scrolls WHERE deleted_at IS NULL AND body LIKE '%#%' ORDER BY created_at DESC LIMIT 500
+  `).all();
+  const counts = new Map();
+  for (const row of rows) {
+    const seen = new Set(extractHashtags(row.body));
+    for (const tag of seen) {
+      counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+  }
+  let hashtags = Array.from(counts.entries())
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "fa"));
+  if (q) {
+    hashtags = hashtags.filter((item) => item.tag.toLowerCase().includes(q));
+  }
+  res.json({ ok: true, hashtags: hashtags.slice(0, 20) });
+});
+
 router.get("/", (req, res) => {
   const tag = String(req.query.tag || "").trim().slice(0, 60);
   const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || "60"), 10) || 60));
@@ -127,21 +163,28 @@ router.get("/", (req, res) => {
   res.json({ ok: true, scrolls });
 });
 
-router.post("/", requireNotBanned("scrolls"), validate(createScrollSchema), (req, res) => {
-  const db = getDb();
-  const id = makeId("scr");
-  const house = effectiveHouse(req.user);
-  const now = new Date().toISOString();
+router.post("/", requireNotBanned("scrolls"), validate(createScrollSchema), (req, res, next) => {
+  try {
+    if (countWords(req.body.text) > MAX_SCROLL_WORDS) {
+      throw new AppError(400, `هر طومار حداکثر ${MAX_SCROLL_WORDS} کلمه می‌تواند داشته باشد.`, { field: "text" });
+    }
+    const db = getDb();
+    const id = makeId("scr");
+    const house = effectiveHouse(req.user);
+    const now = new Date().toISOString();
 
-  db.prepare(`
-    INSERT INTO scrolls (id, author_id, house, body, grid, created_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(id, req.user.id, house, req.body.text, String(req.body.grid || ""), now);
+    db.prepare(`
+      INSERT INTO scrolls (id, author_id, house, body, grid, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(id, req.user.id, house, req.body.text, String(req.body.grid || ""), now);
 
-  const questUpdate = advanceUserQuest(req.user.id, "tweet", 1, null, todayKey(), db);
-  const scrolls = loadScrollsList(req.user.id, "", 60, db);
-  const created = scrolls.find((s) => s.id === id) || null;
-  res.status(201).json({ ok: true, post: created, scrolls, questUpdate });
+    const questUpdate = advanceUserQuest(req.user.id, "tweet", 1, null, todayKey(), db);
+    const scrolls = loadScrollsList(req.user.id, "", 60, db);
+    const created = scrolls.find((s) => s.id === id) || null;
+    res.status(201).json({ ok: true, post: created, scrolls, questUpdate });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post("/:id/like", requireNotBanned("scrolls"), (req, res, next) => {

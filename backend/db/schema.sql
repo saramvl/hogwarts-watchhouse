@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
   interests TEXT NOT NULL DEFAULT '',
   skills TEXT NOT NULL DEFAULT '',
   personal_points INTEGER NOT NULL DEFAULT 0 CHECK (personal_points >= 0),
-  galleons INTEGER NOT NULL DEFAULT 42 CHECK (galleons >= 0),
+  galleons INTEGER NOT NULL DEFAULT 50 CHECK (galleons >= 0),
   streak INTEGER NOT NULL DEFAULT 0 CHECK (streak >= 0),
   last_reward_date TEXT,
   is_seed INTEGER NOT NULL DEFAULT 0,
@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS daily_quest_progress (
   quest_id TEXT NOT NULL,
   progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),
   done INTEGER NOT NULL DEFAULT 0,
+  skipped INTEGER NOT NULL DEFAULT 0,
   completed_at TEXT,
   UNIQUE (user_id, date_key, quest_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -178,10 +179,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   sender_id TEXT NOT NULL,
   recipient_id TEXT,
   body TEXT NOT NULL,
+  reply_to_id TEXT,
   created_at TEXT NOT NULL,
   deleted_at TEXT,
   FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
+  FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (reply_to_id) REFERENCES chat_messages(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_global ON chat_messages(channel, created_at);
@@ -316,3 +319,40 @@ CREATE TABLE IF NOT EXISTS bans (
 );
 
 CREATE INDEX IF NOT EXISTS idx_bans_user ON bans(user_id, expires_at DESC);
+
+CREATE TABLE IF NOT EXISTS galleon_logs (
+  id TEXT PRIMARY KEY,
+  scope TEXT NOT NULL CHECK (scope IN ('all', 'member', 'skip_quest')),
+  target_user_id TEXT,
+  target_name TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  actor_id TEXT,
+  actor_name TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_galleon_logs_created ON galleon_logs(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS staff_reports (
+  id TEXT PRIMARY KEY,
+  reporter_id TEXT NOT NULL,
+  reporter_name TEXT NOT NULL,
+  house TEXT CHECK (house IS NULL OR house IN ('gryffindor', 'hufflepuff', 'ravenclaw', 'slytherin')),
+  target_name TEXT NOT NULL DEFAULT '',
+  message_id TEXT,
+  reason TEXT NOT NULL CHECK (reason IN ('spam', 'harassment', 'inappropriate', 'other')),
+  details TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  handled_by_id TEXT,
+  handled_by_name TEXT NOT NULL DEFAULT '',
+  resolution TEXT NOT NULL DEFAULT '',
+  resolved_at TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (handled_by_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_staff_reports_status ON staff_reports(status, created_at DESC);

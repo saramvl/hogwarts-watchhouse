@@ -1,7 +1,5 @@
 /**
  * admin-store.js — API-backed store for the Hogwarts Watchhouse staff panel.
- * Keeps an in-memory snapshot hydrated from GET /api/v1/admin/state and sends
- * all mutations to the server (RBAC enforced server-side).
  */
 
 export const ADMIN_STATE_KEY = "hogwartsAdminState_v1";
@@ -23,6 +21,8 @@ let cache = {
   members: [],
   warnings: [],
   reports: [],
+  staffReports: [],
+  galleonLog: [],
   bans: [],
   scoreLog: [],
   days: [],
@@ -63,6 +63,8 @@ export async function refreshAdminState() {
     members: Array.isArray(data.members) ? data.members : [],
     warnings: Array.isArray(data.warnings) ? data.warnings : [],
     reports: Array.isArray(data.reports) ? data.reports : [],
+    staffReports: Array.isArray(data.staffReports) ? data.staffReports : [],
+    galleonLog: Array.isArray(data.galleonLog) ? data.galleonLog : [],
     bans: Array.isArray(data.bans) ? data.bans : [],
     scoreLog: Array.isArray(data.scoreLog) ? data.scoreLog : [],
     days: Array.isArray(data.days) ? data.days : nextSevenDays(),
@@ -158,6 +160,30 @@ export async function adjustMemberPoints(target, delta, details = {}) {
   }
 }
 
+export async function grantAllGalleons(amount, reason) {
+  try {
+    const data = await api().post("/admin/galleons/grant-all", { amount, reason });
+    await refreshAdminState();
+    return { ok: true, affected: data.affected, amount: data.amount };
+  } catch (err) {
+    return { ok: false, message: err.message || "اعطای گالیون انجام نشد." };
+  }
+}
+
+export async function adjustMemberGalleons(target, amount, reason) {
+  try {
+    const data = await api().post(`/admin/members/${encodeURIComponent(target)}/galleons`, { amount, reason });
+    await refreshAdminState();
+    return { ok: true, member: data.member, galleons: data.galleons };
+  } catch (err) {
+    return { ok: false, message: err.message || "تغییر گالیون عضو انجام نشد." };
+  }
+}
+
+export function getGalleonLog() {
+  return cache.galleonLog.slice();
+}
+
 export function getScoreLog() {
   return cache.scoreLog.slice();
 }
@@ -194,6 +220,35 @@ export async function addReport(details = {}) {
   } catch (err) {
     return { ok: false, message: err.message || "گزارش ثبت نشد." };
   }
+}
+
+export async function sendStaffReport(details = {}) {
+  try {
+    const data = await api().post("/admin/staff-reports", {
+      targetName: details.targetName || "",
+      messageId: details.messageId || "",
+      reason: details.reason || "inappropriate",
+      details: details.details || "",
+    });
+    await refreshAdminState();
+    return { ok: true, report: data.report };
+  } catch (err) {
+    return { ok: false, message: err.message || "ارسال گزارش انجام نشد." };
+  }
+}
+
+export async function resolveStaffReport(id, status, resolution = "") {
+  try {
+    const data = await api().patch(`/admin/staff-reports/${encodeURIComponent(id)}`, { status, resolution });
+    await refreshAdminState();
+    return { ok: true, report: data.report };
+  } catch (err) {
+    return { ok: false, message: err.message || "به‌روزرسانی گزارش انجام نشد." };
+  }
+}
+
+export function getStaffReports() {
+  return cache.staffReports.slice();
 }
 
 export function getReports(filter = {}) {
@@ -263,22 +318,8 @@ export function getCurrentIdentity() {
   };
 }
 
-export function getActiveBan() {
-  return null;
-}
-
-export function isBanned() {
-  return false;
-}
-
-export function syncMemberScore() {
-  return null;
-}
-
-export function getMemberScoreForIdentity() {
-  return null;
-}
-
-export function syncHubScore() {
-  return true;
-}
+export function getActiveBan() { return null; }
+export function isBanned() { return false; }
+export function syncMemberScore() { return null; }
+export function getMemberScoreForIdentity() { return null; }
+export function syncHubScore() { return true; }

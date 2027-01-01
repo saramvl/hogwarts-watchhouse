@@ -1,7 +1,8 @@
 import { getDb, withTransaction } from "../../db/index.js";
 import { makeId } from "../lib/crypto.js";
 import { cleanText, hashString, normalizeFa, todayKey } from "../lib/normalize.js";
-import { DEFAULT_QUEST_DEFS, DEFAULT_RIDDLES } from "./defaults.js";
+import { DEFAULT_QUEST_DEFS, DEFAULT_RIDDLES, QUEST_SKIP_COST_GALLEONS } from "./defaults.js";
+import { AppError } from "../lib/errors.js";
 
 export function cleanQuestDef(quest, index = 0) {
   return {
@@ -119,7 +120,7 @@ export function awardUserRewards(userId, pointsDelta, galleonsDelta, date = toda
 export function getUserQuests(userId, date = todayKey(), db = getDb()) {
   const defs = getQuestDefsForDate(date, db);
   const progressRows = db.prepare(`
-    SELECT quest_id, progress, done, completed_at
+    SELECT quest_id, progress, done, skipped, completed_at
     FROM daily_quest_progress
     WHERE user_id = ? AND date_key = ?
   `).all(userId, date);
@@ -127,8 +128,9 @@ export function getUserQuests(userId, date = todayKey(), db = getDb()) {
   return defs.map((def) => {
     const row = byId.get(def.id);
     const progress = row ? Math.min(def.target, Number(row.progress) || 0) : 0;
-    const done = Boolean(row && row.done) || progress >= def.target;
-    return { ...def, progress, done };
+    const skipped = Boolean(row && row.skipped);
+    const done = Boolean(row && row.done) || skipped || progress >= def.target;
+    return { ...def, progress, done, skipped, skipCost: QUEST_SKIP_COST_GALLEONS };
   });
 }
 
@@ -184,12 +186,77 @@ export function advanceUserQuest(userId, questId, amount = 1, details = null, da
       `).run(reading.id, userId, date, reading.title, reading.sentence, reading.pages, now);
     }
 
-    const rewards = done ? awardUserRewards(userId, def.reward, def.galleons, date, tx) : null;
+    const rewards = done ? awardUserRewards(userId, def.reward, 0, date, tx) : null;
     return {
-      quest: { ...def, progress: next, done },
+      quest: { ...def, progress: next, done, skipped: false, skipCost: QUEST_SKIP_COST_GALLEONS },
       newlyCompleted: done,
       rewards,
       reading,
+    };
+  }, db);
+}
+
+export function skipUserQuest(userId, questId, date = todayKey(), db = getDb()) {
+  return withTransaction((tx) => {
+    const defs = getQuestDefsForDate(date, tx);
+    const def = defs.find((q) => q.id === questId);
+    if (!def) throw new AppError(404, "مأموریت پیدا نشد.");
+
+    const existing = tx.prepare(`
+      SELECT id, done, skipped FROM daily_quest_progress
+      WHERE user_id = ? AND date_key = ? AND quest_id = ?
+    `).get(userId, date, questId);
+    if (existing && (existing.done || existing.skipped)) {
+      throw new AppError(409, "این مأموریت قبلاً انجام یا رد شده است.");
+    }
+
+    const user = tx.prepare("SELECT id, username, display_name, personal_points, galleons, streak FROM users WHERE id = ?").get(userId);
+    const balance = Number(user?.galleons) || 0;
+    if (balance < QUEST_SKIP_COST_GALLEONS) {
+      throw new AppError(400, `برای رد کردن این مأموریت به ${QUEST_SKIP_COST_GALLEONS} گالیون نیاز داری (موجودی فعلی: ${balance}).`, {
+        code: "INSUFFICIENT_GALLEONS",
+      });
+    }
+
+    const now = new Date().toISOString();
+    const nextGalleons = balance - QUEST_SKIP_COST_GALLEONS;
+    tx.prepare("UPDATE users SET galleons = ?, updated_at = ? WHERE id = ?").run(nextGalleons, now, userId);
+
+    if (existing) {
+      tx.prepare(`
+        UPDATE daily_quest_progress
+        SET progress = ?, done = 1, skipped = 1, completed_at = ?
+        WHERE id = ?
+      `).run(def.target, now, existing.id);
+    } else {
+      tx.prepare(`
+        INSERT INTO daily_quest_progress (id, user_id, date_key, quest_id, progress, done, skipped, completed_at)
+        VALUES (?, ?, ?, ?, ?, 1, 1, ?)
+      `).run(makeId("qp"), userId, date, questId, def.target, now);
+    }
+
+    tx.prepare(`
+      INSERT INTO galleon_logs (id, scope, target_user_id, target_name, amount, reason, actor_id, actor_name, created_at)
+      VALUES (?, 'skip_quest', ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      makeId("gal"),
+      userId,
+      user.display_name || user.username,
+      -QUEST_SKIP_COST_GALLEONS,
+      `رد کردن مأموریت: ${def.title}`,
+      userId,
+      user.username,
+      now
+    );
+
+    return {
+      quest: { ...def, progress: def.target, done: true, skipped: true, skipCost: QUEST_SKIP_COST_GALLEONS },
+      rewards: {
+        personalPoints: Number(user.personal_points) || 0,
+        galleons: nextGalleons,
+        streak: Number(user.streak) || 0,
+        streakBumped: false,
+      },
     };
   }, db);
 }

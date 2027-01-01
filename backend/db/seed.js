@@ -87,7 +87,7 @@ export async function seedDatabase(db = getDb(), options = {}) {
     INSERT OR IGNORE INTO users (
       id, username, email, password_hash, role, admin_house, house,
       display_name, galleons, personal_points, streak, is_seed, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, 'member', NULL, ?, ?, 42, 0, 3, 1, ?, ?)
+    ) VALUES (?, ?, ?, ?, 'member', NULL, ?, ?, 50, 0, 3, 1, ?, ?)
   `);
   const lockedHash = await hashPassword(randomToken(32));
   for (const member of DEFAULT_SEED_MEMBERS) {

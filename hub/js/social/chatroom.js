@@ -1,15 +1,15 @@
 /**
- * chatroom.js — پیام‌رسان جغد (تالار بزرگ، هم‌گروهی‌ها، خصوصی)
- * متصل به REST API + WebSocket لحظه‌ای و سیستم گزارش ناظران.
+ * chatroom.js — پیام‌رسان جغد (تالار بزرگ، هم‌گروهی‌ها، خصوصی، Saved Letters)
+ * رنگ‌بندی پیام‌ها بر اساس گروه هر عضو؛ قابلیت ریپلای و جست‌وجوی پیوی با آیدی.
  */
 
 import { HOUSES } from "../store.js";
 import { addReport } from "../admin-store.js";
 
 const CHANNELS = [
-  { id: "global", label: "تالار بزرگ", icon: "🌍", title: "جهانی" },
-  { id: "house", label: "هم‌گروهی‌ها", icon: "🛡️", title: "دانشکده" },
-  { id: "private", label: "خصوصی", icon: "✉️", title: "PV" },
+  { id: "global", label: "تالار بزرگ", icon: "🌍" },
+  { id: "house", label: "هم‌گروهی‌ها", icon: "🛡️" },
+  { id: "private", label: "خصوصی", icon: "✉️" },
 ];
 
 const escapeHtml = (value) => String(value ?? "")
@@ -21,14 +21,14 @@ const escapeHtml = (value) => String(value ?? "")
 
 const initials = (name) => String(name || "?").trim().charAt(0);
 
-function badge(houseId) {
-  const house = HOUSES[houseId] || HOUSES.gryffindor;
-  return `<span class="hub-house-badge" style="--badge-main:${house.main};--badge-glow:${house.glow}">${house.fa}</span>`;
-}
-
-function avatarStyle(houseId) {
+function houseVars(houseId) {
   const house = HOUSES[houseId] || HOUSES.gryffindor;
   return `style="--badge-main:${house.main};--badge-glow:${house.glow}"`;
+}
+
+function replyVars(houseId) {
+  const house = HOUSES[houseId] || HOUSES.gryffindor;
+  return `style="--reply-main:${house.main};--reply-glow:${house.glow}"`;
 }
 
 function banDate(value) {
@@ -41,21 +41,30 @@ function banDate(value) {
 
 export function init({ root, store, ui }) {
   let channel = "global";
-  let peer = "";
+  let peer = "saved";
   let draft = "";
+  let replyTarget = null;
   let reportTarget = null;
   let reportReason = "spam";
   let reportDetails = "";
   let banTimer = null;
   let loading = false;
+  let userSearchQuery = "";
+  let userSearchResults = [];
+  let searchTimer = null;
+  let customPeer = null;
 
   function contacts() {
-    return store.getContacts() || [];
+    const list = store.getContacts() || [];
+    if (customPeer && !list.some((c) => c.id === customPeer.id)) {
+      return [list[0], customPeer, ...list.slice(1)].filter(Boolean);
+    }
+    return list;
   }
 
   function ensurePeer() {
     const list = contacts();
-    if (!list.length) return null;
+    if (!list.length) return { id: "saved", name: "Saved Letters", saved: true, house: store.getHouse() };
     if (!peer || !list.some((p) => p.id === peer)) peer = list[0].id;
     return list.find((p) => p.id === peer) || list[0];
   }
@@ -69,7 +78,7 @@ export function init({ root, store, ui }) {
     loading = true;
     try {
       if (channel === "private") {
-        if (!contacts().length) await store.loadContacts();
+        if (!store.getContacts().length) await store.loadContacts();
         const active = ensurePeer();
         if (active) await store.loadChat("private", active.id);
       } else {
@@ -89,19 +98,27 @@ export function init({ root, store, ui }) {
     }
     const messages = currentMessages();
     if (!messages.length) {
-      return `<p class="hub-empty">هنوز پیامی اینجا نیست؛ اولین جغد را تو بفرست 🦉</p>`;
+      return `<p class="hub-empty">${peer === "saved" && channel === "private" ? "یادداشت‌ها و نامه‌های مهمت را اینجا ذخیره کن." : "هنوز پیامی اینجا نیست."}</p>`;
     }
     return messages.map((m) => `
-      <div class="chat__msg ${m.mine ? "is-mine" : ""} ${m.system ? "is-system" : ""}" ${avatarStyle(m.house)} data-house="${escapeHtml(m.house || "")}">
+      <div class="chat__msg ${m.mine ? "is-mine" : ""} ${m.system ? "is-system" : ""}" ${houseVars(m.house)} data-house="${escapeHtml(m.house || "")}">
         <span class="chat__avatar" aria-hidden="true">${initials(m.author)}</span>
         <div class="chat__bubble">
           <div class="chat__meta">
             <span class="chat__name">${escapeHtml(m.author)}</span>
-            ${m.system ? "" : badge(m.house)}
             <time class="chat__time">${escapeHtml(m.time)}</time>
           </div>
+          ${m.replyTo ? `
+            <div class="chat__reply-quote" ${replyVars(m.replyTo.house)}>
+              <strong>${escapeHtml(m.replyTo.author)}</strong>
+              <span>${escapeHtml(m.replyTo.text)}</span>
+            </div>` : ""}
           <p class="chat__text">${escapeHtml(m.text)}</p>
-          ${m.system ? "" : `<button type="button" class="chat__report-btn" data-report="${escapeHtml(m.id)}" title="گزارش این پیام به ناظران">گزارش</button>`}
+          ${m.system ? "" : `
+            <div class="chat__msg-actions">
+              <button type="button" class="chat__reply-btn" data-reply-msg="${escapeHtml(m.id)}">پاسخ</button>
+              ${!m.saved && !m.mine ? `<button type="button" class="chat__report-btn" data-report="${escapeHtml(m.id)}">گزارش</button>` : ""}
+            </div>`}
         </div>
       </div>`).join("");
   }
@@ -126,13 +143,28 @@ export function init({ root, store, ui }) {
           </select>
         </label>
         <label>توضیح تکمیلی (اختیاری)
-          <textarea class="hub-input" id="reportDetails" name="details" maxlength="1000" placeholder="جزئیات را بنویس…">${escapeHtml(reportDetails)}</textarea>
+          <textarea class="hub-input" id="reportDetails" name="details" maxlength="1000">${escapeHtml(reportDetails)}</textarea>
         </label>
         <div class="chat-report__actions">
-          <button type="submit" class="hub-btn hub-btn--sm">ارسال گزارش 🦉</button>
+          <button type="submit" class="hub-btn hub-btn--sm">ارسال گزارش</button>
           <button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" data-cancel-report>انصراف</button>
         </div>
       </form>`;
+  }
+
+  function renderSearchResults() {
+    if (!userSearchQuery.trim()) return "";
+    if (!userSearchResults.length) {
+      return `<div class="chat__search-results"><span class="hub-empty" style="padding:4px 0">کاربری پیدا نشد.</span></div>`;
+    }
+    return `
+      <div class="chat__search-results">
+        ${userSearchResults.map((u) => `
+          <button type="button" class="chat__contact" data-open-user="${escapeHtml(u.id)}" data-user-name="${escapeHtml(u.name)}" data-user-handle="${escapeHtml(u.username)}" data-user-house="${escapeHtml(u.house)}" ${houseVars(u.house)}>
+            <span class="chat__avatar chat__avatar--sm" aria-hidden="true">${initials(u.name)}</span>
+            <span dir="ltr">@${escapeHtml(u.username)}</span>
+          </button>`).join("")}
+      </div>`;
   }
 
   function render() {
@@ -149,12 +181,14 @@ export function init({ root, store, ui }) {
       banTimer = window.setTimeout(() => { banTimer = null; render(); }, Math.min(delay + 100, 2147483647));
     }
     const subtitle = channel === "global"
-      ? "گفت‌وگوی همه دانشکده‌ها در تالار بزرگ"
+      ? "تالار بزرگ"
       : channel === "house"
-        ? `فقط اعضای ${myHouse.fa}`
-        : activePeer
-          ? `گفت‌وگوی خصوصی با ${activePeer.name}`
-          : "گفت‌وگوی خصوصی";
+        ? myHouse.fa
+        : activePeer?.saved
+          ? "Saved Letters"
+          : activePeer
+            ? `${activePeer.name}${activePeer.username ? ` (@${activePeer.username})` : ""}`
+            : "گفت‌وگوی خصوصی";
 
     const composerDisabled = Boolean(ban) || (channel === "private" && !activePeer);
 
@@ -168,7 +202,7 @@ export function init({ root, store, ui }) {
               <p class="hub-card__sub">${escapeHtml(subtitle)}</p>
             </div>
           </div>
-          <span class="hub-chip hub-chip--muted">${ban ? "بن چت فعال" : "آنلاین"}</span>
+          ${ban ? `<span class="hub-chip hub-chip--muted">بن چت فعال</span>` : ""}
         </div>
 
         <div class="chat__tabs" role="tablist" aria-label="کانال‌های چت">
@@ -179,22 +213,33 @@ export function init({ root, store, ui }) {
         </div>
 
         ${channel === "private" ? `
+          <form class="chat__search" id="chatUserSearchForm" autocomplete="off">
+            <input class="hub-input" id="chatUserSearch" type="text" dir="ltr" placeholder="جست‌وجو با آیدی (@username)..." value="${escapeHtml(userSearchQuery)}" aria-label="جست‌وجوی کاربر با آیدی" />
+            <button class="hub-btn hub-btn--ghost hub-btn--sm" type="submit">جست‌وجو</button>
+          </form>
+          ${renderSearchResults()}
           <div class="chat__contacts" role="tablist" aria-label="مخاطبان">
-            ${list.length ? list.map((p) => `
-              <button type="button" role="tab" class="chat__contact ${p.id === peer ? "is-active" : ""}" aria-selected="${p.id === peer}" data-peer="${escapeHtml(p.id)}" ${avatarStyle(p.house)}>
-                <span class="chat__avatar chat__avatar--sm" aria-hidden="true">${initials(p.name)}</span>
-                ${escapeHtml(p.name)}
-              </button>`).join("") : `<span class="hub-empty">مخاطبی یافت نشد.</span>`}
+            ${list.map((p) => `
+              <button type="button" role="tab" class="chat__contact ${p.saved ? "chat__contact--saved" : ""} ${p.id === peer ? "is-active" : ""}" aria-selected="${p.id === peer}" data-peer="${escapeHtml(p.id)}" ${houseVars(p.house)}>
+                <span class="chat__avatar chat__avatar--sm" aria-hidden="true">${p.saved ? "📌" : initials(p.name)}</span>
+                <span>${escapeHtml(p.saved ? "Saved Letters" : p.name)}</span>
+              </button>`).join("")}
           </div>` : ""}
 
-        ${ban ? `<div class="chat__ban" role="alert">🚫 بن چت فعال است؛ تا ${banDate(ban.expiresAt)} نمی‌توانی پیام بفرستی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
+        ${ban ? `<div class="chat__ban" role="alert">بن چت فعال است؛ تا ${banDate(ban.expiresAt)} نمی‌توانی پیام بفرستی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
 
         <div class="chat__messages" id="chatMessages" role="log" aria-live="polite">
           ${renderMessages()}
         </div>
 
+        ${replyTarget ? `
+          <div class="chat__reply-bar">
+            <span class="chat__reply-bar__info">پاسخ به <strong>${escapeHtml(replyTarget.author)}</strong>: ${escapeHtml(replyTarget.text.slice(0, 70))}</span>
+            <button type="button" class="chat__reply-bar__cancel" data-cancel-reply aria-label="لغو پاسخ">×</button>
+          </div>` : ""}
+
         <form class="chat__composer" id="chatComposer" autocomplete="off">
-          <input class="hub-input" id="chatInput" type="text" maxlength="280" placeholder="${channel === "private" && activePeer ? `پیام به ${activePeer.name}…` : "پیامی بنویسید…"}" aria-label="متن پیام" value="${escapeHtml(draft)}" ${composerDisabled ? "disabled" : ""} />
+          <input class="hub-input" id="chatInput" type="text" maxlength="1000" placeholder="${channel === "private" && activePeer?.saved ? "یادداشت یا نامه برای خودت…" : "پیامی بنویسید…"}" aria-label="متن پیام" value="${escapeHtml(draft)}" ${composerDisabled ? "disabled" : ""} />
           <button class="hub-btn" type="submit" ${composerDisabled ? "disabled" : ""}>ارسال</button>
         </form>
         ${renderReportPanel()}
@@ -208,11 +253,32 @@ export function init({ root, store, ui }) {
     if (box) box.scrollTop = box.scrollHeight;
   }
 
+  async function runUserSearch() {
+    const q = userSearchQuery.trim();
+    if (!q) {
+      userSearchResults = [];
+      render();
+      return;
+    }
+    try {
+      userSearchResults = await store.searchChatUsers(q);
+    } catch {
+      userSearchResults = [];
+    }
+    render();
+    const input = root.querySelector("#chatUserSearch");
+    if (input) {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }
+
   root.addEventListener("click", (event) => {
     const tab = event.target.closest("[data-channel]");
     if (tab) {
       channel = tab.dataset.channel;
       reportTarget = null;
+      replyTarget = null;
       syncChannelMessages();
       root.querySelector("#chatInput")?.focus({ preventScroll: true });
       return;
@@ -221,7 +287,40 @@ export function init({ root, store, ui }) {
     if (contact) {
       peer = contact.dataset.peer;
       reportTarget = null;
+      replyTarget = null;
       syncChannelMessages();
+      return;
+    }
+    const openUser = event.target.closest("[data-open-user]");
+    if (openUser) {
+      customPeer = {
+        id: openUser.dataset.openUser,
+        name: openUser.dataset.userName || openUser.dataset.userHandle,
+        username: openUser.dataset.userHandle || "",
+        house: openUser.dataset.userHouse || "gryffindor",
+        saved: false,
+      };
+      peer = customPeer.id;
+      userSearchQuery = "";
+      userSearchResults = [];
+      reportTarget = null;
+      replyTarget = null;
+      syncChannelMessages();
+      return;
+    }
+    const replyBtn = event.target.closest("[data-reply-msg]");
+    if (replyBtn) {
+      const msg = currentMessages().find((item) => item.id === replyBtn.dataset.replyMsg);
+      if (msg) {
+        replyTarget = { id: msg.id, author: msg.author, text: msg.text };
+        render();
+        root.querySelector("#chatInput")?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (event.target.closest("[data-cancel-reply]")) {
+      replyTarget = null;
+      render();
       return;
     }
     const reportButton = event.target.closest("[data-report]");
@@ -249,6 +348,11 @@ export function init({ root, store, ui }) {
   root.addEventListener("input", (event) => {
     if (event.target.id === "chatInput") draft = event.target.value;
     if (event.target.id === "reportDetails") reportDetails = event.target.value;
+    if (event.target.id === "chatUserSearch") {
+      userSearchQuery = event.target.value;
+      if (searchTimer) window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(runUserSearch, 280);
+    }
   });
 
   root.addEventListener("change", (event) => {
@@ -256,6 +360,13 @@ export function init({ root, store, ui }) {
   });
 
   root.addEventListener("submit", async (event) => {
+    if (event.target.id === "chatUserSearchForm") {
+      event.preventDefault();
+      if (searchTimer) window.clearTimeout(searchTimer);
+      await runUserSearch();
+      return;
+    }
+
     if (event.target.id === "chatReportForm") {
       event.preventDefault();
       if (!reportTarget) return;
@@ -270,7 +381,7 @@ export function init({ root, store, ui }) {
       }
       reportTarget = null;
       reportDetails = "";
-      ui.toast("گزارش برای ناظران ثبت شد؛ ممنون از همراهی‌ات 🦉", "✅");
+      ui.toast("گزارش ثبت شد.", "✅");
       render();
       return;
     }
@@ -283,7 +394,11 @@ export function init({ root, store, ui }) {
 
     const submitBtn = event.target.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
-    const result = await store.addChatMessage(channel, { text, peerId: peer });
+    const result = await store.addChatMessage(channel, {
+      text,
+      peerId: peer,
+      replyToId: replyTarget ? replyTarget.id : null,
+    });
     if (submitBtn) submitBtn.disabled = false;
     if (!result.ok) {
       ui.toast(result.message || "پیام ارسال نشد.", "🚫");
@@ -291,6 +406,7 @@ export function init({ root, store, ui }) {
       return;
     }
     draft = "";
+    replyTarget = null;
     render();
     root.querySelector("#chatInput")?.focus({ preventScroll: true });
   });
@@ -300,6 +416,7 @@ export function init({ root, store, ui }) {
     if (!CHANNELS.some((item) => item.id === next)) return;
     channel = next;
     reportTarget = null;
+    replyTarget = null;
     syncChannelMessages();
   });
 

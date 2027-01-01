@@ -121,7 +121,7 @@ router.post("/register", authLimiter, validate(registerSchema), async (req, res,
         INSERT INTO users (
           id, username, email, password_hash, role, admin_house, house,
           display_name, galleons, personal_points, streak, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, 'member', NULL, NULL, ?, 42, 0, 0, ?, ?)
+        ) VALUES (?, ?, ?, ?, 'member', NULL, NULL, ?, 50, 0, 0, ?, ?)
       `).run(userId, username, email, passwordHash, username, now, now);
 
       const claimedHouse = claimDeviceSorting(tx, userId, deviceId);

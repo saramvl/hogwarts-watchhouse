@@ -26,7 +26,6 @@ export function init({ root, store, ui }) {
     const solved = Boolean(riddle.solved);
     const savedAnswer = riddle.answer || "";
     const reward = Number(riddle.reward ?? 30);
-    const galleons = Number(riddle.galleons ?? 3);
 
     root.innerHTML = `
       <article class="hub-card" aria-labelledby="riddleTitle">
@@ -35,7 +34,6 @@ export function init({ root, store, ui }) {
             <span class="hub-card__icon" aria-hidden="true">🦁</span>
             <div>
               <h3 class="hub-card__title" id="riddleTitle">کشف معما</h3>
-              <p class="hub-card__sub">معمای روزانه · پاسخ درست: +${faNum(reward)} امتیاز شخصی و +${faNum(galleons)} گالیون</p>
             </div>
           </div>
           <span class="hub-chip">${solved ? "حل شد ✨" : `+${faNum(reward)} امتیاز شخصی`}</span>
@@ -45,7 +43,7 @@ export function init({ root, store, ui }) {
 
         ${solved ? `
           <div class="spell__result">
-            <strong>معما حل شد! 🦁</strong> پاسخ درست «${escapeHtml(riddle.canonicalAnswer || savedAnswer)}» بود و ${faNum(reward)} امتیاز شخصی اضافه شد.
+            <strong>معما حل شد!</strong> پاسخ درست «${escapeHtml(riddle.canonicalAnswer || savedAnswer)}» بود و ${faNum(reward)} امتیاز شخصی اضافه شد.
           </div>
         ` : `
           <form class="riddle__form" id="riddleForm" autocomplete="off">
@@ -54,9 +52,9 @@ export function init({ root, store, ui }) {
           </form>
           ${feedback ? `<p class="riddle__feedback ${feedbackOk ? "is-ok" : "is-bad"}">${escapeHtml(feedback)}</p>` : ""}
           <button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" id="riddleHintBtn" style="margin-top:9px">
-            ${showHint ? "پنهان کردن راهنمایی" : "راهنمایی معما"}
+            ${showHint ? "پنهان کردن راهنمایی" : "راهنمایی"}
           </button>
-          ${showHint && riddle.hint ? `<p class="riddle__hint">💡 ${escapeHtml(riddle.hint)}</p>` : ""}
+          ${showHint && riddle.hint ? `<p class="riddle__hint">${escapeHtml(riddle.hint)}</p>` : ""}
         `}
       </article>`;
   }
@@ -68,7 +66,7 @@ export function init({ root, store, ui }) {
     if (!input) return;
     const answer = input.value.trim();
     if (!answer) {
-      feedback = "هنوز منتظر پاسخ هستی؛ پاسخی بنویس.";
+      feedback = "پاسخی بنویس.";
       feedbackOk = false;
       render();
       return;
@@ -81,8 +79,7 @@ export function init({ root, store, ui }) {
       if (result.correct) {
         if (!result.alreadySolved) {
           const reward = Number(result.reward ?? 30);
-          const galleons = Number(result.galleons ?? 3);
-          ui.toast(`پاسخ درست! +${faNum(reward)} امتیاز شخصی و +${faNum(galleons)} گالیون 🦁`, "✨");
+          ui.toast(`پاسخ درست! +${faNum(reward)} امتیاز شخصی`, "✨");
         }
         feedback = "";
       } else {
@@ -90,7 +87,7 @@ export function init({ root, store, ui }) {
         feedbackOk = false;
       }
     } catch (err) {
-      feedback = err.message || "بررسی پاسخ انجام نشد؛ دوباره تلاش کن.";
+      feedback = err.message || "بررسی پاسخ انجام نشد.";
       feedbackOk = false;
     } finally {
       submitting = false;

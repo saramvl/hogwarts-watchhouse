@@ -59,9 +59,9 @@ export const HOUSE_IDS = Object.keys(HOUSES);
 export const PEERS = [];
 
 export const QUEST_DEFS = [
-  { id: "tweet", title: "ارسال 1 توییت", target: 1, unit: "توییت", reward: 15, galleons: 2, step: 1, icon: "📜" },
-  { id: "book", title: "خواندن 5 صفحه کتاب(ذکر اسم کتاب و یه جمله از کتاب)", target: 5, unit: "صفحه", reward: 20, galleons: 3, step: 5, icon: "📖" },
-  { id: "globalChat", title: "ارسال 3 پیام در چت تالار بزرگ", target: 3, unit: "پیام", reward: 10, galleons: 1, step: 1, icon: "🦉" },
+  { id: "tweet", title: "ارسال 1 توییت", target: 1, unit: "توییت", reward: 15, galleons: 0, step: 1, icon: "📜", skipCost: 35 },
+  { id: "book", title: "خواندن 5 صفحه کتاب(ذکر اسم کتاب و یه جمله از کتاب)", target: 5, unit: "صفحه", reward: 20, galleons: 0, step: 5, icon: "📖", skipCost: 35 },
+  { id: "globalChat", title: "ارسال 3 پیام در چت تالار بزرگ", target: 3, unit: "پیام", reward: 10, galleons: 0, step: 1, icon: "🦉", skipCost: 35 },
 ];
 
 export function todayKey(date = new Date()) {
@@ -274,6 +274,26 @@ export function createStore() {
     }
   }
 
+  async function skipQuest(questId) {
+    try {
+      const data = await api().post(`/quests/${encodeURIComponent(questId)}/skip`, {});
+      if (Array.isArray(data.quests)) state.quests = data.quests;
+      if (data.rewards) applyRewards(data.rewards, "رد کردن مأموریت");
+      emit("quest", { id: questId, done: true, skipped: true });
+      return { ok: true, quest: data.quest, rewards: data.rewards };
+    } catch (err) {
+      return { ok: false, message: err.message || "رد کردن مأموریت انجام نشد." };
+    }
+  }
+
+  async function searchChatUsers(query) {
+    if (!api()) return [];
+    const q = String(query || "").trim();
+    if (!q) return [];
+    const data = await api().get(`/chat/users/search?q=${encodeURIComponent(q)}`);
+    return Array.isArray(data.users) ? data.users : [];
+  }
+
   async function loadContacts() {
     if (!api()) return [];
     const data = await api().get("/chat/contacts");
@@ -296,11 +316,12 @@ export function createStore() {
     return messages;
   }
 
-  async function sendChatMessage(channel, { text, peerId = "" }) {
+  async function sendChatMessage(channel, { text, peerId = "", replyToId = null }) {
     try {
       const data = await api().post("/chat/messages", {
         channel,
         peerId: channel === "private" ? peerId : undefined,
+        replyToId: replyToId || undefined,
         text,
       });
       const msg = data.message;
@@ -329,6 +350,12 @@ export function createStore() {
       }
       return { ok: false, message: err.message || "پیام ارسال نشد.", banned: err.code === "BANNED" };
     }
+  }
+
+  async function searchHashtags(query = "") {
+    if (!api()) return [];
+    const data = await api().get(`/scrolls/hashtags?q=${encodeURIComponent(String(query || "").trim())}`);
+    return Array.isArray(data.hashtags) ? data.hashtags : [];
   }
 
   async function loadScrolls(tag = "") {
@@ -457,15 +484,18 @@ export function createStore() {
     getCounts: () => state.counts,
     getQuests: () => state.quests,
     recordBookReading,
+    skipQuest,
     getRiddle: () => state.riddle,
     loadRiddle,
     submitRiddleAnswer,
     getContacts: () => state.contacts,
+    searchChatUsers,
     loadContacts,
     getChat,
     loadChat,
     addChatMessage: sendChatMessage,
     getScrolls: () => state.scrolls,
+    searchHashtags,
     loadScrolls,
     addScroll,
     toggleLike,

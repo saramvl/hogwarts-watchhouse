@@ -218,7 +218,6 @@ function renderQuestion() {
   const total = QUESTIONS.length;
 
   $("quizCounter").textContent = `سوال ${faNum(state.index + 1)} از ${faNum(total)}`;
-  $("quizBadge").textContent = q.badge || "";
   $("quizFill").style.width = `${((state.index + 1) / total) * 100}%`;
   $("quizQuestion").textContent = q.text;
   $("quizPrev").style.visibility = state.index === 0 ? "hidden" : "visible";

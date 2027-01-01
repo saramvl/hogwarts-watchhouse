@@ -1,26 +1,24 @@
 /**
- * scrolls.js — طومار جادویی (توییت، طلسم لایک/لوموس، بازنشر با جغد، پاسخ)
+ * scrolls.js — طومار جادویی (تا ۳۰۰ کلمه، هشتگ‌های پویا فقط برای جست‌وجو، رنگ‌بندی گروهی بدون برچسب متن)
  */
 
 import { HOUSES } from "../store.js";
 
-const MAX_LEN = 240;
-const QUICK_TAGS = ["#هاگوارتز", "#کشف_معما", "#کتاب", "#تالار_بزرگ", "#کتابخانه", "#تماشاخانه"];
+const MAX_WORDS = 300;
 
-const escapeHtml = (value) => String(value)
+const escapeHtml = (value) => String(value ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const faNum = (n) => Number(n || 0).toLocaleString("fa-IR");
 const initials = (name) => String(name || "?").trim().charAt(0);
+const countWords = (text) => {
+  const trimmed = String(text || "").trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+};
 
 function houseVars(houseId) {
   const house = HOUSES[houseId] || HOUSES.gryffindor;
   return `style="--badge-main:${house.main};--badge-glow:${house.glow}"`;
-}
-
-function badge(houseId) {
-  const house = HOUSES[houseId] || HOUSES.gryffindor;
-  return `<span class="hub-house-badge" ${houseVars(houseId)}>${house.fa}</span>`;
 }
 
 function formatText(text) {
@@ -32,6 +30,9 @@ export function init({ root, store, ui }) {
   let draft = "";
   let openReply = null;
   let filterTag = "";
+  let searchQuery = "";
+  let searchTags = [];
+  let searchTimer = null;
   let banTimer = null;
 
   function renderPost(post) {
@@ -39,34 +40,34 @@ export function init({ root, store, ui }) {
     const body = original || post;
     return `
       <article class="scroll-post ${post.repostOf ? "is-repost" : ""}" data-post="${post.id}" data-house="${escapeHtml(body.house || "")}" ${houseVars(body.house)}>
-        ${post.repostOf ? `<p class="scroll-post__repost-label">🦉 ${escapeHtml(post.author)} با جغد بازنشر کرد</p>` : ""}
+        ${post.repostOf ? `<p class="scroll-post__repost-label">${escapeHtml(post.author)} بازنشر کرد</p>` : ""}
         <div class="scroll-post__head">
           <span class="scroll-post__avatar" aria-hidden="true">${initials(body.author)}</span>
           <div class="scroll-post__who">
-            <span class="scroll-post__name">${escapeHtml(body.author)} ${badge(body.house)}</span>
+            <span class="scroll-post__name">${escapeHtml(body.author)}</span>
             <time class="scroll-post__time">${escapeHtml(post.time)}</time>
           </div>
         </div>
         <p class="scroll-post__text">${formatText(body.text)}</p>
         ${body.grid && !body.text.includes(body.grid) ? `<div class="scroll-post__grid" aria-label="نتیجه حدس طلسم">${escapeHtml(body.grid)}</div>` : ""}
         <div class="scroll-post__actions">
-          <button type="button" class="scroll-post__action ${body.liked ? "is-liked" : ""}" data-like="${body.id}" aria-pressed="${body.liked}" title="طلسم لایک (لوموس)">
+          <button type="button" class="scroll-post__action ${body.liked ? "is-liked" : ""}" data-like="${body.id}" aria-pressed="${body.liked}">
             <span class="scroll-post__like-icon" aria-hidden="true">${body.liked ? "🔆" : "✨"}</span> لوموس ${faNum(body.likes)}
           </button>
-          <button type="button" class="scroll-post__action ${body.reposted ? "is-liked" : ""}" data-repost="${body.id}" aria-pressed="${body.reposted}" title="بازنشر با جغد">
+          <button type="button" class="scroll-post__action ${body.reposted ? "is-liked" : ""}" data-repost="${body.id}" aria-pressed="${body.reposted}">
             <span aria-hidden="true">🦉</span> بازنشر ${faNum(body.reposts)}
           </button>
-          <button type="button" class="scroll-post__action" data-reply="${body.id}" title="پاسخ">
+          <button type="button" class="scroll-post__action" data-reply="${body.id}">
             <span aria-hidden="true">💬</span> پاسخ ${faNum((body.replies || []).length)}
           </button>
         </div>
         ${(body.replies || []).length ? `
           <div class="scroll-post__replies">
-            ${body.replies.map((r) => `<div class="scroll-post__reply" ${houseVars(r.house)}><strong>${escapeHtml(r.author)}</strong> ${badge(r.house)}: ${formatText(r.text)}</div>`).join("")}
+            ${body.replies.map((r) => `<div class="scroll-post__reply" ${houseVars(r.house)}><strong>${escapeHtml(r.author)}</strong>: ${formatText(r.text)}</div>`).join("")}
           </div>` : ""}
         ${openReply === body.id && !post.repostOf ? `
           <form class="scroll-post__reply-form" data-reply-form="${body.id}" autocomplete="off">
-            <input class="hub-input" type="text" maxlength="160" placeholder="پاسخت را بنویس…" aria-label="متن پاسخ" />
+            <input class="hub-input" type="text" maxlength="1000" placeholder="پاسخت را بنویس…" aria-label="متن پاسخ" />
             <button class="hub-btn hub-btn--sm" type="submit">ارسال</button>
           </form>` : ""}
       </article>`;
@@ -75,14 +76,15 @@ export function init({ root, store, ui }) {
   function renderFeed() {
     const posts = store.getScrolls();
     if (!posts.length) {
-      return `<p class="hub-empty">${filterTag ? `طوماری با ${escapeHtml(filterTag)} پیدا نشد.` : "هنوز طوماری نوشته نشده؛ اولین نفر باش 📜"}</p>`;
+      return `<p class="hub-empty">${filterTag ? `طوماری با ${escapeHtml(filterTag)} پیدا نشد.` : "هنوز طوماری نوشته نشده."}</p>`;
     }
     return posts.map(renderPost).join("");
   }
 
   function render() {
     const user = store.getUser();
-    const house = store.getHouseInfo();
+    const words = countWords(draft);
+    const overLimit = words > MAX_WORDS;
     const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("scrolls") : null;
     if (banTimer) {
       window.clearTimeout(banTimer);
@@ -101,28 +103,34 @@ export function init({ root, store, ui }) {
             <span class="hub-card__icon" aria-hidden="true">📜</span>
             <div>
               <h3 class="hub-card__title" id="scrollsTitle">طومار جادویی</h3>
-              <p class="hub-card__sub">توییت کوتاه، طلسم لایک و بازنشر با جغد</p>
             </div>
           </div>
           ${filterTag
             ? `<button type="button" class="hub-chip" data-clear-filter title="حذف فیلتر">${escapeHtml(filterTag)} ✕</button>`
-            : `<span class="hub-chip hub-chip--muted">${faNum(store.getScrolls().length)} طومار</span>`}
+            : ""}
         </div>
 
-        ${ban ? `<div class="scroll-ban" role="alert">🚫 بن طومار فعال است؛ تا ${banDate} نمی‌توانی طومار یا پاسخ بنویسی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
+        <form class="scroll-search" id="scrollSearchForm" autocomplete="off">
+          <div class="scroll-search__row">
+            <input class="hub-input" id="scrollTagSearch" type="text" placeholder="جست‌وجوی هشتگ…" value="${escapeHtml(searchQuery)}" aria-label="جست‌وجوی هشتگ" />
+            <button class="hub-btn hub-btn--ghost hub-btn--sm" type="submit">جست‌وجو</button>
+          </div>
+          ${searchTags.length ? `
+            <div class="scroll-search__results">
+              ${searchTags.map((item) => `<button type="button" class="scroll-search__chip" data-tag="${escapeHtml(item.tag)}">${escapeHtml(item.tag)}</button>`).join("")}
+            </div>` : ""}
+        </form>
+
+        ${ban ? `<div class="scroll-ban" role="alert">بن طومار فعال است؛ تا ${banDate} نمی‌توانی طومار یا پاسخ بنویسی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
 
         <form class="scroll-composer" id="scrollComposer" autocomplete="off">
           <div class="scroll-composer__row">
             <span class="scroll-composer__avatar" aria-hidden="true">${initials(user.name)}</span>
             <div class="scroll-composer__body">
-              <textarea class="scroll-composer__textarea" id="scrollText" maxlength="${MAX_LEN}" placeholder="چه جادویی در سر داری؟ (نوشتن طومار…)" aria-label="متن طومار" ${ban ? "disabled" : ""}>${escapeHtml(draft)}</textarea>
+              <textarea class="scroll-composer__textarea" id="scrollText" placeholder="چه چیزی در سر داری؟" aria-label="متن طومار" ${ban ? "disabled" : ""}>${escapeHtml(draft)}</textarea>
               <div class="scroll-composer__tools">
-                ${QUICK_TAGS.map((t) => `<button type="button" class="scroll-composer__tag" data-add-tag="${t}">${t}</button>`).join("")}
-                <span class="scroll-composer__counter" id="scrollCounter">${faNum(draft.length)}/${faNum(MAX_LEN)}</span>
-              </div>
-              <div class="hub-identity" style="margin-top:8px;gap:8px">
-                ${badge(house.id)}
-                <button class="hub-btn hub-btn--sm scroll-composer__publish" type="submit" style="margin:0 auto 0 0" ${ban ? "disabled" : ""}>🦉 ارسال با جغد</button>
+                <span class="scroll-composer__counter ${overLimit ? "is-over" : ""}" id="scrollCounter">${faNum(words)} / ${faNum(MAX_WORDS)} کلمه</span>
+                <button class="hub-btn hub-btn--sm scroll-composer__publish" type="submit" style="margin:0" ${ban || overLimit ? "disabled" : ""}>ارسال</button>
               </div>
             </div>
           </div>
@@ -138,32 +146,52 @@ export function init({ root, store, ui }) {
     else render();
   }
 
+  async function refreshTagSearch() {
+    const q = searchQuery.trim();
+    if (!q) {
+      searchTags = [];
+      return;
+    }
+    try {
+      searchTags = await store.searchHashtags(q);
+    } catch {
+      searchTags = [];
+    }
+  }
+
   root.addEventListener("input", (event) => {
     if (event.target.id === "scrollText") {
       draft = event.target.value;
+      const words = countWords(draft);
+      const over = words > MAX_WORDS;
       const counter = root.querySelector("#scrollCounter");
-      if (counter) counter.textContent = `${faNum(draft.length)}/${faNum(MAX_LEN)}`;
+      if (counter) {
+        counter.textContent = `${faNum(words)} / ${faNum(MAX_WORDS)} کلمه`;
+        counter.classList.toggle("is-over", over);
+      }
+      const btn = root.querySelector("#scrollComposer button[type='submit']");
+      if (btn) btn.disabled = over;
+    }
+    if (event.target.id === "scrollTagSearch") {
+      searchQuery = event.target.value;
+      if (searchTimer) window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(async () => {
+        await refreshTagSearch();
+        render();
+        const input = root.querySelector("#scrollTagSearch");
+        if (input) {
+          input.focus({ preventScroll: true });
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+      }, 280);
     }
   });
 
   root.addEventListener("click", async (event) => {
-    const tagBtn = event.target.closest("[data-add-tag]");
-    if (tagBtn) {
-      const textarea = root.querySelector("#scrollText");
-      const tag = tagBtn.dataset.addTag;
-      if (textarea && !textarea.value.includes(tag)) {
-        textarea.value = `${textarea.value.trimEnd()} ${tag}`.trim().slice(0, MAX_LEN);
-        draft = textarea.value;
-        textarea.dispatchEvent(new Event("input", { bubbles: true }));
-        textarea.focus({ preventScroll: true });
-      }
-      return;
-    }
-
     const like = event.target.closest("[data-like]");
     if (like) {
       const res = await store.toggleLike(like.dataset.like);
-      if (res.ok && res.liked) ui.toast("لوموس! طومار درخشید ✨", "🔆");
+      if (res.ok && res.liked) ui.toast("لوموس!", "🔆");
       else if (!res.ok) ui.toast(res.message || "عملیات انجام نشد.", "🚫");
       return;
     }
@@ -171,7 +199,7 @@ export function init({ root, store, ui }) {
     const repost = event.target.closest("[data-repost]");
     if (repost) {
       const res = await store.retweet(repost.dataset.repost);
-      if (res.ok && res.reposted) ui.toast("جغد طومار را بازنشر کرد 🦉", "📜");
+      if (res.ok && res.reposted) ui.toast("بازنشر شد.", "🦉");
       else if (!res.ok) ui.toast(res.message || "عملیات انجام نشد.", "🚫");
       return;
     }
@@ -187,6 +215,8 @@ export function init({ root, store, ui }) {
     const hashtag = event.target.closest("[data-tag]");
     if (hashtag) {
       filterTag = hashtag.dataset.tag;
+      searchQuery = "";
+      searchTags = [];
       await store.loadScrolls(filterTag).catch(() => {});
       render();
       return;
@@ -200,12 +230,34 @@ export function init({ root, store, ui }) {
   });
 
   root.addEventListener("submit", async (event) => {
+    if (event.target.id === "scrollSearchForm") {
+      event.preventDefault();
+      if (searchTimer) window.clearTimeout(searchTimer);
+      const q = searchQuery.trim();
+      if (!q) {
+        filterTag = "";
+        searchTags = [];
+        await store.loadScrolls("").catch(() => {});
+        render();
+        return;
+      }
+      filterTag = q.startsWith("#") ? q : `#${q}`;
+      await refreshTagSearch();
+      await store.loadScrolls(filterTag).catch(() => {});
+      render();
+      return;
+    }
+
     if (event.target.id === "scrollComposer") {
       event.preventDefault();
       const textarea = root.querySelector("#scrollText");
       const text = (textarea?.value || "").trim();
       if (!text) {
-        ui.toast("طومار خالی را جغد نمی‌برد!", "📜");
+        ui.toast("متن طومار خالی است.", "📜");
+        return;
+      }
+      if (countWords(text) > MAX_WORDS) {
+        ui.toast(`حداکثر ${faNum(MAX_WORDS)} کلمه مجاز است.`, "⚠️");
         return;
       }
       const btn = event.target.querySelector('button[type="submit"]');
@@ -219,7 +271,7 @@ export function init({ root, store, ui }) {
       }
       draft = "";
       filterTag = "";
-      ui.toast("طومار با جغد فرستاده شد 📜", "🦉");
+      ui.toast("طومار ارسال شد.", "🦉");
       render();
       return;
     }
@@ -243,7 +295,7 @@ export function init({ root, store, ui }) {
 
   store.subscribe(({ type }) => {
     if (type === "ban") {
-      ui.toast("بن طومار فعال شد؛ امکان انتشار محدود شد.", "🚫");
+      ui.toast("بن طومار فعال شد.", "🚫");
       render();
     } else if (type === "scroll") {
       render();

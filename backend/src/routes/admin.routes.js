@@ -22,6 +22,7 @@ function formatMember(row) {
     username: row.username || "",
     house: row.house || "gryffindor",
     points: Number(row.personal_points) || 0,
+    galleons: Number(row.galleons) || 0,
     warningsCount: Number(row.warnings_count) || 0,
   };
 }
@@ -58,6 +59,36 @@ function formatReport(row) {
     handledBy: row.handled_by_name || "",
     resolution: row.resolution || "",
     resolvedAt: row.resolved_at || "",
+  };
+}
+
+function formatStaffReport(row) {
+  return {
+    id: row.id,
+    reporterId: row.reporter_id,
+    reporter: row.reporter_name,
+    house: row.house || "",
+    targetName: row.target_name || "",
+    messageId: row.message_id || "",
+    reason: row.reason,
+    details: row.details || "",
+    status: row.status,
+    handledBy: row.handled_by_name || "",
+    resolution: row.resolution || "",
+    resolvedAt: row.resolved_at || "",
+    createdAt: row.created_at,
+  };
+}
+
+function formatGalleonLog(row) {
+  return {
+    id: row.id,
+    scope: row.scope,
+    targetName: row.target_name,
+    amount: Number(row.amount) || 0,
+    reason: row.reason || "",
+    actor: row.actor_name || "مدیر سایت",
+    at: row.created_at,
   };
 }
 
@@ -111,6 +142,13 @@ router.get("/state", (req, res) => {
 
   const challenges = {};
   const riddles = {};
+  let scoreLogRows = [];
+  let warningRows = [];
+  let reportRows = [];
+  let banRows = [];
+  let galleonLogRows = [];
+  let staffReportRows = [];
+
   if (isFull(req)) {
     for (const date of days) {
       const ch = getChallengeForDate(date, db);
@@ -118,21 +156,17 @@ router.get("/state", (req, res) => {
       const rd = getRiddleForDate(date, db);
       if (rd.custom) riddles[date] = rd;
     }
+    scoreLogRows = db.prepare("SELECT * FROM score_logs ORDER BY created_at DESC LIMIT 200").all();
+    warningRows = db.prepare("SELECT * FROM warnings ORDER BY created_at DESC LIMIT 500").all();
+    reportRows = db.prepare("SELECT * FROM moderation_reports ORDER BY created_at DESC LIMIT 500").all();
+    banRows = db.prepare("SELECT * FROM bans ORDER BY created_at DESC LIMIT 500").all();
+    galleonLogRows = db.prepare("SELECT * FROM galleon_logs ORDER BY created_at DESC LIMIT 200").all();
+    staffReportRows = db.prepare("SELECT * FROM staff_reports ORDER BY created_at DESC LIMIT 500").all();
+  } else {
+    // House moderators currently only send direct reports to Dumbledore and view their own sent reports
+    staffReportRows = db.prepare("SELECT * FROM staff_reports WHERE reporter_id = ? ORDER BY created_at DESC LIMIT 200").all(req.user.id);
+    reportRows = db.prepare("SELECT * FROM moderation_reports WHERE house = ? ORDER BY created_at DESC LIMIT 200").all(house);
   }
-
-  const members = fetchMembers(req, db);
-  const scoreLogRows = house
-    ? db.prepare("SELECT * FROM score_logs WHERE house = ? ORDER BY created_at DESC LIMIT 200").all(house)
-    : db.prepare("SELECT * FROM score_logs ORDER BY created_at DESC LIMIT 200").all();
-  const warningRows = house
-    ? db.prepare("SELECT * FROM warnings WHERE house = ? ORDER BY created_at DESC LIMIT 500").all(house)
-    : db.prepare("SELECT * FROM warnings ORDER BY created_at DESC LIMIT 500").all();
-  const reportRows = house
-    ? db.prepare("SELECT * FROM moderation_reports WHERE house = ? ORDER BY created_at DESC LIMIT 500").all(house)
-    : db.prepare("SELECT * FROM moderation_reports ORDER BY created_at DESC LIMIT 500").all();
-  const banRows = house
-    ? db.prepare("SELECT * FROM bans WHERE house = ? ORDER BY created_at DESC LIMIT 500").all(house)
-    : db.prepare("SELECT * FROM bans ORDER BY created_at DESC LIMIT 500").all();
 
   res.json({
     ok: true,
@@ -140,12 +174,70 @@ router.get("/state", (req, res) => {
     housePoints,
     challenges,
     riddles,
-    members,
+    members: fetchMembers(req, db),
     scoreLog: scoreLogRows.map(formatScoreLog),
     warnings: warningRows.map(formatWarning),
     reports: reportRows.map(formatReport),
+    staffReports: staffReportRows.map(formatStaffReport),
+    galleonLog: galleonLogRows.map(formatGalleonLog),
     bans: banRows.map(formatBan),
   });
+});
+
+// ─── Direct Staff Reports to Dumbledore (allowed for both house moderators & full admin) ───
+const staffReportSchema = z.object({
+  targetName: z.string().trim().max(120).optional(),
+  messageId: z.string().trim().max(100).optional(),
+  reason: z.enum(["spam", "harassment", "inappropriate", "other"]),
+  details: z.string().trim().min(1, "توضیح گزارش را بنویس.").max(1000),
+});
+
+router.post("/staff-reports", validate(staffReportSchema), (req, res) => {
+  const db = getDb();
+  const id = makeId("srpt");
+  const now = new Date().toISOString();
+  const house = isHouse(req.user.admin_house) ? req.user.admin_house : null;
+  db.prepare(`
+    INSERT INTO staff_reports (
+      id, reporter_id, reporter_name, house, target_name, message_id, reason, details, status, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)
+  `).run(
+    id,
+    req.user.id,
+    req.user.username,
+    house,
+    cleanText(req.body.targetName || "", 120),
+    cleanText(req.body.messageId || "", 100) || null,
+    req.body.reason,
+    req.body.details,
+    now
+  );
+  const row = db.prepare("SELECT * FROM staff_reports WHERE id = ?").get(id);
+  res.status(201).json({ ok: true, report: formatStaffReport(row) });
+});
+
+const resolveReportSchema = z.object({
+  status: z.enum(["open", "resolved", "dismissed"]),
+  resolution: z.string().max(1000).optional(),
+});
+
+router.patch("/staff-reports/:id", requireFullAdmin, validate(resolveReportSchema), (req, res, next) => {
+  try {
+    const db = getDb();
+    const report = db.prepare("SELECT * FROM staff_reports WHERE id = ?").get(req.params.id);
+    if (!report) throw new AppError(404, "گزارش پیدا نشد.");
+    const now = new Date().toISOString();
+    const resolvedAt = req.body.status === "open" ? null : now;
+    db.prepare(`
+      UPDATE staff_reports
+      SET status = ?, handled_by_id = ?, handled_by_name = ?, resolution = ?, resolved_at = ?
+      WHERE id = ?
+    `).run(req.body.status, req.user.id, req.user.username, cleanText(req.body.resolution || "", 1000), resolvedAt, report.id);
+    const updated = db.prepare("SELECT * FROM staff_reports WHERE id = ?").get(report.id);
+    res.json({ ok: true, report: formatStaffReport(updated) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // ─── Challenges (Full admin only) ───
@@ -158,7 +250,7 @@ const challengeSchema = z.object({
     target: z.union([z.number(), z.string()]),
     unit: z.string().max(40).optional(),
     reward: z.union([z.number(), z.string()]),
-    galleons: z.union([z.number(), z.string()]),
+    galleons: z.union([z.number(), z.string()]).optional(),
     step: z.union([z.number(), z.string()]).optional(),
     icon: z.string().max(12).optional(),
   })).min(1).max(10),
@@ -168,7 +260,7 @@ router.put("/challenges/:date", requireFullAdmin, validate(challengeSchema), (re
   try {
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppError(400, "تاریخ نامعتبر است.");
-    const quests = req.body.quests.map(cleanQuestDef);
+    const quests = req.body.quests.map((q, idx) => cleanQuestDef({ ...q, galleons: 0 }, idx));
     const now = new Date().toISOString();
     getDb().prepare(`
       INSERT INTO daily_challenges (date_key, title, description, quests_json, updated_by, updated_at)
@@ -200,20 +292,19 @@ router.put("/riddles/:date", requireFullAdmin, validate(riddleSchema), (req, res
     const date = req.params.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppError(400, "تاریخ نامعتبر است.");
     const reward = Math.max(0, Math.min(1000000, Math.trunc(Number(req.body.reward ?? 30) || 0)));
-    const galleons = Math.max(0, Math.min(1000000, Math.trunc(Number(req.body.galleons ?? 3) || 0)));
     const now = new Date().toISOString();
     getDb().prepare(`
       INSERT INTO daily_riddles (date_key, question, hint, answers_json, reward, galleons, updated_by, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, 0, ?, ?)
       ON CONFLICT(date_key) DO UPDATE SET
         question = excluded.question,
         hint = excluded.hint,
         answers_json = excluded.answers_json,
         reward = excluded.reward,
-        galleons = excluded.galleons,
+        galleons = 0,
         updated_by = excluded.updated_by,
         updated_at = excluded.updated_at
-    `).run(date, req.body.q, cleanText(req.body.hint || "", 1000), JSON.stringify(req.body.answers), reward, galleons, req.user.id, now);
+    `).run(date, req.body.q, cleanText(req.body.hint || "", 1000), JSON.stringify(req.body.answers), reward, req.user.id, now);
     res.json({ ok: true, riddle: getRiddleForDate(date) });
   } catch (err) {
     next(err);
@@ -251,7 +342,7 @@ router.post("/members", requireFullAdmin, validate(createMemberSchema), async (r
       INSERT INTO users (
         id, username, email, password_hash, role, admin_house, house,
         display_name, personal_points, galleons, streak, is_seed, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, 'member', NULL, ?, ?, ?, 0, 0, 1, ?, ?)
+      ) VALUES (?, ?, ?, ?, 'member', NULL, ?, ?, ?, 50, 0, 1, ?, ?)
     `).run(id, username, `${username.toLowerCase()}@member.watchhouse.local`, pwHash, req.body.house, req.body.name, points, now, now);
 
     const row = db.prepare("SELECT u.*, 0 AS warnings_count FROM users u WHERE u.id = ?").get(id);
@@ -261,13 +352,13 @@ router.post("/members", requireFullAdmin, validate(createMemberSchema), async (r
   }
 });
 
-// ─── Points ───
+// ─── Points (Full admin only for now) ───
 const pointsSchema = z.object({
   amount: z.union([z.number(), z.string()]),
   reason: z.string().trim().min(1, "دلیل تغییر امتیاز را بنویس.").max(500),
 });
 
-router.post("/members/:id/points", validate(pointsSchema), (req, res, next) => {
+router.post("/members/:id/points", requireFullAdmin, validate(pointsSchema), (req, res, next) => {
   try {
     const amount = Math.trunc(Number(req.body.amount));
     if (!Number.isFinite(amount) || amount === 0) {
@@ -277,21 +368,17 @@ router.post("/members/:id/points", validate(pointsSchema), (req, res, next) => {
     const outcome = withTransaction((tx) => {
       const member = tx.prepare("SELECT * FROM users WHERE id = ? AND role = 'member'").get(req.params.id);
       if (!member) throw new AppError(404, "عضو موردنظر پیدا نشد.");
-      if (!isFull(req) && member.house !== req.user.admin_house) {
-        throw new AppError(403, "عضو انتخاب‌شده در محدودهٔ دسترسی تو نیست.");
-      }
       const before = Number(member.personal_points) || 0;
       const after = Math.max(0, before + amount);
       const now = new Date().toISOString();
       tx.prepare("UPDATE users SET personal_points = ?, updated_at = ? WHERE id = ?").run(after, now, member.id);
-      const logId = makeId("score");
       tx.prepare(`
         INSERT INTO score_logs (
           id, target_type, target_user_id, target_house, target_name, target_username,
           house, delta, before_value, after_value, reason, actor_id, actor_name, created_at
         ) VALUES (?, 'member', ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
-        logId,
+        makeId("score"),
         member.id,
         member.display_name || member.username,
         member.username,
@@ -359,20 +446,72 @@ router.post("/houses/:houseId/points", requireFullAdmin, validate(pointsSchema),
   }
 });
 
-// ─── Reports ───
-const resolveReportSchema = z.object({
-  status: z.enum(["open", "resolved", "dismissed"]),
-  resolution: z.string().max(1000).optional(),
+// ─── Galleons manual grant (Dumbledore / Full admin only) ───
+const galleonGrantSchema = z.object({
+  amount: z.union([z.number(), z.string()]),
+  reason: z.string().trim().min(1, "دلیل اعطای گالیون را بنویس.").max(500),
 });
 
-router.patch("/reports/:id", validate(resolveReportSchema), (req, res, next) => {
+router.post("/galleons/grant-all", requireFullAdmin, validate(galleonGrantSchema), (req, res, next) => {
+  try {
+    const amount = Math.trunc(Number(req.body.amount));
+    if (!Number.isFinite(amount) || amount < 1 || amount > 100000) {
+      throw new AppError(400, "مقدار گالیون باید عددی مثبت باشد.");
+    }
+    const db = getDb();
+    const now = new Date().toISOString();
+    const affected = withTransaction((tx) => {
+      const info = tx.prepare(`
+        UPDATE users SET galleons = galleons + ?, updated_at = ? WHERE role = 'member'
+      `).run(amount, now);
+      tx.prepare(`
+        INSERT INTO galleon_logs (id, scope, target_user_id, target_name, amount, reason, actor_id, actor_name, created_at)
+        VALUES (?, 'all', NULL, 'همه اعضا', ?, ?, ?, ?, ?)
+      `).run(makeId("gal"), amount, req.body.reason, req.user.id, req.user.username, now);
+      return Number(info.changes) || 0;
+    }, db);
+    res.json({ ok: true, affected, amount });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/members/:id/galleons", requireFullAdmin, validate(galleonGrantSchema), (req, res, next) => {
+  try {
+    const amount = Math.trunc(Number(req.body.amount));
+    if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 100000) {
+      throw new AppError(400, "مقدار گالیون نامعتبر است.");
+    }
+    const db = getDb();
+    const outcome = withTransaction((tx) => {
+      const member = tx.prepare("SELECT * FROM users WHERE id = ? AND role = 'member'").get(req.params.id);
+      if (!member) throw new AppError(404, "عضو موردنظر پیدا نشد.");
+      const before = Number(member.galleons) || 0;
+      const after = Math.max(0, before + amount);
+      const now = new Date().toISOString();
+      tx.prepare("UPDATE users SET galleons = ?, updated_at = ? WHERE id = ?").run(after, now, member.id);
+      tx.prepare(`
+        INSERT INTO galleon_logs (id, scope, target_user_id, target_name, amount, reason, actor_id, actor_name, created_at)
+        VALUES (?, 'member', ?, ?, ?, ?, ?, ?, ?)
+      `).run(makeId("gal"), member.id, member.display_name || member.username, after - before, req.body.reason, req.user.id, req.user.username, now);
+      const updated = tx.prepare(`
+        SELECT u.*, (SELECT COUNT(*) FROM warnings w WHERE w.user_id = u.id) AS warnings_count
+        FROM users u WHERE u.id = ?
+      `).get(member.id);
+      return { member: formatMember(updated), galleons: after };
+    }, db);
+    res.json({ ok: true, ...outcome });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ─── Reports (Full admin resolves) ───
+router.patch("/reports/:id", requireFullAdmin, validate(resolveReportSchema), (req, res, next) => {
   try {
     const db = getDb();
     const report = db.prepare("SELECT * FROM moderation_reports WHERE id = ?").get(req.params.id);
     if (!report) throw new AppError(404, "گزارش پیدا نشد.");
-    if (!isFull(req) && report.house !== req.user.admin_house) {
-      throw new AppError(403, "این گزارش در محدودهٔ دسترسی تو نیست.");
-    }
     const now = new Date().toISOString();
     const resolvedAt = req.body.status === "open" ? null : now;
     db.prepare(`
@@ -387,21 +526,18 @@ router.patch("/reports/:id", validate(resolveReportSchema), (req, res, next) => 
   }
 });
 
-// ─── Warnings ───
+// ─── Warnings (Full admin only for now) ───
 const warningSchema = z.object({
   target: z.string().trim().min(1),
   severity: z.enum(["low", "medium", "high"]).default("medium"),
   reason: z.string().trim().min(1, "دلیل اخطار را بنویس.").max(1000),
 });
 
-router.post("/warnings", validate(warningSchema), (req, res, next) => {
+router.post("/warnings", requireFullAdmin, validate(warningSchema), (req, res, next) => {
   try {
     const db = getDb();
     const member = db.prepare("SELECT * FROM users WHERE id = ? AND role = 'member'").get(req.body.target);
     if (!member) throw new AppError(404, "عضو موردنظر برای اخطار پیدا نشد.");
-    if (!isFull(req) && member.house !== req.user.admin_house) {
-      throw new AppError(403, "عضو انتخاب‌شده در محدودهٔ دسترسی تو نیست.");
-    }
     const id = makeId("warn");
     const now = new Date().toISOString();
     db.prepare(`
@@ -415,14 +551,20 @@ router.post("/warnings", validate(warningSchema), (req, res, next) => {
   }
 });
 
-// ─── Bans (Full admin only for mutations) ───
+// ─── Bans (Full admin only, supports minutes/hours/days) ───
 const banSchema = z.object({
   target: z.string().trim().min(1),
   channel: z.enum(["chat", "scrolls", "both"]),
   duration: z.union([z.number(), z.string()]),
-  unit: z.enum(["hours", "days"]),
+  unit: z.enum(["minutes", "hours", "days"]),
   reason: z.string().trim().min(1, "دلیل بن را بنویس.").max(1000),
 });
+
+const UNIT_MS = {
+  minutes: 60_000,
+  hours: 3600_000,
+  days: 86400_000,
+};
 
 router.post("/bans", requireFullAdmin, validate(banSchema), (req, res, next) => {
   try {
@@ -434,7 +576,7 @@ router.post("/bans", requireFullAdmin, validate(banSchema), (req, res, next) => 
       throw new AppError(400, "مدت بن را مشخص کن.");
     }
     const startsAt = Date.now();
-    const expiresAt = startsAt + duration * (req.body.unit === "days" ? 86400_000 : 3600_000);
+    const expiresAt = startsAt + duration * UNIT_MS[req.body.unit];
     const id = makeId("ban");
     const now = new Date().toISOString();
     db.prepare(`

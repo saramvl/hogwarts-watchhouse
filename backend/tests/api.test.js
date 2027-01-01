@@ -116,6 +116,7 @@ describe("Hogwarts Watchhouse API", () => {
     });
     assert.equal(reg.status, 201);
     assert.ok(reg.json.account.house);
+    assert.equal(reg.json.account.galleons, 50);
     memberCookie = reg.cookie;
     memberId = reg.json.account.id;
 
@@ -180,15 +181,26 @@ describe("Hogwarts Watchhouse API", () => {
     assert.equal(wrong.json.correct, false);
   });
 
-  it("supports scrolls feed, like, repost, reply, and auto-completes tweet quest", async () => {
+  it("supports scrolls 300-word limit, dynamic hashtags, like, repost, reply, and auto-completes tweet quest", async () => {
+    const tooManyWords = await req("/scrolls", {
+      method: "POST",
+      cookie: memberCookie,
+      body: { text: Array(305).fill("جادو").join(" ") },
+    });
+    assert.equal(tooManyWords.status, 400);
+
     const created = await req("/scrolls", {
       method: "POST",
       cookie: memberCookie,
-      body: { text: "سلام هاگوارتز #هاگوارتز" },
+      body: { text: "سلام هاگوارتز #کوئیدیچ #پاترهد" },
     });
     assert.equal(created.status, 201);
     createdScrollId = created.json.post.id;
     assert.equal(created.json.questUpdate.newlyCompleted, true);
+
+    const tags = await req("/scrolls/hashtags?q=کوئیدیچ", { cookie: memberCookie });
+    assert.equal(tags.status, 200);
+    assert.ok(tags.json.hashtags.some((h) => h.tag === "#کوئیدیچ"));
 
     const liked = await req(`/scrolls/${createdScrollId}/like`, { method: "POST", cookie: memberCookie });
     assert.equal(liked.status, 200);
@@ -207,7 +219,7 @@ describe("Hogwarts Watchhouse API", () => {
   });
 
   it("supports chat messages, reports, and enforces staff RBAC + bans", async () => {
-    // Member sends global chat
+    // Member sends global chat + replies to it
     const sent = await req("/chat/messages", {
       method: "POST",
       cookie: memberCookie,
@@ -215,6 +227,49 @@ describe("Hogwarts Watchhouse API", () => {
     });
     assert.equal(sent.status, 201);
     createdMsgId = sent.json.message.id;
+
+    const reply = await req("/chat/messages", {
+      method: "POST",
+      cookie: memberCookie,
+      body: { channel: "global", text: "این یک پاسخ است", replyToId: createdMsgId },
+    });
+    assert.equal(reply.status, 201);
+    assert.equal(reply.json.message.replyTo.id, createdMsgId);
+
+    // Member searches user by ID & uses Saved Letters
+    const search = await req("/chat/users/search?q=hermione", { cookie: memberCookie });
+    assert.equal(search.status, 200);
+    assert.ok(search.json.users.some((u) => u.username === "hermione_granger"));
+
+    const saved = await req("/chat/messages", {
+      method: "POST",
+      cookie: memberCookie,
+      body: { channel: "private", peerId: "saved", text: "نامه شخصی ذخیره شده" },
+    });
+    assert.equal(saved.status, 201);
+    assert.equal(saved.json.message.saved, true);
+
+    const contacts = await req("/chat/contacts", { cookie: memberCookie });
+    assert.equal(contacts.json.contacts[0].id, "saved");
+
+    // Member skips globalChat quest using 35 galleons (50 -> 15)
+    const skip = await req("/quests/globalChat/skip", { method: "POST", cookie: memberCookie });
+    assert.equal(skip.status, 200);
+    assert.equal(skip.json.quest.skipped, true);
+    assert.equal(skip.json.rewards.galleons, 15);
+
+    // Register a second member with 50g, skip one quest (50->15), then 2nd skip fails with 400 (insufficient galleons)
+    const reg2 = await req("/auth/register", {
+      method: "POST",
+      body: { username: "luna_test2", password: "Password@1", email: "luna2@watchhouse.local", deviceId: "DEVTEST2" },
+    });
+    assert.equal(reg2.status, 201);
+    await req("/sorting/submit", { method: "POST", cookie: reg2.cookie, body: { deviceId: "DEVTEST2", answers: Array(25).fill(0) } });
+    const skip1 = await req("/quests/book/skip", { method: "POST", cookie: reg2.cookie });
+    assert.equal(skip1.status, 200);
+    assert.equal(skip1.json.rewards.galleons, 15);
+    const skipFail = await req("/quests/tweet/skip", { method: "POST", cookie: reg2.cookie });
+    assert.equal(skipFail.status, 400);
 
     // Member reports message
     const rpt = await req("/chat/reports", {
@@ -237,7 +292,21 @@ describe("Hogwarts Watchhouse API", () => {
     assert.equal(snapeLogin.status, 200);
     snapeCookie = snapeLogin.cookie;
 
-    // House mod cannot award house points or issue bans
+    // House mod can ONLY send direct reports to Dumbledore (not points/warnings/bans/resolve)
+    const denyModPoints = await req(`/admin/members/${memberId}/points`, {
+      method: "POST",
+      cookie: snapeCookie,
+      body: { amount: 10, reason: "test" },
+    });
+    assert.equal(denyModPoints.status, 403);
+
+    const denyModWarn = await req("/admin/warnings", {
+      method: "POST",
+      cookie: snapeCookie,
+      body: { target: memberId, severity: "low", reason: "test" },
+    });
+    assert.equal(denyModWarn.status, 403);
+
     const denyHousePts = await req("/admin/houses/slytherin/points", {
       method: "POST",
       cookie: snapeCookie,
@@ -248,9 +317,16 @@ describe("Hogwarts Watchhouse API", () => {
     const denyBan = await req("/admin/bans", {
       method: "POST",
       cookie: snapeCookie,
-      body: { target: memberId, channel: "chat", duration: 1, unit: "hours", reason: "test" },
+      body: { target: memberId, channel: "chat", duration: 10, unit: "minutes", reason: "test" },
     });
     assert.equal(denyBan.status, 403);
+
+    const staffReport = await req("/admin/staff-reports", {
+      method: "POST",
+      cookie: snapeCookie,
+      body: { targetName: "nev_student", messageId: createdMsgId, reason: "inappropriate", details: "نیازمند بررسی دامبلدور" },
+    });
+    assert.equal(staffReport.status, 201);
 
     // Full admin (Dumbledore) logs in
     const dumbledoreLogin = await req("/auth/login", {
@@ -260,7 +336,23 @@ describe("Hogwarts Watchhouse API", () => {
     assert.equal(dumbledoreLogin.status, 200);
     fullAdminCookie = dumbledoreLogin.cookie;
 
-    // Full admin resolves report, updates house points, bans member
+    // Dumbledore grants 40 galleons to ALL members
+    const grantAll = await req("/admin/galleons/grant-all", {
+      method: "POST",
+      cookie: fullAdminCookie,
+      body: { amount: 40, reason: "جشن هاگوارتز" },
+    });
+    assert.equal(grantAll.status, 200);
+    assert.ok(grantAll.json.affected >= 1);
+
+    // Dumbledore resolves Snape's staff report + chat report
+    const resolvedStaff = await req(`/admin/staff-reports/${staffReport.json.report.id}`, {
+      method: "PATCH",
+      cookie: fullAdminCookie,
+      body: { status: "resolved", resolution: "بررسی شد" },
+    });
+    assert.equal(resolvedStaff.status, 200);
+
     const resolved = await req(`/admin/reports/${createdReportId}`, {
       method: "PATCH",
       cookie: fullAdminCookie,
@@ -277,10 +369,11 @@ describe("Hogwarts Watchhouse API", () => {
     assert.equal(housePts.status, 200);
     assert.equal(housePts.json.points, 100);
 
+    // Ban with MINUTES unit
     const banRes = await req("/admin/bans", {
       method: "POST",
       cookie: fullAdminCookie,
-      body: { target: memberId, channel: "both", duration: 2, unit: "hours", reason: "تست بن" },
+      body: { target: memberId, channel: "both", duration: 15, unit: "minutes", reason: "تست بن دقیقه‌ای" },
     });
     assert.equal(banRes.status, 201);
     createdBanId = banRes.json.ban.id;

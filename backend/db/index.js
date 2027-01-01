@@ -9,6 +9,18 @@ const SCHEMA_PATH = path.join(__dirname, "schema.sql");
 
 let dbInstance = null;
 
+function ensureColumn(db, table, column, definition) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+function runMigrations(db) {
+  ensureColumn(db, "chat_messages", "reply_to_id", "TEXT");
+  ensureColumn(db, "daily_quest_progress", "skipped", "INTEGER NOT NULL DEFAULT 0");
+}
+
 export function openDatabase(dbPath = config.dbPath) {
   if (dbPath !== ":memory:") {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -16,6 +28,7 @@ export function openDatabase(dbPath = config.dbPath) {
   const db = new DatabaseSync(dbPath);
   const schema = fs.readFileSync(SCHEMA_PATH, "utf8");
   db.exec(schema);
+  runMigrations(db);
   return db;
 }
 

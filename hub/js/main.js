@@ -67,10 +67,10 @@ const LAUNCHERS = [
     summary() { return { text: "به زودی", done: false, pct: null }; },
   },
   {
-    view: "riddle", icon: "🦁", title: "کشف معما", desc: "معمای متنی روزانه؛ پاسخ درست ۳۰ امتیاز شخصی برایت می‌آورد.",
+    view: "riddle", icon: "🦁", title: "کشف معما", desc: "معمای متنی روزانه",
     summary() {
       const r = store.getDaily().riddle || {};
-      return r.solved ? { text: "حل شد ✓", done: true, pct: 100 } : { text: "منتظر پاسخ · +۳۰ امتیاز شخصی", done: false, pct: 0 };
+      return r.solved ? { text: "حل شد ✓", done: true, pct: 100 } : { text: "+۳۰ امتیاز شخصی", done: false, pct: 0 };
     },
   },
   {
@@ -78,27 +78,21 @@ const LAUNCHERS = [
     summary() { return { text: "به زودی", done: false, pct: null }; },
   },
   {
-    view: "quests", icon: "✨", title: "مأموریت‌های روزانه", desc: "توییت، کتاب و تالار بزرگ؛ هر مأموریت امتیاز شخصی و گالیون دارد.",
+    view: "quests", icon: "✨", title: "مأموریت‌های روزانه", desc: "توییت، کتاب و تالار بزرگ",
     summary() {
       const q = store.getQuests();
       const done = q.filter((x) => x.done).length;
       const pct = Math.round((q.reduce((a, x) => a + x.progress / x.target, 0) / q.length) * 100);
-      return { text: `${faNum(done)} از ${faNum(q.length)} مأموریت`, done: done === q.length, pct };
+      return { text: `${faNum(done)}/${faNum(q.length)}`, done: done === q.length, pct };
     },
   },
   {
-    view: "chat", icon: "🦉", title: "پیام‌رسان جغد", desc: "تالار بزرگ، هم‌گروهی‌ها و گفت‌وگوی خصوصی با دوستانت.",
-    summary() {
-      const n = Number(store.getCounts().chat || 0);
-      return { text: `${faNum(n)} پیام فعال`, done: false, pct: null };
-    },
+    view: "chat", icon: "🦉", title: "پیام‌رسان جغد", desc: "تالار بزرگ، هم‌گروهی‌ها و خصوصی",
+    summary() { return { text: "", done: false, pct: null }; },
   },
   {
-    view: "scrolls", icon: "📜", title: "طومار جادویی", desc: "توییت کوتاه بنویس، لوموس بزن، با جغد بازنشر کن.",
-    summary() {
-      const n = Number(store.getCounts().scrolls || store.getScrolls().length);
-      return { text: `${faNum(n)} طومار در فید`, done: false, pct: null };
-    },
+    view: "scrolls", icon: "📜", title: "طومار جادویی", desc: "نوشتن، لوموس، بازنشر و جست‌وجوی هشتگ",
+    summary() { return { text: "", done: false, pct: null }; },
   },
 ];
 
@@ -245,14 +239,14 @@ function renderLauncher() {
       <a class="hub-launch" href="#${item.view}" data-go="${item.view}" role="listitem" aria-label="${item.title}">
         <div class="hub-launch__top">
           <span class="hub-launch__icon" aria-hidden="true">${item.icon}</span>
-          <span class="hub-launch__state ${s.done ? "is-done" : ""}">${s.text}</span>
+          ${s.text ? `<span class="hub-launch__state ${s.done ? "is-done" : ""}">${s.text}</span>` : ""}
         </div>
         <div class="hub-launch__text">
           <h3 class="hub-launch__title">${item.title}</h3>
           <p class="hub-launch__desc">${item.desc}</p>
         </div>
         <div class="hub-launch__foot">
-          <span class="hub-launch__state ${s.done ? "is-done" : ""}">${s.text}</span>
+          ${s.text ? `<span class="hub-launch__state ${s.done ? "is-done" : ""}">${s.text}</span>` : `<span></span>`}
           <span class="hub-launch__go">ورود <span aria-hidden="true">←</span></span>
         </div>
         ${s.pct === null ? "" : `<div class="hub-launch__bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, s.pct))}%"></span></div>`}
@@ -332,6 +326,8 @@ async function loadModuleFor(view) {
 
 function applyView(name, { scroll = true } = {}) {
   currentView = name;
+  // Hide top navbar ONLY on chat and scrolls views; keep footer nav visible there
+  document.body.classList.toggle("is-social-view", name === "chat" || name === "scrolls");
   viewEls.forEach((section) => {
     const active = section.dataset.view === name;
     if (active && name !== "home") ensureViewShell(section);

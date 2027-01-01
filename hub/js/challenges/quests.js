@@ -1,5 +1,5 @@
 /**
- * quests.js — مأموریت‌های روزانه و وضعیت قفل‌شدهٔ شکار اسنیچ طلایی
+ * quests.js — مأموریت‌های روزانه + رد کردن مأموریت با ۳۵ گالیون
  */
 
 import { hashString, todayKey } from "../store.js";
@@ -25,6 +25,7 @@ function renderQuests(root, store) {
   const quests = store.getQuests();
   const doneCount = quests.filter((q) => q.done).length;
   const daily = store.getDaily();
+  const user = store.getUser();
   const challenge = typeof store.getChallenge === "function" ? store.getChallenge() : null;
   const readings = Array.isArray(daily.bookReadings) ? daily.bookReadings : [];
   const latestReading = readings[readings.length - 1];
@@ -36,22 +37,23 @@ function renderQuests(root, store) {
           <span class="hub-card__icon" aria-hidden="true">✨</span>
           <div>
             <h3 class="hub-card__title" id="questsTitle">مأموریت‌های روزانه</h3>
-            <p class="hub-card__sub">امتیاز هر مأموریت به امتیاز شخصی شما اضافه می‌شود</p>
           </div>
         </div>
-        <span class="hub-chip">${faNum(doneCount)}/${faNum(quests.length)} انجام شد</span>
+        <span class="hub-chip">${faNum(doneCount)}/${faNum(quests.length)} · 🪙 ${faNum(user.galleons)}</span>
       </div>
       ${challenge ? `<div class="quests__challenge"><strong>${escapeHtml(challenge.title)}</strong>${challenge.description ? `<p>${escapeHtml(challenge.description)}</p>` : ""}</div>` : ""}
       <ul class="quests__list">
         ${quests.map((q) => {
           const pct = Math.round((q.progress / q.target) * 100);
+          const skipCost = Number(q.skipCost ?? 35);
           const isBook = q.id === "book";
           const openView = q.id === "tweet" ? "scrolls" : "chat";
           const action = q.done
-            ? `<span class="quest__reward">تکمیل شد ✅</span>`
-            : isBook
-              ? ""
-              : `<button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" data-open="${openView}">${q.id === "tweet" ? "نوشتن توییت" : "رفتن به تالار بزرگ"}</button>`;
+            ? `<span class="quest__reward">${q.skipped ? "رد شد" : "تکمیل شد ✅"}</span>`
+            : `<div class="quest__actions">
+                ${isBook ? "" : `<button type="button" class="hub-btn hub-btn--ghost hub-btn--sm" data-open="${openView}">${q.id === "tweet" ? "نوشتن توییت" : "رفتن به تالار بزرگ"}</button>`}
+                <button type="button" class="hub-btn hub-btn--ghost hub-btn--sm quest__skip-btn" data-skip="${escapeHtml(q.id)}" data-cost="${skipCost}">رد کردن (${faNum(skipCost)} گالیون)</button>
+              </div>`;
           const bookForm = isBook && !q.done ? `
             <form class="quest__book-form" data-book-form autocomplete="off">
               <label class="quest__book-field">اسم کتاب
@@ -68,13 +70,13 @@ function renderQuests(root, store) {
             <li class="quest ${q.done ? "is-done" : ""}" data-quest="${q.id}">
               <div class="quest__top">
                 <span class="quest__title"><span aria-hidden="true">${escapeHtml(q.icon)}</span> ${escapeHtml(q.title)}</span>
-                <span class="quest__reward">+${faNum(q.reward)} امتیاز شخصی · ${faNum(q.galleons)} گالیون</span>
+                <span class="quest__reward">+${faNum(q.reward)} امتیاز شخصی</span>
               </div>
               <div class="quest__track" role="progressbar" aria-valuemin="0" aria-valuemax="${q.target}" aria-valuenow="${q.progress}" aria-label="${escapeHtml(q.title)}">
                 <span class="quest__fill" style="width:${pct}%"></span>
               </div>
               <div class="quest__bottom">
-                <span>پیشرفت: ${faNum(q.progress)}/${faNum(q.target)} ${escapeHtml(q.unit)}</span>
+                <span>${faNum(q.progress)}/${faNum(q.target)} ${escapeHtml(q.unit)}</span>
                 ${action}
               </div>
               ${bookForm}
@@ -82,6 +84,7 @@ function renderQuests(root, store) {
             </li>`;
         }).join("")}
       </ul>
+      <p class="quest__note">گالیون فقط برای رد کردن مأموریت‌های روزانه (${faNum(35)} گالیون برای هر مأموریت) استفاده می‌شود و از طریق بات تلگرام یا هدایای مناسبتی دامبلدور قابل دریافت است.</p>
     </article>`;
 }
 
@@ -96,9 +99,26 @@ export function init({ root, store, ui, snitchRoot }) {
   };
 
   if (root) {
-    root.addEventListener("click", (event) => {
+    root.addEventListener("click", async (event) => {
       const open = event.target.closest("[data-open]");
-      if (open) ui.openSocial(open.dataset.open, open.dataset.open === "chat" ? "global" : "");
+      if (open) {
+        ui.openSocial(open.dataset.open, open.dataset.open === "chat" ? "global" : "");
+        return;
+      }
+      const skip = event.target.closest("[data-skip]");
+      if (skip) {
+        const cost = Number(skip.dataset.cost || 35);
+        if (!window.confirm(`این مأموریت با ${faNum(cost)} گالیون رد شود؟`)) return;
+        skip.disabled = true;
+        const result = await store.skipQuest(skip.dataset.skip);
+        skip.disabled = false;
+        if (!result.ok) {
+          ui.toast(result.message || "رد کردن مأموریت انجام نشد.", "🪙");
+          return;
+        }
+        ui.toast(`مأموریت با ${faNum(cost)} گالیون رد شد.`, "🪙");
+        paint();
+      }
     });
 
     root.addEventListener("submit", async (event) => {
@@ -121,13 +141,13 @@ export function init({ root, store, ui, snitchRoot }) {
       }
       if (result.done) {
         const def = store.getQuests().find((q) => q.id === "book");
-        ui.toast(`مأموریت «${def.title}» کامل شد! +${faNum(def.reward)} امتیاز شخصی`, "🏅");
+        ui.toast(`مأموریت کامل شد! +${faNum(def.reward)} امتیاز شخصی`, "🏅");
       }
     });
   }
 
   store.subscribe(({ type }) => {
-    if (["quest", "daily", "remoteSync", "house"].includes(type)) paint();
+    if (["quest", "daily", "remoteSync", "house", "galleons"].includes(type)) paint();
   });
 
   paint();

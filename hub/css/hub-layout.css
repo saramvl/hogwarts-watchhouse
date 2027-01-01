@@ -472,9 +472,61 @@ button { cursor: pointer; }
   text-align: center;
 }
 
-/* ---------------------------- نوار پایین موبایل ---------------------------- */
+/* ---------------------------- نوار پایین (فوتر) ---------------------------- */
 
 .hub-mobile-tabs { display: none; }
+
+/* Only on chat and scrolls views: hide top navbar and keep footer menu visible on all screens */
+body.is-social-view .hub-nav { display: none; }
+body.is-social-view .hub-shell { margin-top: 14px; margin-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body.is-social-view .hub-view__head { top: 10px; }
+body.is-social-view .hub-mobile-tabs {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid color-mix(in srgb, var(--house-main) 36%, transparent);
+  background: rgba(7, 11, 20, 0.94);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45), 0 0 24px -12px color-mix(in srgb, var(--house-main) 60%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+body.is-social-view .hub-mobile-tabs__btn {
+  display: flex;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--hub-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: color 180ms ease, background 180ms ease;
+}
+body.is-social-view .hub-mobile-tabs__icon { font-size: 1.15rem; line-height: 1.2; }
+body.is-social-view .hub-mobile-tabs__btn.is-active {
+  border-color: color-mix(in srgb, var(--house-main) 38%, transparent);
+  background: color-mix(in srgb, var(--house-main) 14%, transparent);
+  color: var(--house-glow);
+}
+@media (min-width: 901px) {
+  body.is-social-view .hub-mobile-tabs {
+    inset-inline: 50%;
+    transform: translateX(50%);
+    bottom: 14px;
+    width: min(560px, 92%);
+    border: 1px solid color-mix(in srgb, var(--house-main) 36%, transparent);
+    border-radius: 999px;
+    padding: 6px 10px;
+  }
+}
 
 /* ---------------------------- ریسپانسیو ---------------------------- */
 

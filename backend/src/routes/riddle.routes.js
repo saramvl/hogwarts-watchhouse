@@ -85,13 +85,13 @@ router.post("/today/answer", answerLimiter, validate(answerSchema), (req, res) =
       return { correct: false, alreadySolved: false, rewards: null };
     }
 
-    const rewards = awardUserRewards(req.user.id, riddle.reward, riddle.galleons, date, tx);
+    const rewards = awardUserRewards(req.user.id, riddle.reward, 0, date, tx);
     return {
       correct: true,
       alreadySolved: false,
       canonicalAnswer: riddle.answers[0] || "",
       reward: riddle.reward,
-      galleons: riddle.galleons,
+      galleons: 0,
       rewards,
     };
   }, db);
