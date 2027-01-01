@@ -230,6 +230,47 @@
     if (changed) writeJSON(ACCOUNTS_KEY, list);
   }
 
+  /* One-time purge of the old local user database.
+     Bump USER_DB_GEN to wipe every ordinary account, session, house choice and
+     profile on each browser's next visit, so everyone signs up/tests again.
+     Staff accounts keep only their username, e-mail and password credentials. */
+  var USER_DB_GEN = "2027-01-01-purge-1";
+  var USER_DB_GEN_KEY = "hogwartsUserDbGen";
+  var STAFF_KEEP_FIELDS = [
+    "username", "email", "passwordHash", "passwordSalt", "passwordFallback",
+    "role", "house", "adminHouse", "adminSeed", "staffVersion", "createdAt",
+  ];
+  var USER_DATA_KEYS = [
+    SESSION_KEY, PROFILE_KEY, TAKEN_KEY, HUB_STATE_KEY, HOUSE_KEY,
+    "hogwartsMyHouseChangesLeft", "hogwartsMyHousePhoto", "hogwartsNotebookPages",
+    "hogwartsFatLadyPlayed", "hogwartsSortingAttempts", "hogwartsSortingUnlocks",
+    "hogwartsSortingResult",
+  ];
+
+  function purgeUserDatabase() {
+    try {
+      if (readString(USER_DB_GEN_KEY) === USER_DB_GEN) return;
+      var list = readJSON(ACCOUNTS_KEY, []);
+      var staffKept = (Array.isArray(list) ? list : []).filter(function (account) {
+        return account && ADMIN_ACCOUNT_SEEDS.some(function (seed) {
+          return seed.username.toLowerCase() === String(account.username || "").toLowerCase();
+        });
+      }).map(function (account) {
+        var kept = {};
+        STAFF_KEEP_FIELDS.forEach(function (field) {
+          if (account[field] !== undefined) kept[field] = account[field];
+        });
+        return kept;
+      });
+      /* Staff records are re-created from the seeds by ensureAdminAccounts() if missing. */
+      writeJSON(ACCOUNTS_KEY, staffKept);
+      USER_DATA_KEYS.forEach(removeKey);
+      writeString(USER_DB_GEN_KEY, USER_DB_GEN);
+    } catch (error) { /* ذخیره‌سازی محلی در دسترس نیست */ }
+  }
+
+  purgeUserDatabase();
+
   /* Migrate staff records before the first getState/readAccounts call. */
   ensureAdminAccounts();
 
