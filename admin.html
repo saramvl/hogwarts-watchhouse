@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./assets/auth.css" />
   <link rel="stylesheet" href="./assets/site.css" />
   <link rel="stylesheet" href="./assets/admin.css" />
+  <script src="./assets/api.js"></script>
   <script src="./assets/auth.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -173,16 +174,7 @@
 
   <div class="admin-toast-stack" id="adminToastStack" aria-live="polite" aria-atomic="false"></div>
   <noscript><p class="admin-noscript">برای استفاده از پنل مدیریت، جاوااسکریپت مرورگر را فعال کن.</p></noscript>
-  <script>
-    (function () {
-      var navGlass = document.getElementById("nav-glass");
-      var toggle = document.querySelector(".admin-site-header .menu-toggle");
-      toggle.addEventListener("click", function () {
-        var open = navGlass.classList.toggle("is-open");
-        toggle.setAttribute("aria-expanded", String(open));
-      });
-    })();
-  </script>
+  <script src="./assets/nav.js"></script>
   <script src="./assets/password-toggle.js"></script>
   <script type="module" src="./assets/admin.js"></script>
 </body>

@@ -4,6 +4,7 @@ import {
   HOUSE_IDS,
   HOUSE_LABELS,
   nextSevenDays,
+  refreshAdminState,
   getConfiguredChallenge,
   getConfiguredQuestDefs,
   saveChallenge,
@@ -26,7 +27,6 @@ import {
   syncHubScore,
 } from "../hub/js/admin-store.js";
 import { QUEST_DEFS } from "../hub/js/store.js";
-import { dailyRiddle } from "../hub/js/challenges/riddle.js";
 
 const auth = window.HogwartsAuth;
 const $ = (id) => document.getElementById(id);
@@ -168,7 +168,18 @@ function showApp(nextAccount) {
   const requested = (window.location.hash || "").replace(/^#\/?/, "");
   activeSection = requested && canAccess(requested) ? requested : "overview";
   renderNav();
-  renderSection(activeSection);
+  content.innerHTML = '<div class="admin-card admin-empty">در حال بارگذاری اطلاعات پنل…</div>';
+  refreshAdminState()
+    .then(() => {
+      if (account && !appView.hidden) {
+        renderNav();
+        renderSection(activeSection);
+      }
+    })
+    .catch((err) => {
+      toast(err.message || "بارگذاری اطلاعات پنل انجام نشد.", "error");
+      renderSection(activeSection);
+    });
 }
 
 function navigate(section) {
@@ -263,7 +274,7 @@ function renderChallenges() {
 function renderRiddle() {
   if (!isFull()) return renderForbidden();
   if (!days.includes(riddleDate)) riddleDate = days[0];
-  const riddle = dailyRiddle(riddleDate);
+  const riddle = getConfiguredRiddle(riddleDate) || { q: "", hint: "", answers: [], reward: 30, galleons: 3 };
   const custom = Boolean(getConfiguredRiddle(riddleDate));
   content.innerHTML = `
     ${sectionHead("🦁", "تنظیم معما", "برای هر یک از هفت روز، پرسش، راهنمایی و پاسخ‌های پذیرفته‌شده را تعیین کن.")}
@@ -423,7 +434,7 @@ function resultMessage(result, success) {
   return true;
 }
 
-function handleChallenge(form) {
+async function handleChallenge(form) {
   const quests = Array.from(form.querySelectorAll("[data-quest-row]")).map((row) => ({
     id: row.dataset.questId,
     title: row.querySelector('[data-field="title"]').value,
@@ -434,65 +445,65 @@ function handleChallenge(form) {
     step: row.dataset.step,
     icon: row.dataset.icon,
   }));
-  const result = saveChallenge(form.dataset.date, { title: field(form, "title"), description: field(form, "description"), quests });
+  const result = await saveChallenge(form.dataset.date, { title: field(form, "title"), description: field(form, "description"), quests });
   if (resultMessage(result, "چالش روز ذخیره شد.")) renderChallenges();
 }
 
-function handleRiddle(form) {
-  const result = saveRiddle(form.dataset.date, {
+async function handleRiddle(form) {
+  const result = await saveRiddle(form.dataset.date, {
     q: field(form, "q"),
     hint: field(form, "hint"),
-    answers: field(form, "answers").split(/[\n,،]+/),
+    answers: field(form, "answers").split(/[\n,،]+/).map((s) => s.trim()).filter(Boolean),
     reward: field(form, "reward"),
     galleons: field(form, "galleons"),
   });
   if (resultMessage(result, "معما ذخیره شد و در سایت اعمال شد.")) renderRiddle();
 }
 
-function handleWarning(form) {
+async function handleWarning(form) {
   const target = field(form, "target");
   if (!visibleMembers().some((member) => member.id === target)) {
     toast("عضو انتخاب‌شده در محدودهٔ دسترسی تو نیست.", "error");
     return;
   }
-  const result = addWarning({ target, reason: field(form, "reason"), severity: field(form, "severity"), actor: actor() });
+  const result = await addWarning({ target, reason: field(form, "reason"), severity: field(form, "severity"), actor: actor() });
   if (resultMessage(result, "اخطار در سابقهٔ عضو ثبت شد.")) renderWarnings();
 }
 
-function handleBan(form) {
-  const result = addBan({ target: field(form, "target"), channel: field(form, "channel"), duration: field(form, "duration"), unit: field(form, "unit"), reason: field(form, "reason"), actor: actor() });
+async function handleBan(form) {
+  const result = await addBan({ target: field(form, "target"), channel: field(form, "channel"), duration: field(form, "duration"), unit: field(form, "unit"), reason: field(form, "reason"), actor: actor() });
   if (resultMessage(result, "بن با مدت مشخص ثبت شد.")) renderBans();
 }
 
-content.addEventListener("submit", (event) => {
+content.addEventListener("submit", async (event) => {
   const form = event.target.closest("form[data-form]");
   if (!form) return;
   event.preventDefault();
   if (!account || !isStaff(account)) return;
   switch (form.dataset.form) {
-    case "challenge": if (isFull()) handleChallenge(form); break;
-    case "riddle": if (isFull()) handleRiddle(form); break;
-    case "warning": handleWarning(form); break;
-    case "ban": if (isFull()) handleBan(form); break;
+    case "challenge": if (isFull()) await handleChallenge(form); break;
+    case "riddle": if (isFull()) await handleRiddle(form); break;
+    case "warning": await handleWarning(form); break;
+    case "ban": if (isFull()) await handleBan(form); break;
     case "award-member": {
       const target = field(form, "target");
       if (!visibleMembers().some((member) => member.id === target)) {
         toast("عضو انتخاب‌شده در محدودهٔ دسترسی تو نیست.", "error");
         return;
       }
-      const result = adjustMemberPoints(target, field(form, "amount"), { actor: actor(), reason: field(form, "reason") });
+      const result = await adjustMemberPoints(target, field(form, "amount"), { actor: actor(), reason: field(form, "reason") });
       if (resultMessage(result, "امتیاز عضو ثبت شد.")) { syncHubScore(result.member); renderScores(); }
       break;
     }
     case "award-house": {
       if (!isFull()) return;
-      const result = adjustHousePoints(field(form, "target"), field(form, "amount"), { actor: actor(), reason: field(form, "reason") });
+      const result = await adjustHousePoints(field(form, "target"), field(form, "amount"), { actor: actor(), reason: field(form, "reason") });
       if (resultMessage(result, "امتیاز گروه ثبت شد.")) renderScores();
       break;
     }
     case "member": {
       if (!isFull()) return;
-      const result = saveMember({ name: field(form, "name"), username: field(form, "username"), house: field(form, "house"), points: field(form, "points") });
+      const result = await saveMember({ name: field(form, "name"), username: field(form, "username"), house: field(form, "house"), points: field(form, "points") });
       if (resultMessage(result, "عضو جدید اضافه شد.")) renderScores();
       break;
     }
@@ -500,7 +511,7 @@ content.addEventListener("submit", (event) => {
   }
 });
 
-content.addEventListener("click", (event) => {
+content.addEventListener("click", async (event) => {
   const go = event.target.closest("[data-go]");
   if (go) { navigate(go.dataset.go); return; }
   const dateButton = event.target.closest("[data-riddle-date]");
@@ -522,14 +533,14 @@ content.addEventListener("click", (event) => {
       return;
     }
     const textarea = Array.from(content.querySelectorAll("[data-report-resolution]")).find((element) => element.dataset.reportResolution === id);
-    const result = resolveReport(id, reportAction.dataset.reportAction, { handledBy: actor(), resolution: textarea ? textarea.value : "" });
+    const result = await resolveReport(id, reportAction.dataset.reportAction, { handledBy: actor(), resolution: textarea ? textarea.value : "" });
     if (resultMessage(result, "وضعیت گزارش به‌روز شد.")) renderReports();
     return;
   }
   const lift = event.target.closest("[data-lift-ban]");
   if (lift) {
     if (!isFull()) return;
-    const result = liftBan(lift.dataset.liftBan, { actor: actor() });
+    const result = await liftBan(lift.dataset.liftBan, { actor: actor() });
     if (resultMessage(result, "بن لغو شد و محدودیت برداشته شد.")) renderBans();
   }
 });
@@ -588,8 +599,9 @@ window.addEventListener("hashchange", () => {
   if (requested && requested !== activeSection && canAccess(requested)) navigate(requested);
 });
 
-function boot() {
+async function boot() {
   if (!auth) { showLogin("سیستم احراز هویت در دسترس نیست."); return; }
+  if (typeof auth.ready === "function") await auth.ready();
   const current = auth.getCurrentAccount();
   if (isStaff(current)) showApp(current);
   else showLogin(current ? "حساب فعلی دسترسی مدیریت ندارد." : "");

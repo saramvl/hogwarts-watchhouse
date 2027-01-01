@@ -89,14 +89,14 @@ const LAUNCHERS = [
   {
     view: "chat", icon: "🦉", title: "پیام‌رسان جغد", desc: "تالار بزرگ، هم‌گروهی‌ها و گفت‌وگوی خصوصی با دوستانت.",
     summary() {
-      const n = store.getChat("global").length + store.getChat("house").length;
+      const n = Number(store.getCounts().chat || 0);
       return { text: `${faNum(n)} پیام فعال`, done: false, pct: null };
     },
   },
   {
     view: "scrolls", icon: "📜", title: "طومار جادویی", desc: "توییت کوتاه بنویس، لوموس بزن، با جغد بازنشر کن.",
     summary() {
-      const n = store.getScrolls().length;
+      const n = Number(store.getCounts().scrolls || store.getScrolls().length);
       return { text: `${faNum(n)} طومار در فید`, done: false, pct: null };
     },
   },
@@ -444,6 +444,17 @@ function boot() {
     }
     if (currentView === "home") renderLauncher();
   });
+
+  const syncHubAfterAuth = () => {
+    if (window.HogwartsAuth && !window.HogwartsAuth.canAccessProtected()) return;
+    store.refreshSummary().catch(() => { /* offline banner handled by api.js */ });
+  };
+  if (window.HogwartsAuth && typeof window.HogwartsAuth.ready === "function") {
+    window.HogwartsAuth.ready().then(syncHubAfterAuth);
+  } else {
+    syncHubAfterAuth();
+  }
+  window.addEventListener("hogwarts:auth-changed", syncHubAfterAuth);
 
   /* پیش‌بارگذاری آرام ماژول‌ها در زمان بیکاری تا ورود به صفحه‌ها فوری باشد */
   const idle = window.requestIdleCallback || ((fn) => window.setTimeout(fn, 1200));

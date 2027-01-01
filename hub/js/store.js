@@ -1,26 +1,10 @@
 /**
- * store.js — مدیریت متمرکز State داشبورد با پشتیبانی localStorage
- * آماده اتصال به بک‌اند: متد setAdapter({ load, persist, sendChat }) را ببینید.
+ * store.js — Centralized Hub state store backed by Hogwarts Watchhouse REST API + WebSocket.
  */
 
-import {
-  ADMIN_STATE_KEY,
-  ADMIN_EVENT,
-  getActiveBan,
-  getConfiguredQuestDefs,
-  getCurrentIdentity,
-  getHousePoints as getAdminHousePoints,
-  getMemberScoreForIdentity,
-  syncMemberScore,
-} from "./admin-store.js";
-
-/** ریشهٔ سایت، مستقل از این‌که پوسته از کدام مسیر بارگذاری شده (hogwarts-challenge.html یا hub/) */
 export const SITE_BASE = new URL("../../", import.meta.url).href;
 export const ASSET_BASE = `${SITE_BASE}assets/`;
-
 export const HOUSE_KEY = "hogwartsMyHouse";
-export const STATE_KEY = "hogwartsHubState_v1";
-export const STATE_VERSION = 2;
 export const BUS_EVENT = "hub:store";
 
 export const HOUSES = {
@@ -48,7 +32,7 @@ export const HOUSES = {
   },
   ravenclaw: {
     id: "ravenclaw",
-    fa: "ریونکلا",
+    fa: "ریونکلاو",
     en: "RAVENCLAW",
     main: "#3a7bd5",
     glow: "#7db8ff",
@@ -72,23 +56,7 @@ export const HOUSES = {
 
 export const HOUSE_IDS = Object.keys(HOUSES);
 
-export const PEERS = [
-  { id: "hermione", name: "هرمیون گرنجر", house: "gryffindor" },
-  { id: "ron", name: "رون ویزلی", house: "gryffindor" },
-  { id: "luna", name: "لونا لاوگود", house: "ravenclaw" },
-];
-
-/** گروه قطعی اعضای شناخته‌شده؛ رنگ بج/آواتار هر عضو همیشه از گروه خودش گرفته می‌شود */
-export const MEMBER_HOUSES = {
-  "هرمیون گرنجر": "gryffindor",
-  "رون ویزلی": "gryffindor",
-  "جینی ویزلی": "gryffindor",
-  "نویل لانگباتم": "gryffindor",
-  "سدریک دیگوری": "hufflepuff",
-  "لونا لاوگود": "ravenclaw",
-  "پدما پاتیل": "ravenclaw",
-  "دراکو مالفوی": "slytherin",
-};
+export const PEERS = [];
 
 export const QUEST_DEFS = [
   { id: "tweet", title: "ارسال 1 توییت", target: 1, unit: "توییت", reward: 15, galleons: 2, step: 1, icon: "📜" },
@@ -103,7 +71,6 @@ export function todayKey(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
-/** هش پایدار برای انتخاب محتوای روزانه (کلمه، معما، مخفیگاه اسنیچ) */
 export function hashString(input) {
   let hash = 2166136261;
   for (let i = 0; i < input.length; i += 1) {
@@ -113,7 +80,6 @@ export function hashString(input) {
   return Math.abs(hash >>> 0);
 }
 
-/** یکسان‌سازی حروف فارسی برای مقایسه پاسخ‌ها */
 export function normalizeFa(value) {
   return String(value ?? "")
     .trim()
@@ -126,245 +92,330 @@ export function normalizeFa(value) {
     .toLowerCase();
 }
 
-export function nowTimeLabel() {
-  return new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
-}
+const api = () => window.HogwartsAPI;
 
-function readJson(key, fallback) {
+function detectInitialHouse() {
   try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
+    const stored = window.localStorage.getItem(HOUSE_KEY) || "";
+    if (HOUSE_IDS.includes(stored)) return stored;
+  } catch { /* ignore */ }
+  return "gryffindor";
 }
 
-function writeJson(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* ذخیره محلی در دسترس نیست */
-  }
-}
-
-function detectHouse() {
-  let fromUrl = "";
-  try {
-    fromUrl = new URLSearchParams(window.location.search).get("house") || "";
-  } catch {
-    /* محیط غیرمرورگری */
-  }
-  let stored = "";
-  try {
-    stored = window.localStorage.getItem(HOUSE_KEY) || "";
-  } catch {
-    /* ذخیره محلی در دسترس نیست */
-  }
-  const picked = HOUSE_IDS.includes(fromUrl) ? fromUrl : HOUSE_IDS.includes(stored) ? stored : "gryffindor";
-  return picked;
-}
-
-function makeDaily(date) {
-  const questDefs = getConfiguredQuestDefs(date, QUEST_DEFS);
-  return {
-    date,
-    spell: { guesses: [], finished: false, won: false },
-    riddle: { solved: false, answer: "" },
-    snitch: { found: false, location: "", attempts: 0 },
-    quests: Object.fromEntries(questDefs.map((q) => [q.id, { progress: 0, done: false }])),
-    bookReadings: [],
-    rewardGivenToday: false,
-  };
-}
-
-function seedScrolls() {
-  return [
-    {
-      id: "seed-1",
-      author: "هرمیون گرنجر",
-      house: "gryffindor",
-      time: "۱۰:۱۲",
-      text: "امروز کشف معما واقعاً زیرکانه بود! یادآوری کرد که گاهی ساده‌ترین پاسخ، همانی است که جلوی چشممان پرواز می‌کند 🦉 #کشف_معما #هاگوارتز",
-      likes: 14,
-      liked: false,
-      reposts: 3,
-      reposted: false,
-      replies: [{ author: "رون ویزلی", text: "من سه بار جواب دادم تا بالاخره فهمیدم 😅" }],
-    },
-    {
-      id: "seed-2",
-      author: "جینی ویزلی",
-      house: "gryffindor",
-      time: "۰۹:۴۵",
-      text: "امروز پنج صفحه از یک کتاب خواندم؛ اسم کتاب و یک جمله‌اش را با شما به اشتراک می‌گذارم 📖 #کتاب",
-      likes: 21,
-      liked: false,
-      reposts: 6,
-      reposted: false,
-      replies: [],
-    },
-    {
-      id: "seed-3",
-      author: "لونا لاوگود",
-      house: "ravenclaw",
-      time: "دیروز",
-      text: "امروز سه پیام در تالار بزرگ فرستادم و با دوستانم گفت‌وگو کردم 🦉 #تالار_بزرگ",
-      likes: 9,
-      liked: false,
-      reposts: 1,
-      reposted: false,
-      grid: "",
-      replies: [],
-    },
-  ];
-}
-
-function seedChats() {
-  return {
-    global: [
-      { id: "g1", author: "رون ویزلی", house: "gryffindor", time: "۰۹:۳۰", text: "صبح بخیر همه! امروز مأموریت توییت را انجام دادید؟" },
-      { id: "g2", author: "هرمیون گرنجر", house: "gryffindor", time: "۰۹:۳۴", text: "من پنج صفحه از کتاب امروز را خواندم 📖 اسم کتاب و یک جمله‌اش را هم ثبت کردم." },
-      { id: "g3", author: "سدریک دیگوری", house: "hufflepuff", time: "۰۹:۴۱", text: "امروز سه پیام در تالار بزرگ فرستادم، شما هم شرکت کنید 🦉" },
-      { id: "g4", author: "دراکو مالفوی", house: "slytherin", time: "۰۹:۵۲", text: "البته که اسلیترین امروز جام را پس می‌گیرد." },
-    ],
-    house: {
-      gryffindor: [
-        { id: "hg1", author: "جینی ویزلی", house: "gryffindor", time: "۰۹:۲۰", text: "گریفیندورها! مأموریت‌های تازه را فراموش نکنید، شجاعت یعنی شروع زودتر 😄" },
-        { id: "hg2", author: "نویل لانگباتم", house: "gryffindor", time: "۰۹:۴۴", text: "من پنج صفحه از کتاب خواندم و اسمش و یک جمله‌اش را ثبت کردم." },
-      ],
-      hufflepuff: [
-        { id: "hh1", author: "سدریک دیگوری", house: "hufflepuff", time: "۰۹:۲۲", text: "همه با هم مأموریت‌ها را تمام کنیم، وفاداری یعنی پیشرفت گروهی 🌻" },
-      ],
-      ravenclaw: [
-        { id: "hr1", author: "پدما پاتیل", house: "ravenclaw", time: "۰۹:۱۸", text: "راهنمایی معمای امروز را در طومارها گذاشتم، فقط برای اعضای کنجکاو 🦅" },
-      ],
-      slytherin: [
-        { id: "hs1", author: "دراکو مالفوی", house: "slytherin", time: "۰۹:۱۶", text: "امروز سه پیام در تالار بزرگ می‌فرستم؛ پیروزی قطعی است." },
-      ],
-    },
-    private: {
-      hermione: [
-        { id: "ph1", author: "هرمیون گرنجر", house: "gryffindor", time: "۰۹:۳۵", text: "سلام! اگر توییت امروز را فرستادی، در طومار هم با ما به اشتراک بگذار." },
-      ],
-      ron: [
-        { id: "pr1", author: "رون ویزلی", house: "gryffindor", time: "۰۹:۳۸", text: "بعد از مأموریت کتاب می‌بینمت!" },
-      ],
-      luna: [
-        { id: "pl1", author: "لونا لاوگود", house: "ravenclaw", time: "۰۹:۴۰", text: "کتاب خوبی پیدا کردم؛ پنج صفحه‌اش را خواندم و جمله‌ای برای شما آوردم 🌙" },
-      ],
-    },
-  };
-}
-
-function defaultState(house) {
-  return {
-    version: STATE_VERSION,
-    house,
-    /* earnedPoints is the personal score; it is deliberately not a house total. */
-    user: { name: "جادوگر هاگوارتز", streak: 3, galleons: 42, earnedPoints: 0 },
-    daily: makeDaily(todayKey()),
-    chat: seedChats(),
-    scrolls: seedScrolls(),
-  };
-}
-
-/** Keep only the current mission ids; old library/watchhouse/owl progress is not carried over. */
-function normalizeQuests(daily, reset = false) {
-  const source = daily.quests && typeof daily.quests === "object" ? daily.quests : {};
-  const questDefs = getConfiguredQuestDefs(daily.date || todayKey(), QUEST_DEFS);
-  daily.quests = Object.fromEntries(questDefs.map((def) => {
-    const current = reset ? null : source[def.id];
-    const progress = current && typeof current === "object"
-      ? Math.max(0, Math.min(def.target, Number(current.progress) || 0))
-      : 0;
-    return [def.id, {
-      progress,
-      done: Boolean(current && current.done) || progress >= def.target,
-    }];
-  }));
-  if (reset || !Array.isArray(daily.bookReadings)) daily.bookReadings = [];
-}
-
-function mergeState(saved, house) {
-  const base = defaultState(house);
-  if (!saved || typeof saved !== "object") return base;
-  const savedVersion = Number(saved.version) || 1;
-  const needsMigration = savedVersion < STATE_VERSION;
-  const merged = {
-    ...base,
-    ...saved,
-    version: STATE_VERSION,
-    house: HOUSE_IDS.includes(house) ? house : (HOUSE_IDS.includes(saved.house) ? saved.house : "gryffindor"),
-    user: { ...base.user, ...(saved.user || {}) },
-    chat: { ...base.chat, ...(saved.chat || {}) },
-    scrolls: Array.isArray(saved.scrolls) ? saved.scrolls : base.scrolls,
-    daily: { ...base.daily, ...(saved.daily || {}) },
-  };
-  merged.daily = refreshDaily(merged.daily);
-  /* Version 1 scores belonged to the old house-total formula. Start the new
-     personal competition at zero once, without clearing chat or scrolls. */
-  if (needsMigration) merged.user.earnedPoints = 0;
-  normalizeQuests(merged.daily, needsMigration);
-  normalizeMemberHouses(merged);
-  return merged;
-}
-
-/** گروه پیام‌ها/طومارهای اعضای شناخته‌شده را با نقشهٔ قطعی هماهنگ می‌کند و پیام‌های خود کاربر را به گروه فعلی‌اش می‌رساند */
-function normalizeMemberHouses(state) {
-  const fix = (item) => {
-    if (!item || typeof item !== "object") return;
-    if (item.mine || item.author === state.user.name) item.house = state.house;
-    else if (MEMBER_HOUSES[item.author]) item.house = MEMBER_HOUSES[item.author];
-    if (Array.isArray(item.replies)) item.replies.forEach(fix);
-  };
-  (state.chat.global || []).forEach(fix);
-  Object.values(state.chat.house || {}).forEach((list) => (list || []).forEach(fix));
-  Object.values(state.chat.private || {}).forEach((list) => (list || []).forEach(fix));
-  (state.scrolls || []).forEach(fix);
-}
-
-function refreshDaily(daily) {
-  const today = todayKey();
-  if (daily && daily.date === today) return daily;
-  return makeDaily(today);
-}
-
-/** House totals are independent from the personal score and start at zero. */
 export function createStore() {
-  const house = detectHouse();
-  const saved = readJson(STATE_KEY, null);
-  const needsMigration = Boolean(saved && (Number(saved.version) || 1) < STATE_VERSION);
-  let state = mergeState(saved, house);
-  const identity = getCurrentIdentity();
-  const registeredScore = getMemberScoreForIdentity(identity);
-  if (registeredScore !== null && registeredScore > Number(state.user.earnedPoints || 0)) {
-    state.user.earnedPoints = registeredScore;
-    writeJson(STATE_KEY, state);
-  }
-  if (needsMigration) writeJson(STATE_KEY, state);
-  let adapter = null;
-  const listeners = new Set();
+  let state = {
+    loaded: false,
+    date: todayKey(),
+    house: detectInitialHouse(),
+    housePoints: Object.fromEntries(HOUSE_IDS.map((id) => [id, 0])),
+    user: { id: "", name: "جادوگر هاگوارتز", username: "", streak: 0, galleons: 0, earnedPoints: 0 },
+    bans: { chat: null, scrolls: null },
+    counts: { chat: 0, scrolls: 0 },
+    challenge: null,
+    quests: QUEST_DEFS.map((q) => ({ ...q, progress: 0, done: false })),
+    bookReadings: [],
+    riddle: { date: todayKey(), q: "", hint: "", hasHint: false, reward: 30, galleons: 3, solved: false, answer: "" },
+    contacts: [],
+    chat: { global: [], house: [], private: {} },
+    scrolls: [],
+  };
 
-  function persist() {
-    writeJson(STATE_KEY, state);
-    if (adapter && typeof adapter.persist === "function") {
-      try { adapter.persist(state); } catch { /* بک‌اند در دسترس نیست */ }
-    }
-  }
+  const listeners = new Set();
+  let ws = null;
+  let wsRetryTimer = null;
 
   function emit(type, detail = {}) {
     const payload = { type, detail, state };
     listeners.forEach((fn) => {
-      try { fn(payload); } catch { /* خطای یک شنونده نباید بقیه را متوقف کند */ }
+      try { fn(payload); } catch { /* ignore listener errors */ }
     });
     if (typeof window !== "undefined" && window.dispatchEvent) {
       window.dispatchEvent(new CustomEvent(BUS_EVENT, { detail: payload }));
     }
   }
 
+  function applyRewards(rewards, reason = "") {
+    if (!rewards) return;
+    state.user.earnedPoints = Number(rewards.personalPoints ?? state.user.earnedPoints);
+    state.user.galleons = Number(rewards.galleons ?? state.user.galleons);
+    state.user.streak = Number(rewards.streak ?? state.user.streak);
+    emit("points", {
+      total: getHousePoints(),
+      personalTotal: state.user.earnedPoints,
+      house: getHouse(),
+      streakBumped: Boolean(rewards.streakBumped),
+      reason,
+    });
+    emit("galleons", { total: state.user.galleons, reason });
+  }
+
+  function connectWebSocket() {
+    if (!api() || typeof WebSocket === "undefined" || ws) return;
+    try {
+      const socket = new WebSocket(api().wsUrl());
+      ws = socket;
+      socket.addEventListener("message", (event) => {
+        let data = null;
+        try { data = JSON.parse(event.data); } catch { return; }
+        if (!data || data.type !== "chat:message" || !data.message) return;
+        const msg = data.message;
+        // Skip echo of our own message already appended from POST response
+        if (msg.authorId && msg.authorId === state.user.id) return;
+        if (data.channel === "global") {
+          if (!state.chat.global.some((m) => m.id === msg.id)) {
+            state.chat.global = [...state.chat.global, msg];
+            state.counts.chat += 1;
+            emit("chat", { channel: "global", peer: "", message: msg });
+          }
+        } else if (data.channel === "house" && data.house === getHouse()) {
+          if (!state.chat.house.some((m) => m.id === msg.id)) {
+            state.chat.house = [...state.chat.house, msg];
+            state.counts.chat += 1;
+            emit("chat", { channel: "house", peer: "", message: msg });
+          }
+        } else if (data.channel === "private") {
+          const peerId = data.senderId === state.user.id ? data.recipientId : data.senderId;
+          const list = state.chat.private[peerId] || [];
+          if (!list.some((m) => m.id === msg.id)) {
+            state.chat.private[peerId] = [...list, msg];
+            emit("chat", { channel: "private", peer: peerId, message: msg });
+          }
+        }
+      });
+      socket.addEventListener("close", () => {
+        ws = null;
+        if (!wsRetryTimer) {
+          wsRetryTimer = window.setTimeout(() => {
+            wsRetryTimer = null;
+            if (window.HogwartsAuth?.canAccessProtected?.()) connectWebSocket();
+          }, 4000);
+        }
+      });
+      socket.addEventListener("error", () => {
+        socket.close();
+      });
+    } catch {
+      ws = null;
+    }
+  }
+
+  async function refreshSummary() {
+    if (!api()) return state;
+    const data = await api().get("/hub/summary");
+    state.date = data.date || todayKey();
+    if (HOUSE_IDS.includes(data.house)) state.house = data.house;
+    if (Array.isArray(data.houses)) {
+      data.houses.forEach((h) => {
+        if (HOUSE_IDS.includes(h.id)) state.housePoints[h.id] = Number(h.points) || 0;
+      });
+    }
+    if (data.user) {
+      state.user = {
+        id: data.user.id || "",
+        username: data.user.username || "",
+        name: data.user.profile?.name || data.user.username || "جادوگر هاگوارتز",
+        streak: Number(data.user.streak) || 0,
+        galleons: Number(data.user.galleons) || 0,
+        earnedPoints: Number(data.user.personalPoints) || 0,
+      };
+    }
+    state.bans = data.bans || { chat: null, scrolls: null };
+    if (data.counts) state.counts = data.counts;
+    state.challenge = data.challenge || null;
+    if (Array.isArray(data.quests)) state.quests = data.quests;
+    if (Array.isArray(data.bookReadings)) state.bookReadings = data.bookReadings;
+    if (data.riddle) state.riddle = data.riddle;
+    state.loaded = true;
+    emit("remoteSync", {});
+    connectWebSocket();
+    return state;
+  }
+
+  async function loadRiddle(includeHint = false) {
+    if (!api()) return state.riddle;
+    const data = await api().get(`/riddle/today${includeHint ? "?hint=1" : ""}`);
+    if (data.riddle) {
+      state.riddle = { ...state.riddle, ...data.riddle };
+      emit("daily", { section: "riddle", data: state.riddle });
+    }
+    return state.riddle;
+  }
+
+  async function submitRiddleAnswer(answer) {
+    const data = await api().post("/riddle/today/answer", { answer });
+    if (data.correct) {
+      state.riddle = {
+        ...state.riddle,
+        solved: true,
+        answer,
+        canonicalAnswer: data.canonicalAnswer || state.riddle.canonicalAnswer || "",
+      };
+      if (data.rewards) applyRewards(data.rewards, "کشف معما");
+      emit("daily", { section: "riddle", data: state.riddle });
+    } else {
+      state.riddle = { ...state.riddle, answer };
+    }
+    return data;
+  }
+
+  async function recordBookReading(details = {}) {
+    try {
+      const data = await api().post("/quests/book", {
+        title: String(details.title || "").trim(),
+        sentence: String(details.sentence || "").trim(),
+      });
+      if (Array.isArray(data.quests)) state.quests = data.quests;
+      if (Array.isArray(data.bookReadings)) state.bookReadings = data.bookReadings;
+      if (data.rewards) applyRewards(data.rewards, "مأموریت کتاب");
+      emit("quest", { id: "book", done: Boolean(data.newlyCompleted || data.quest?.done) });
+      return data.quest || { done: Boolean(data.newlyCompleted) };
+    } catch (err) {
+      return { error: err.message || "ثبت کتاب انجام نشد." };
+    }
+  }
+
+  async function loadContacts() {
+    if (!api()) return [];
+    const data = await api().get("/chat/contacts");
+    state.contacts = Array.isArray(data.contacts) ? data.contacts : [];
+    emit("contacts", { contacts: state.contacts });
+    return state.contacts;
+  }
+
+  async function loadChat(channel, peerId = "") {
+    if (!api()) return [];
+    const query = channel === "private"
+      ? `channel=private&peerId=${encodeURIComponent(peerId)}`
+      : `channel=${encodeURIComponent(channel)}`;
+    const data = await api().get(`/chat/messages?${query}`);
+    const messages = Array.isArray(data.messages) ? data.messages : [];
+    if (channel === "house") state.chat.house = messages;
+    else if (channel === "private") state.chat.private[peerId] = messages;
+    else state.chat.global = messages;
+    emit("chatLoaded", { channel, peer: peerId });
+    return messages;
+  }
+
+  async function sendChatMessage(channel, { text, peerId = "" }) {
+    try {
+      const data = await api().post("/chat/messages", {
+        channel,
+        peerId: channel === "private" ? peerId : undefined,
+        text,
+      });
+      const msg = data.message;
+      if (channel === "house") {
+        if (!state.chat.house.some((m) => m.id === msg.id)) state.chat.house = [...state.chat.house, msg];
+      } else if (channel === "private") {
+        const list = state.chat.private[peerId] || [];
+        if (!list.some((m) => m.id === msg.id)) state.chat.private[peerId] = [...list, msg];
+      } else {
+        if (!state.chat.global.some((m) => m.id === msg.id)) state.chat.global = [...state.chat.global, msg];
+      }
+      state.counts.chat += 1;
+      if (data.questUpdate) {
+        if (data.questUpdate.quest) {
+          state.quests = state.quests.map((q) => (q.id === data.questUpdate.quest.id ? data.questUpdate.quest : q));
+        }
+        if (data.questUpdate.rewards) applyRewards(data.questUpdate.rewards, "مأموریت تالار بزرگ");
+        emit("quest", { id: "globalChat", done: Boolean(data.questUpdate.newlyCompleted) });
+      }
+      emit("chat", { channel, peer: peerId, message: msg });
+      return { ok: true, message: msg, questUpdate: data.questUpdate };
+    } catch (err) {
+      if (err.code === "BANNED" && err.data?.details?.ban) {
+        state.bans.chat = err.data.details.ban;
+        emit("ban", { channel: "chat", ban: err.data.details.ban });
+      }
+      return { ok: false, message: err.message || "پیام ارسال نشد.", banned: err.code === "BANNED" };
+    }
+  }
+
+  async function loadScrolls(tag = "") {
+    if (!api()) return [];
+    const qs = tag ? `?tag=${encodeURIComponent(tag)}` : "";
+    const data = await api().get(`/scrolls${qs}`);
+    state.scrolls = Array.isArray(data.scrolls) ? data.scrolls : [];
+    state.counts.scrolls = state.scrolls.length;
+    emit("scroll", { action: "load" });
+    return state.scrolls;
+  }
+
+  async function addScroll(payload = {}) {
+    try {
+      const data = await api().post("/scrolls", {
+        text: payload.text || "",
+        grid: payload.grid || "",
+      });
+      if (Array.isArray(data.scrolls)) {
+        state.scrolls = data.scrolls;
+        state.counts.scrolls = data.scrolls.length;
+      }
+      if (data.questUpdate) {
+        if (data.questUpdate.quest) {
+          state.quests = state.quests.map((q) => (q.id === data.questUpdate.quest.id ? data.questUpdate.quest : q));
+        }
+        if (data.questUpdate.rewards) applyRewards(data.questUpdate.rewards, "مأموریت توییت");
+        emit("quest", { id: "tweet", done: Boolean(data.questUpdate.newlyCompleted) });
+      }
+      emit("scroll", { action: "add", post: data.post });
+      return { ok: true, post: data.post, questUpdate: data.questUpdate };
+    } catch (err) {
+      if (err.code === "BANNED" && err.data?.details?.ban) {
+        state.bans.scrolls = err.data.details.ban;
+        emit("ban", { channel: "scrolls", ban: err.data.details.ban });
+      }
+      return { ok: false, message: err.message || "طومار ارسال نشد.", banned: err.code === "BANNED" };
+    }
+  }
+
+  async function toggleLike(id) {
+    try {
+      const data = await api().post(`/scrolls/${encodeURIComponent(id)}/like`, {});
+      if (Array.isArray(data.scrolls)) state.scrolls = data.scrolls;
+      emit("scroll", { action: "like", id });
+      return { ok: true, liked: Boolean(data.liked) };
+    } catch (err) {
+      if (err.code === "BANNED" && err.data?.details?.ban) {
+        state.bans.scrolls = err.data.details.ban;
+        emit("ban", { channel: "scrolls", ban: err.data.details.ban });
+      }
+      return { ok: false, message: err.message, banned: err.code === "BANNED" };
+    }
+  }
+
+  async function retweet(id) {
+    try {
+      const data = await api().post(`/scrolls/${encodeURIComponent(id)}/repost`, {});
+      if (Array.isArray(data.scrolls)) state.scrolls = data.scrolls;
+      emit("scroll", { action: "retweet", id });
+      return { ok: true, reposted: Boolean(data.reposted) };
+    } catch (err) {
+      if (err.code === "BANNED" && err.data?.details?.ban) {
+        state.bans.scrolls = err.data.details.ban;
+        emit("ban", { channel: "scrolls", ban: err.data.details.ban });
+      }
+      return { ok: false, message: err.message, banned: err.code === "BANNED" };
+    }
+  }
+
+  async function addReply(id, text) {
+    try {
+      const data = await api().post(`/scrolls/${encodeURIComponent(id)}/replies`, { text });
+      if (Array.isArray(data.scrolls)) state.scrolls = data.scrolls;
+      emit("scroll", { action: "reply", id });
+      return { ok: true };
+    } catch (err) {
+      if (err.code === "BANNED" && err.data?.details?.ban) {
+        state.bans.scrolls = err.data.details.ban;
+        emit("ban", { channel: "scrolls", ban: err.data.details.ban });
+      }
+      return { ok: false, message: err.message, banned: err.code === "BANNED" };
+    }
+  }
+
   function getHouse() {
-    if (!HOUSE_IDS.includes(state.house)) state.house = "gryffindor";
-    return state.house;
+    return HOUSE_IDS.includes(state.house) ? state.house : "gryffindor";
   }
 
   function getHouseInfo(id = getHouse()) {
@@ -372,349 +423,57 @@ export function createStore() {
   }
 
   function getBanStatus(channel) {
-    return getActiveBan(getCurrentIdentity(), channel);
-  }
-
-  function rejectBan(channel) {
-    const ban = getBanStatus(channel);
-    if (!ban) return false;
-    emit("ban", { channel, ban });
-    return true;
+    const ban = state.bans?.[channel] || null;
+    if (!ban || ban.liftedAt || Number(ban.expiresAt) <= Date.now()) return null;
+    return ban;
   }
 
   function getHousePoints(id = getHouse()) {
-    return Math.max(0, Number(getAdminHousePoints(id)) || 0);
+    return Math.max(0, Number(state.housePoints[id]) || 0);
   }
 
   function getAllHousePoints() {
     return HOUSE_IDS.map((id) => ({ ...HOUSES[id], points: getHousePoints(id) }));
   }
 
-  function setHouse(id) {
-    if (!HOUSE_IDS.includes(id) || id === state.house) return;
-    state.house = id;
-    state.user.earnedPoints = 0;
-    normalizeMemberHouses(state);
-    if (typeof document !== "undefined") document.documentElement.dataset.house = id;
-    try { window.localStorage.setItem(HOUSE_KEY, id); } catch { /* نادیده */ }
-    persist();
-    emit("house", { house: id });
-  }
-
-  function getUser() {
-    return state.user;
-  }
-
-  /** Personal score = the accumulated addPoints awards; house points never include it. */
-  function getPersonalPoints() {
-    const localScore = Math.max(0, Number(state.user.earnedPoints) || 0);
-    const registeredScore = getMemberScoreForIdentity(getCurrentIdentity());
-    return Math.max(localScore, registeredScore === null ? 0 : registeredScore);
-  }
-
-  function getDaily() {
-    state.daily = refreshDaily(state.daily);
-    return state.daily;
-  }
-
-  function updateDaily(section, patch) {
-    const daily = getDaily();
-    daily[section] = { ...(daily[section] || {}), ...patch };
-    persist();
-    emit("daily", { section, data: daily[section] });
-    return daily[section];
-  }
-
-  /** رگه روزانه فقط یک بار در روز با نخستین پاداش ثبت می‌شود */
-  function markActiveToday() {
-    const daily = getDaily();
-    if (!daily.rewardGivenToday) {
-      state.user.streak = Number(state.user.streak || 0) + 1;
-      daily.rewardGivenToday = true;
-      return true;
-    }
-    return false;
-  }
-
-  function addPoints(amount, reason = "") {
-    const delta = Math.max(0, Number(amount) || 0);
-    const streakBumped = markActiveToday();
-    state.user.earnedPoints = getPersonalPoints() + delta;
-    const identity = getCurrentIdentity();
-    identity.house = getHouse();
-    syncMemberScore(identity, state.user.earnedPoints, { silent: true });
-    persist();
-    emit("points", {
-      delta,
-      reason,
-      total: getHousePoints(),
-      personalTotal: getPersonalPoints(),
-      house: getHouse(),
-      streakBumped,
-    });
-    return getHousePoints();
-  }
-
-  function addGalleons(amount, reason = "") {
-    const delta = Math.round(Number(amount) || 0);
-    state.user.galleons = Math.max(0, Number(state.user.galleons || 0) + delta);
-    persist();
-    emit("galleons", { delta, reason, total: state.user.galleons });
-    return state.user.galleons;
-  }
-
-  function getQuests() {
-    const daily = getDaily();
-    normalizeQuests(daily);
-    const quests = daily.quests && typeof daily.quests === "object" ? daily.quests : {};
-    const questDefs = getConfiguredQuestDefs(daily.date || todayKey(), QUEST_DEFS);
-    return questDefs.map((def) => ({
-      ...def,
-      ...(quests[def.id] || { progress: 0, done: false }),
-    }));
-  }
-
-  function advanceQuest(id, amount = 1, details = {}) {
-    const daily = getDaily();
-    const def = getConfiguredQuestDefs(daily.date || todayKey(), QUEST_DEFS).find((q) => q.id === id);
-    if (!def) return null;
-    daily.quests = daily.quests && typeof daily.quests === "object" ? daily.quests : {};
-    const current = daily.quests[id] || { progress: 0, done: false };
-    if (current.done) return current;
-    const previousProgress = Number(current.progress) || 0;
-    const progress = Math.min(def.target, previousProgress + Math.max(0, Number(amount) || 0));
-    const done = progress >= def.target;
-    daily.quests[id] = { progress, done };
-
-    /* The book mission has one deliberately simple record: title + one sentence.
-       The UI submits five pages at once; no page-by-page tracking system is needed. */
-    if (id === "book" && progress > previousProgress && details && details.title && details.sentence) {
-      daily.bookReadings = [...(Array.isArray(daily.bookReadings) ? daily.bookReadings : []), {
-        id: `book-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        title: String(details.title).trim(),
-        sentence: String(details.sentence).trim(),
-        pages: progress - previousProgress,
-        date: todayKey(),
-      }];
-    }
-
-    if (done) {
-      addPoints(def.reward, `مأموریت: ${def.title}`);
-      addGalleons(def.galleons, `مأموریت: ${def.title}`);
-    }
-    persist();
-    emit("quest", { id, progress, done, def });
-    return daily.quests[id];
-  }
-
-  function recordBookReading(details = {}) {
-    const cleanTitle = String(details?.title || "").trim();
-    const cleanSentence = String(details?.sentence || "").trim();
-    if (!cleanTitle || !cleanSentence) return null;
-    return advanceQuest("book", 5, { title: cleanTitle, sentence: cleanSentence });
-  }
-
   function getChat(channel, peer = "") {
-    if (channel === "house") return (state.chat.house && state.chat.house[getHouse()]) || [];
-    if (channel === "private") return (state.chat.private && state.chat.private[peer]) || [];
+    if (channel === "house") return state.chat.house || [];
+    if (channel === "private") return state.chat.private[peer] || [];
     return state.chat.global || [];
-  }
-
-  function addChatMessage(channel, payload) {
-    payload = payload || {};
-    const isOwnMessage = payload.mine === true
-      || payload.author === state.user.name
-      || (!payload.author && payload.mine !== false);
-    if (isOwnMessage && rejectBan("chat")) return null;
-    const message = {
-      id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      author: payload.author || state.user.name,
-      house: payload.house || getHouse(),
-      time: payload.time || nowTimeLabel(),
-      text: String(payload.text || "").trim(),
-      mine: Boolean(payload.mine),
-    };
-    if (!message.text) return null;
-
-    if (channel === "house") {
-      const key = message.house || getHouse();
-      state.chat.house = state.chat.house || {};
-      state.chat.house[key] = [...(state.chat.house[key] || []), message];
-    } else if (channel === "private") {
-      const peer = payload.peer || "hermione";
-      state.chat.private = state.chat.private || {};
-      state.chat.private[peer] = [...(state.chat.private[peer] || []), message];
-    } else {
-      state.chat.global = [...(state.chat.global || []), message];
-    }
-
-    persist();
-    emit("chat", { channel, peer: payload.peer || "", message });
-    if (channel === "global" && isOwnMessage) advanceQuest("globalChat", 1);
-
-    /* درگاه آماده اتصال به Firebase / WebSocket */
-    if (adapter && typeof adapter.sendChat === "function") {
-      try { adapter.sendChat({ channel, ...payload, message }); } catch { /* نادیده */ }
-    }
-    return message;
-  }
-
-  function getScrolls() {
-    return Array.isArray(state.scrolls) ? state.scrolls : [];
-  }
-
-  function addScroll(payload) {
-    payload = payload || {};
-    const isOwnScroll = payload.mine === true
-      || payload.author === state.user.name
-      || (!payload.author && payload.mine !== false);
-    if (isOwnScroll && rejectBan("scrolls")) return null;
-    const post = {
-      id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      author: payload.author || state.user.name,
-      house: payload.house || getHouse(),
-      time: payload.time || nowTimeLabel(),
-      text: String(payload.text || "").trim(),
-      grid: payload.grid || "",
-      likes: 0,
-      liked: false,
-      reposts: 0,
-      reposted: false,
-      replies: [],
-      repostOf: payload.repostOf || null,
-    };
-    if (!post.text && !post.grid) return null;
-    state.scrolls = [post, ...getScrolls()];
-    persist();
-    emit("scroll", { action: "add", post });
-    if (payload.mine !== false && post.author === state.user.name) advanceQuest("tweet", 1);
-    return post;
-  }
-
-  function toggleLike(id) {
-    if (rejectBan("scrolls")) return null;
-    const post = getScrolls().find((p) => p.id === id);
-    if (!post) return null;
-    post.liked = !post.liked;
-    post.likes = Math.max(0, Number(post.likes || 0) + (post.liked ? 1 : -1));
-    persist();
-    emit("scroll", { action: "like", post });
-    return post;
-  }
-
-  /** بازنشر با جغد: یک طومار بازنشری در ابتدای فید می‌سازد و با لغو، آن را حذف می‌کند */
-  function retweet(id) {
-    if (rejectBan("scrolls")) return null;
-    const post = getScrolls().find((p) => p.id === id);
-    if (!post) return null;
-    const targetId = post.repostOf || post.id;
-    const target = getScrolls().find((p) => p.id === targetId) || post;
-    target.reposted = !target.reposted;
-    target.reposts = Math.max(0, Number(target.reposts || 0) + (target.reposted ? 1 : -1));
-    if (target.reposted) {
-      state.scrolls = [{
-        id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        author: state.user.name,
-        house: getHouse(),
-        time: nowTimeLabel(),
-        text: "",
-        grid: "",
-        likes: 0,
-        liked: false,
-        reposts: 0,
-        reposted: true,
-        replies: [],
-        repostOf: target.id,
-      }, ...getScrolls()];
-    } else {
-      state.scrolls = getScrolls().filter((p) => !(p.repostOf === target.id && p.author === state.user.name));
-    }
-    persist();
-    emit("scroll", { action: "retweet", post: target });
-    return target;
-  }
-
-  function addReply(id, text) {
-    if (rejectBan("scrolls")) return null;
-    const post = getScrolls().find((p) => p.id === id);
-    const clean = String(text || "").trim();
-    if (!post || !clean) return null;
-    post.replies = [...(post.replies || []), { author: state.user.name, house: getHouse(), text: clean }];
-    persist();
-    emit("scroll", { action: "reply", post });
-    return post;
-  }
-
-  function subscribe(fn) {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
-  }
-
-  function setAdapter(next) {
-    adapter = next;
-    if (adapter && typeof adapter.load === "function") {
-      try {
-        const remote = adapter.load();
-        if (remote && typeof remote === "object") {
-          state = mergeState(remote, getHouse());
-          emit("remoteSync", {});
-        }
-      } catch { /* نادیده */ }
-    }
-  }
-
-  /* هماهنگی با تب‌های دیگر مرورگر و پنل مدیریت */
-  if (typeof window !== "undefined") {
-    const syncAdmin = () => {
-      state = mergeState(readJson(STATE_KEY, null), detectHouse());
-      emit("adminSync", {});
-    };
-    window.addEventListener(ADMIN_EVENT, syncAdmin);
-    window.addEventListener("storage", (event) => {
-      if (event.key === STATE_KEY) {
-        state = mergeState(readJson(STATE_KEY, null), detectHouse());
-        emit("storageSync", {});
-      } else if (event.key === ADMIN_STATE_KEY) {
-        syncAdmin();
-      } else if (event.key === HOUSE_KEY) {
-        const next = detectHouse();
-        if (next !== state.house) {
-          state.house = next;
-          state.user.earnedPoints = 0;
-          normalizeMemberHouses(state);
-          persist();
-          if (typeof document !== "undefined") document.documentElement.dataset.house = next;
-          emit("house", { house: next });
-        }
-      }
-    });
   }
 
   return {
     getState: () => state,
+    refreshSummary,
     getHouse,
-    setHouse,
     getHouseInfo,
     getHousePoints,
     getAllHousePoints,
     getBanStatus,
-    getUser,
-    getPersonalPoints,
-    getDaily,
-    updateDaily,
-    addPoints,
-    addGalleons,
-    getQuests,
-    advanceQuest,
+    getUser: () => state.user,
+    getPersonalPoints: () => Math.max(0, Number(state.user.earnedPoints) || 0),
+    getDaily: () => ({ date: state.date, riddle: state.riddle, bookReadings: state.bookReadings, quests: state.quests }),
+    getChallenge: () => state.challenge,
+    getCounts: () => state.counts,
+    getQuests: () => state.quests,
     recordBookReading,
+    getRiddle: () => state.riddle,
+    loadRiddle,
+    submitRiddleAnswer,
+    getContacts: () => state.contacts,
+    loadContacts,
     getChat,
-    addChatMessage,
-    getScrolls,
+    loadChat,
+    addChatMessage: sendChatMessage,
+    getScrolls: () => state.scrolls,
+    loadScrolls,
     addScroll,
     toggleLike,
     retweet,
     addReply,
-    subscribe,
-    setAdapter,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
   };
 }

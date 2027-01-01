@@ -23,7 +23,6 @@ function badge(houseId) {
   return `<span class="hub-house-badge" ${houseVars(houseId)}>${house.fa}</span>`;
 }
 
-/** هشتگ‌ها را به لینک‌های رنگی تبدیل می‌کند (پس از escape) */
 function formatText(text) {
   return escapeHtml(text).replace(/(^|\s)(#[\p{L}\p{N}_\u200c]+)/gu, (_, pre, tag) =>
     `${pre}<span class="scroll-post__hashtag" data-tag="${tag}">${tag}</span>`);
@@ -36,7 +35,7 @@ export function init({ root, store, ui }) {
   let banTimer = null;
 
   function renderPost(post) {
-    const original = post.repostOf ? store.getScrolls().find((p) => p.id === post.repostOf) : null;
+    const original = post.original || (post.repostOf ? store.getScrolls().find((p) => p.id === post.repostOf) : null);
     const body = original || post;
     return `
       <article class="scroll-post ${post.repostOf ? "is-repost" : ""}" data-post="${post.id}" data-house="${escapeHtml(body.house || "")}" ${houseVars(body.house)}>
@@ -74,11 +73,7 @@ export function init({ root, store, ui }) {
   }
 
   function renderFeed() {
-    let posts = store.getScrolls();
-    if (filterTag) posts = posts.filter((p) => {
-      const body = p.repostOf ? posts.find((o) => o.id === p.repostOf) || p : p;
-      return (body.text || "").includes(filterTag);
-    });
+    const posts = store.getScrolls();
     if (!posts.length) {
       return `<p class="hub-empty">${filterTag ? `طوماری با ${escapeHtml(filterTag)} پیدا نشد.` : "هنوز طوماری نوشته نشده؛ اولین نفر باش 📜"}</p>`;
     }
@@ -151,7 +146,7 @@ export function init({ root, store, ui }) {
     }
   });
 
-  root.addEventListener("click", (event) => {
+  root.addEventListener("click", async (event) => {
     const tagBtn = event.target.closest("[data-add-tag]");
     if (tagBtn) {
       const textarea = root.querySelector("#scrollText");
@@ -167,23 +162,17 @@ export function init({ root, store, ui }) {
 
     const like = event.target.closest("[data-like]");
     if (like) {
-      const post = store.toggleLike(like.dataset.like);
-      if (post && post.liked) ui.toast("لوموس! طومار درخشید ✨", "🔆");
-      else if (!post && typeof store.getBanStatus === "function" && store.getBanStatus("scrolls")) {
-        ui.toast("بن طومار فعال است.", "🚫");
-        render();
-      }
+      const res = await store.toggleLike(like.dataset.like);
+      if (res.ok && res.liked) ui.toast("لوموس! طومار درخشید ✨", "🔆");
+      else if (!res.ok) ui.toast(res.message || "عملیات انجام نشد.", "🚫");
       return;
     }
 
     const repost = event.target.closest("[data-repost]");
     if (repost) {
-      const post = store.retweet(repost.dataset.repost);
-      if (post && post.reposted) ui.toast("جغد طومار را بازنشر کرد 🦉", "📜");
-      else if (!post && typeof store.getBanStatus === "function" && store.getBanStatus("scrolls")) {
-        ui.toast("بن طومار فعال است.", "🚫");
-        render();
-      }
+      const res = await store.retweet(repost.dataset.repost);
+      if (res.ok && res.reposted) ui.toast("جغد طومار را بازنشر کرد 🦉", "📜");
+      else if (!res.ok) ui.toast(res.message || "عملیات انجام نشد.", "🚫");
       return;
     }
 
@@ -198,17 +187,19 @@ export function init({ root, store, ui }) {
     const hashtag = event.target.closest("[data-tag]");
     if (hashtag) {
       filterTag = hashtag.dataset.tag;
+      await store.loadScrolls(filterTag).catch(() => {});
       render();
       return;
     }
 
     if (event.target.closest("[data-clear-filter]")) {
       filterTag = "";
+      await store.loadScrolls("").catch(() => {});
       render();
     }
   });
 
-  root.addEventListener("submit", (event) => {
+  root.addEventListener("submit", async (event) => {
     if (event.target.id === "scrollComposer") {
       event.preventDefault();
       const textarea = root.querySelector("#scrollText");
@@ -217,10 +208,12 @@ export function init({ root, store, ui }) {
         ui.toast("طومار خالی را جغد نمی‌برد!", "📜");
         return;
       }
-      const post = store.addScroll({ text });
-      if (!post) {
-        const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("scrolls") : null;
-        ui.toast(ban ? "بن طومار فعال است؛ طومار ارسال نشد." : "طومار ارسال نشد؛ دوباره تلاش کن.", "🚫");
+      const btn = event.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const res = await store.addScroll({ text });
+      if (btn) btn.disabled = false;
+      if (!res.ok) {
+        ui.toast(res.message || "طومار ارسال نشد.", "🚫");
         render();
         return;
       }
@@ -237,10 +230,9 @@ export function init({ root, store, ui }) {
       const input = form.querySelector("input");
       const text = (input?.value || "").trim();
       if (!text) return;
-      const replied = store.addReply(form.dataset.replyForm, text);
-      if (!replied) {
-        const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("scrolls") : null;
-        ui.toast(ban ? "بن طومار فعال است؛ پاسخ ارسال نشد." : "پاسخ ارسال نشد.", "🚫");
+      const res = await store.addReply(form.dataset.replyForm, text);
+      if (!res.ok) {
+        ui.toast(res.message || "پاسخ ارسال نشد.", "🚫");
         render();
         return;
       }
@@ -253,10 +245,17 @@ export function init({ root, store, ui }) {
     if (type === "ban") {
       ui.toast("بن طومار فعال شد؛ امکان انتشار محدود شد.", "🚫");
       render();
-    } else if (type === "scroll") refreshFeed();
-    else if (["house", "storageSync", "remoteSync", "adminSync"].includes(type)) render();
+    } else if (type === "scroll") {
+      render();
+    } else if (["remoteSync"].includes(type)) {
+      if (!store.getScrolls().length && window.HogwartsAuth?.canAccessProtected?.()) {
+        store.loadScrolls(filterTag).catch(() => {});
+      }
+      render();
+    }
   });
 
   render();
+  if (window.HogwartsAuth?.canAccessProtected?.()) store.loadScrolls("").catch(() => {});
   return { refresh: render };
 }

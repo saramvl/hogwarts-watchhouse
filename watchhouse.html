@@ -6,6 +6,7 @@
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
   <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/api.js"></script>
   <script src="./assets/auth.js"></script>
   <meta name="theme-color" content="#070a12" />
   <meta name="description" content="تماشاخانه‌ی هاگوارتز؛ سینمای آنلاین" />
@@ -1730,105 +1731,8 @@
     </div>
   </main>
 
+  <script src="./assets/nav.js"></script>
   <script>
-    const navGlass = document.querySelector("#nav-glass");
-    const siteHeader = document.querySelector(".site-header");
-    const menuToggle = document.querySelector(".menu-toggle");
-    const menuLinks = document.querySelectorAll("#primary-nav a");
-
-    function closeMenu() {
-      navGlass.classList.remove("is-open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    }
-
-    menuToggle.addEventListener("click", () => {
-      const isOpen = navGlass.classList.toggle("is-open");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-      if (isOpen) siteHeader.classList.remove("nav-hidden");
-    });
-
-    menuLinks.forEach((link) => {
-      link.addEventListener("click", closeMenu);
-    });
-
-    /* نوبار هنگام اسکرول به پایین نرم محو و مخفی می‌شود و هنگام اسکرول به بالا برمی‌گردد */
-    let lastScrollY = window.scrollY;
-    let scrollTicking = false;
-
-    function updateNavbarVisibility() {
-      const currentScrollY = window.scrollY;
-
-      if (navGlass.classList.contains("is-open")) {
-        siteHeader.classList.remove("nav-hidden");
-      } else if (currentScrollY > lastScrollY + 5 && currentScrollY > 140) {
-        siteHeader.classList.add("nav-hidden");
-      } else if (currentScrollY < lastScrollY - 5 || currentScrollY <= 140) {
-        siteHeader.classList.remove("nav-hidden");
-      }
-
-      lastScrollY = currentScrollY;
-      scrollTicking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!scrollTicking) {
-          window.requestAnimationFrame(updateNavbarVisibility);
-          scrollTicking = true;
-        }
-      },
-      { passive: true },
-    );
-
-    /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
-    const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
-    const finePointer = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    function playCrescentLight(link, force = false) {
-      if (reducedMotion) return;
-      if (link.classList.contains("crescent-go") && !force) return;
-
-      link.classList.remove("crescent-go", "crescent-reverse");
-      void link.offsetWidth; // راه‌اندازی دوباره‌ی انیمیشن
-      link.classList.toggle("crescent-reverse", Math.random() < 0.5);
-      link.classList.add("crescent-go");
-    }
-
-    crescentLinks.forEach((link) => {
-      const lightPath = link.querySelector(".nav-crescent__light");
-
-      lightPath?.addEventListener("animationend", () => {
-        link.classList.remove("crescent-go", "crescent-reverse");
-      });
-
-      link.addEventListener("click", () => {
-        playCrescentLight(link, true);
-        crescentLinks.forEach((item) => {
-          item.classList.toggle("is-active", item === link);
-        });
-      });
-
-      link.addEventListener("focus", () => playCrescentLight(link));
-
-      if (finePointer) {
-        link.addEventListener("mouseenter", () => playCrescentLight(link));
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 920) closeMenu();
-    });
-  
     /* تماشاخانه: پرده با کلیک از وسط باز می‌شود، بعد فیلم پخش می‌شود */
     const cinemaScreen = document.querySelector(".screen");
     const filmVideo = document.querySelector(".film-video");

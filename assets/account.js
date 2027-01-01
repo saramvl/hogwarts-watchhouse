@@ -1,4 +1,4 @@
-/* account.html — login and registration forms for the shared auth prototype. */
+/* account.html — login and registration forms connected to Hogwarts Watchhouse backend. */
 (function () {
   "use strict";
 
@@ -106,14 +106,6 @@
     renderSession(state);
   }
 
-  function prefill() {
-    var profile = {};
-    try { profile = JSON.parse(window.localStorage.getItem(auth.KEYS.profile) || "{}") || {}; } catch (error) { profile = {}; }
-    if (profile.username && !$("registerUsername").value) $("registerUsername").value = profile.username;
-    if (profile.email && !$("registerEmail").value) $("registerEmail").value = profile.email;
-    if (profile.username && !$("loginUsername").value) $("loginUsername").value = profile.username;
-  }
-
   function goAfterAuth() {
     if (redirectTimer) return;
     redirectTimer = window.setTimeout(function () {
@@ -218,7 +210,7 @@
   });
 
   window.addEventListener("hogwarts:auth-changed", render);
-  prefill();
   setMode(mode, false);
-  render();
+  if (typeof auth.ready === "function") auth.ready().then(render);
+  else render();
 })();

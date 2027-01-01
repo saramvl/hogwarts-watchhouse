@@ -1,0 +1,27 @@
+{
+  "name": "hogwarts-watchhouse-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend REST API + WebSocket server for Hogwarts Watchhouse",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:seed": "node db/seed.js",
+    "test": "node --test tests/*.test.js",
+    "sorting:code": "node src/tools/issue-unlock-code.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "ws": "^8.18.0",
+    "zod": "^3.24.1"
+  }
+}

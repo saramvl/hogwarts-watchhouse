@@ -4,7 +4,7 @@
 
 import { QUESTIONS, HOUSES, TRAIT_INSIGHTS } from "./questions.js";
 import { SORTING_CONFIG } from "./config.js";
-import { getStatus, redeemCode, recordResult } from "./access.js";
+import { getStatus, refreshStatus, redeemCode, submitQuiz } from "./access.js";
 
 const HOUSE_KEYS = ["G", "S", "R", "H"];
 const KEY_DECISION_IDS = new Set([3, 7, 15, 20, 25]);
@@ -178,9 +178,9 @@ $("payCopy").addEventListener("click", async () => {
   setTimeout(() => { $("payCopy").textContent = "کپی"; }, 1800);
 });
 
-$("payForm").addEventListener("submit", (e) => {
+$("payForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const res = redeemCode($("payCode").value);
+  const res = await redeemCode($("payCode").value);
   if (!res.ok) {
     setPayMsg(res.reason, "bad");
     $("payCode").focus();
@@ -318,8 +318,21 @@ function calculateResult(answers) {
 /* ------------------------------ تعلیق و نتیجه ------------------------------ */
 
 function finishQuiz() {
-  state.result = calculateResult(state.answers);
+  state.result = null;
+  state.submitError = "";
+  state.attempt = 0;
   show("thinking");
+
+  const submitPromise = submitQuiz(state.answers)
+    .then((data) => {
+      state.result = data.result;
+      state.attempt = data.attempt;
+      return data;
+    })
+    .catch((err) => {
+      state.submitError = err.message || "ثبت نتیجه انجام نشد.";
+      return null;
+    });
 
   const whisper = $("hatWhisper");
   let i = 0;
@@ -336,7 +349,20 @@ function finishQuiz() {
   }, 1000);
 
   clearTimeout(state.thinkingTimer);
-  state.thinkingTimer = setTimeout(revealResult, THINKING_MS);
+  const wait = new Promise((resolve) => {
+    state.thinkingTimer = setTimeout(resolve, THINKING_MS);
+  });
+  Promise.all([wait, submitPromise]).then(() => {
+    if (state.submitError || !state.result) {
+      clearInterval(state.whisperTimer);
+      renderQuota();
+      renderWelcome();
+      show("pay");
+      setPayMsg(state.submitError || "ثبت نتیجه انجام نشد؛ دوباره تلاش کن.", "bad");
+      return;
+    }
+    revealResult();
+  });
 }
 
 function revealResult() {
@@ -344,8 +370,7 @@ function revealResult() {
   const house = HOUSES[r.letter];
   const runner = HOUSES[r.runnerUp];
 
-  /* ثبت سیستماتیک: گروه کاربر، شمارندهٔ آزمون، سوابق */
-  const attempt = recordResult(r);
+  const attempt = state.attempt || getStatus().attempts;
   applyTheme(house.id);
   renderQuota();
 
@@ -517,17 +542,24 @@ renderQuota();
 renderWelcome();
 show("welcome");
 
-window.addEventListener("hogwarts:auth-changed", () => {
-  syncResultEntry();
+refreshStatus().then(() => {
+  const s = getStatus();
+  if (s.hasHouse && s.house) applyTheme(s.house);
+  renderQuota();
   if (!screens.welcome.hidden) renderWelcome();
+  if (new URLSearchParams(location.search).get("start") === "1" && screens.welcome && !screens.welcome.hidden) {
+    if (s.canStart) startQuiz();
+    else openPay();
+  }
 });
 
-/* اگر با ?start=1 آمده باشد (مثلاً از my-house) مستقیم آزمون را شروع کن */
-if (new URLSearchParams(location.search).get("start") === "1") {
-  const s = getStatus();
-  if (s.canStart) startQuiz();
-  else openPay();
-}
+window.addEventListener("hogwarts:auth-changed", () => {
+  refreshStatus().then(() => {
+    syncResultEntry();
+    renderQuota();
+    if (!screens.welcome.hidden) renderWelcome();
+  });
+});
 
 /* برای ابزارهای دیباگ/بات */
 window.__sorting = { calculateResult, SORTING_CONFIG, music: () => ({ paused: music.paused, gain: gainNode ? gainNode.gain.value : null, ctx: audioCtx ? audioCtx.state : null }) };

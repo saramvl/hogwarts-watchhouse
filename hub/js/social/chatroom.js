@@ -1,38 +1,16 @@
 /**
  * chatroom.js — پیام‌رسان جغد (تالار بزرگ، هم‌گروهی‌ها، خصوصی)
- * گزارش پیام‌ها در registry مشترک پنل مدیریت ثبت می‌شود.
+ * متصل به REST API + WebSocket لحظه‌ای و سیستم گزارش ناظران.
  */
 
-import { HOUSES, PEERS } from "../store.js";
-import { addReport, getCurrentIdentity } from "../admin-store.js";
+import { HOUSES } from "../store.js";
+import { addReport } from "../admin-store.js";
 
 const CHANNELS = [
   { id: "global", label: "تالار بزرگ", icon: "🌍", title: "جهانی" },
   { id: "house", label: "هم‌گروهی‌ها", icon: "🛡️", title: "دانشکده" },
   { id: "private", label: "خصوصی", icon: "✉️", title: "PV" },
 ];
-
-const AUTO_REPLIES = {
-  global: [
-    { author: "هرمیون گرنجر", house: "ravenclaw", text: "موافقم! راستی کشف معما امروز را حل کردی؟" },
-    { author: "سدریک دیگوری", house: "hufflepuff", text: "خوش آمدی به تالار بزرگ 🌟" },
-  ],
-  house: [
-    { text: "شجاعت یعنی همین پیام‌ها! به‌پیش برای جام 🏆" },
-    { text: "امروز مأموریت‌های روزانه را با هم تمام می‌کنیم!" },
-  ],
-  private: [
-    { text: "پیامت رسید 🦉 بعد از کلاس معجون‌سازی جواب کامل می‌دهم!" },
-    { text: "عالیه! در طومار هم نتیجه‌ات را بگذار." },
-  ],
-};
-
-const HOUSE_SPOKESPERSON = {
-  gryffindor: "جینی ویزلی",
-  hufflepuff: "سدریک دیگوری",
-  ravenclaw: "پدما پاتیل",
-  slytherin: "دراکو مالفوی",
-};
 
 const escapeHtml = (value) => String(value ?? "")
   .replace(/&/g, "&amp;")
@@ -63,18 +41,52 @@ function banDate(value) {
 
 export function init({ root, store, ui }) {
   let channel = "global";
-  let peer = PEERS[0].id;
+  let peer = "";
   let draft = "";
   let reportTarget = null;
   let reportReason = "spam";
   let reportDetails = "";
   let banTimer = null;
+  let loading = false;
+
+  function contacts() {
+    return store.getContacts() || [];
+  }
+
+  function ensurePeer() {
+    const list = contacts();
+    if (!list.length) return null;
+    if (!peer || !list.some((p) => p.id === peer)) peer = list[0].id;
+    return list.find((p) => p.id === peer) || list[0];
+  }
 
   function currentMessages() {
     return store.getChat(channel, peer);
   }
 
+  async function syncChannelMessages() {
+    if (!window.HogwartsAuth?.canAccessProtected?.()) return;
+    loading = true;
+    try {
+      if (channel === "private") {
+        if (!contacts().length) await store.loadContacts();
+        const active = ensurePeer();
+        if (active) await store.loadChat("private", active.id);
+      } else {
+        await store.loadChat(channel);
+      }
+    } catch {
+      // handled gracefully by api.js offline banner
+    } finally {
+      loading = false;
+      render();
+    }
+  }
+
   function renderMessages() {
+    if (loading && !currentMessages().length) {
+      return `<p class="hub-empty">در حال دریافت پیام‌ها…</p>`;
+    }
     const messages = currentMessages();
     if (!messages.length) {
       return `<p class="hub-empty">هنوز پیامی اینجا نیست؛ اولین جغد را تو بفرست 🦉</p>`;
@@ -125,7 +137,8 @@ export function init({ root, store, ui }) {
 
   function render() {
     const myHouse = store.getHouseInfo();
-    const activePeer = PEERS.find((p) => p.id === peer) || PEERS[0];
+    const list = contacts();
+    const activePeer = channel === "private" ? ensurePeer() : null;
     const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("chat") : null;
     if (banTimer) {
       window.clearTimeout(banTimer);
@@ -139,7 +152,11 @@ export function init({ root, store, ui }) {
       ? "گفت‌وگوی همه دانشکده‌ها در تالار بزرگ"
       : channel === "house"
         ? `فقط اعضای ${myHouse.fa}`
-        : `گفت‌وگوی خصوصی با ${activePeer.name}`;
+        : activePeer
+          ? `گفت‌وگوی خصوصی با ${activePeer.name}`
+          : "گفت‌وگوی خصوصی";
+
+    const composerDisabled = Boolean(ban) || (channel === "private" && !activePeer);
 
     root.innerHTML = `
       <article class="hub-card" aria-labelledby="chatTitle">
@@ -148,7 +165,7 @@ export function init({ root, store, ui }) {
             <span class="hub-card__icon" aria-hidden="true">🦉</span>
             <div>
               <h3 class="hub-card__title" id="chatTitle">پیام‌رسان جغد</h3>
-              <p class="hub-card__sub">${subtitle}</p>
+              <p class="hub-card__sub">${escapeHtml(subtitle)}</p>
             </div>
           </div>
           <span class="hub-chip hub-chip--muted">${ban ? "بن چت فعال" : "آنلاین"}</span>
@@ -163,11 +180,11 @@ export function init({ root, store, ui }) {
 
         ${channel === "private" ? `
           <div class="chat__contacts" role="tablist" aria-label="مخاطبان">
-            ${PEERS.map((p) => `
-              <button type="button" role="tab" class="chat__contact ${p.id === peer ? "is-active" : ""}" aria-selected="${p.id === peer}" data-peer="${p.id}" ${avatarStyle(p.house)}>
+            ${list.length ? list.map((p) => `
+              <button type="button" role="tab" class="chat__contact ${p.id === peer ? "is-active" : ""}" aria-selected="${p.id === peer}" data-peer="${escapeHtml(p.id)}" ${avatarStyle(p.house)}>
                 <span class="chat__avatar chat__avatar--sm" aria-hidden="true">${initials(p.name)}</span>
-                ${p.name}
-              </button>`).join("")}
+                ${escapeHtml(p.name)}
+              </button>`).join("") : `<span class="hub-empty">مخاطبی یافت نشد.</span>`}
           </div>` : ""}
 
         ${ban ? `<div class="chat__ban" role="alert">🚫 بن چت فعال است؛ تا ${banDate(ban.expiresAt)} نمی‌توانی پیام بفرستی. دلیل: ${escapeHtml(ban.reason)}</div>` : ""}
@@ -177,8 +194,8 @@ export function init({ root, store, ui }) {
         </div>
 
         <form class="chat__composer" id="chatComposer" autocomplete="off">
-          <input class="hub-input" id="chatInput" type="text" maxlength="280" placeholder="${channel === "private" ? `پیام به ${activePeer.name}…` : "پیامی بنویسید…"}" aria-label="متن پیام" value="${escapeHtml(draft)}" ${ban ? "disabled" : ""} />
-          <button class="hub-btn" type="submit" ${ban ? "disabled" : ""}>ارسال</button>
+          <input class="hub-input" id="chatInput" type="text" maxlength="280" placeholder="${channel === "private" && activePeer ? `پیام به ${activePeer.name}…` : "پیامی بنویسید…"}" aria-label="متن پیام" value="${escapeHtml(draft)}" ${composerDisabled ? "disabled" : ""} />
+          <button class="hub-btn" type="submit" ${composerDisabled ? "disabled" : ""}>ارسال</button>
         </form>
         ${renderReportPanel()}
       </article>`;
@@ -191,30 +208,12 @@ export function init({ root, store, ui }) {
     if (box) box.scrollTop = box.scrollHeight;
   }
 
-  function simulateReply(sentChannel, sentPeer) {
-    const pool = AUTO_REPLIES[sentChannel] || [];
-    if (!pool.length) return;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    const house = store.getHouse();
-    const payload = { ...pick };
-    if (sentChannel === "house") {
-      payload.author = HOUSE_SPOKESPERSON[house];
-      payload.house = house;
-    } else if (sentChannel === "private") {
-      const p = PEERS.find((x) => x.id === sentPeer) || PEERS[0];
-      payload.author = p.name;
-      payload.house = p.house;
-      payload.peer = sentPeer;
-    }
-    window.setTimeout(() => store.addChatMessage(sentChannel, payload), 1400 + Math.random() * 1200);
-  }
-
   root.addEventListener("click", (event) => {
     const tab = event.target.closest("[data-channel]");
     if (tab) {
       channel = tab.dataset.channel;
       reportTarget = null;
-      render();
+      syncChannelMessages();
       root.querySelector("#chatInput")?.focus({ preventScroll: true });
       return;
     }
@@ -222,7 +221,7 @@ export function init({ root, store, ui }) {
     if (contact) {
       peer = contact.dataset.peer;
       reportTarget = null;
-      render();
+      syncChannelMessages();
       return;
     }
     const reportButton = event.target.closest("[data-report]");
@@ -256,17 +255,12 @@ export function init({ root, store, ui }) {
     if (event.target.id === "reportReason") reportReason = event.target.value;
   });
 
-  root.addEventListener("submit", (event) => {
+  root.addEventListener("submit", async (event) => {
     if (event.target.id === "chatReportForm") {
       event.preventDefault();
       if (!reportTarget) return;
-      const identity = getCurrentIdentity();
-      const result = addReport({
+      const result = await addReport({
         messageId: reportTarget.id,
-        channel: reportTarget.channel,
-        author: reportTarget.author,
-        house: reportTarget.house,
-        reporter: identity.name || identity.username || "کاربر",
         reason: root.querySelector("#reportReason")?.value || reportReason,
         details: root.querySelector("#reportDetails")?.value ?? reportDetails,
       });
@@ -287,17 +281,16 @@ export function init({ root, store, ui }) {
     const text = (input?.value || "").trim();
     if (!text) return;
 
-    const sentChannel = channel;
-    const sentPeer = peer;
-    const sent = store.addChatMessage(sentChannel, { text, mine: true, peer: sentPeer });
-    if (!sent) {
-      const ban = typeof store.getBanStatus === "function" ? store.getBanStatus("chat") : null;
-      ui.toast(ban ? "بن چت فعال است؛ نمی‌توانی پیام بفرستی." : "پیام ارسال نشد؛ دوباره تلاش کن.", "🚫");
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    const result = await store.addChatMessage(channel, { text, peerId: peer });
+    if (submitBtn) submitBtn.disabled = false;
+    if (!result.ok) {
+      ui.toast(result.message || "پیام ارسال نشد.", "🚫");
       render();
       return;
     }
     draft = "";
-    simulateReply(sentChannel, sentPeer);
     render();
     root.querySelector("#chatInput")?.focus({ preventScroll: true });
   });
@@ -307,8 +300,7 @@ export function init({ root, store, ui }) {
     if (!CHANNELS.some((item) => item.id === next)) return;
     channel = next;
     reportTarget = null;
-    render();
-    root.querySelector("#chatInput")?.focus({ preventScroll: true });
+    syncChannelMessages();
   });
 
   store.subscribe(({ type, detail }) => {
@@ -327,12 +319,13 @@ export function init({ root, store, ui }) {
       } else if (!detail.message?.mine && detail.channel === "private") {
         ui.toast(`پیام جدید از ${detail.message.author}`, "🦉");
       }
-    } else if (["house", "storageSync", "remoteSync", "adminSync"].includes(type)) {
-      if (reportTarget && !currentMessages().some((item) => item.id === reportTarget.id)) reportTarget = null;
-      render();
+    } else if (["remoteSync"].includes(type)) {
+      if (!currentMessages().length) syncChannelMessages();
+      else render();
     }
   });
 
   render();
+  syncChannelMessages();
   return { getChannel: () => channel };
 }

@@ -6,6 +6,7 @@
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
   <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/api.js"></script>
   <script src="./assets/auth.js"></script>
   <meta name="theme-color" content="#070a12" />
   <meta name="description" content="اطلاعات کاربر | تماشاخانه‌ی هاگوارتز" />
@@ -2449,7 +2450,7 @@
       });
 
       /* ---------- ذخیره‌ی اطلاعات حساب (اجباری) ---------- */
-      $("saveAccountBtn").addEventListener("click", function () {
+      $("saveAccountBtn").addEventListener("click", async function () {
         var username = usernameInput.value.trim();
         var email = emailInput.value.trim();
         var valid = true;
@@ -2459,9 +2460,6 @@
           valid = false;
         } else if (RESERVED_USERNAMES.indexOf(username.toLowerCase()) !== -1) {
           setError("usernameError", "این نام کاربری رزرو شده است و نمی‌توان از آن استفاده کرد.");
-          valid = false;
-        } else if (isUsernameTaken(username, profile.username)) {
-          setError("usernameError", "این نام کاربری قبلاً گرفته شده است؛ یک نام یکتای دیگر انتخاب کنید.");
           valid = false;
         } else {
           setError("usernameError", "");
@@ -2477,11 +2475,13 @@
         if (!valid) { showStatus("accountStatus", ""); return; }
 
         if (window.HogwartsAuth && window.HogwartsAuth.isLoggedIn()) {
-          var authResult = window.HogwartsAuth.updateAccountDetails({
+          $("saveAccountBtn").disabled = true;
+          var authResult = await window.HogwartsAuth.updateAccountDetails({
             username: username,
             email: email,
             profile: profile
           });
+          $("saveAccountBtn").disabled = false;
           if (!authResult.ok) {
             if (authResult.field === "email") setError("emailError", authResult.message);
             else setError("usernameError", authResult.message);
@@ -2489,7 +2489,7 @@
           }
           profile = authResult.profile || profile;
           registerUsername(username);
-          showStatus("accountStatus", "اطلاعات حساب ذخیره و با ورود هماهنگ شد.");
+          showStatus("accountStatus", "اطلاعات حساب ذخیره و با سرور همگام شد.");
           return;
         }
         profile.username = username;
@@ -2508,7 +2508,7 @@
         return out.replace(/[\s-]/g, "");
       }
 
-      $("savePersonalBtn").addEventListener("click", function () {
+      $("savePersonalBtn").addEventListener("click", async function () {
         var valid = true;
 
         var ageRaw = ageInput.value.trim();
@@ -2541,10 +2541,16 @@
         profile.interests = interestsInput.value;
         profile.skills = skillsInput.value;
         if (window.HogwartsAuth && window.HogwartsAuth.isLoggedIn()) {
-          window.HogwartsAuth.updateProfile(profile);
+          $("savePersonalBtn").disabled = true;
+          var res = await window.HogwartsAuth.updateProfile(profile);
+          $("savePersonalBtn").disabled = false;
+          if (!res.ok) {
+            showStatus("personalStatus", res.message || "ذخیرهٔ اطلاعات شخصی انجام نشد.");
+            return;
+          }
         }
         storeSetJSON(PROFILE_KEY, profile);
-        showStatus("personalStatus", "اطلاعات شخصی ذخیره شد.");
+        showStatus("personalStatus", "اطلاعات شخصی ذخیره و با سرور همگام شد.");
       });
 
       /* ---------- دفترچه‌ی یادداشت ---------- */
@@ -2573,7 +2579,13 @@
       }
       function savePages(withStatus) {
         storeSetJSON(PAGES_KEY, pages);
-        if (withStatus) showStatus("noteStatus", "ذخیره شد.");
+        if (window.HogwartsAPI && window.HogwartsAuth && window.HogwartsAuth.isLoggedIn()) {
+          window.HogwartsAPI.put("/me/notebook", { pages: pages })
+            .then(function () { if (withStatus) showStatus("noteStatus", "ذخیره شد."); })
+            .catch(function (err) { showStatus("noteStatus", err.message || "خطا در ذخیرهٔ دفترچه."); });
+        } else if (withStatus) {
+          showStatus("noteStatus", "ذخیره شد.");
+        }
       }
       function scheduleAutosave() {
         if (saveTimer) window.clearTimeout(saveTimer);
@@ -2689,6 +2701,37 @@
       });
 
       renderPage();
+
+      if (window.HogwartsAuth && typeof window.HogwartsAuth.ready === "function") {
+        window.HogwartsAuth.ready().then(function (authState) {
+          if (authState.isLoggedIn && authState.account && authState.account.profile) {
+            profile = Object.assign({}, profile, authState.account.profile);
+            usernameInput.value = profile.username || "";
+            emailInput.value = profile.email || "";
+            ageInput.value = profile.age || "";
+            phoneInput.value = profile.phone || "";
+            interestsInput.value = profile.interests || "";
+            skillsInput.value = profile.skills || "";
+            refreshTextCounters();
+            syncDirection(interestsInput);
+            syncDirection(skillsInput);
+          }
+          if (authState.hasHouse && knownHouses.indexOf(authState.house) !== -1) {
+            document.documentElement.dataset.house = authState.house;
+            $("noHouseNote").hidden = true;
+          }
+          if (authState.isLoggedIn && window.HogwartsAPI) {
+            window.HogwartsAPI.get("/me/notebook").then(function (data) {
+              if (data && Array.isArray(data.pages) && data.pages.length) {
+                pages = data.pages.map(function (p) { return { text: (p && p.text) || "" }; });
+                if (currentPage >= pages.length) currentPage = pages.length - 1;
+                storeSetJSON(PAGES_KEY, pages);
+                renderPage();
+              }
+            }).catch(function () {});
+          }
+        });
+      }
     })();
   </script>
 </body>

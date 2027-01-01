@@ -6,6 +6,7 @@
   <!-- پاک‌سازی یک‌بارهٔ انتخاب گروه (پیش از خواندن تم) -->
   <script src="./assets/house-reset.js"></script>
   <link rel="stylesheet" href="./assets/auth.css" />
+  <script src="./assets/api.js"></script>
   <script src="./assets/auth.js"></script>
   <meta name="theme-color" content="#070a12" />
   <link rel="icon" type="image/png" href="./assets/hogwarts-crest.png" />
@@ -289,105 +290,8 @@
     </section>
   </main>
 
-  <script>
-    const navGlass = document.querySelector("#nav-glass");
-    const siteHeader = document.querySelector(".site-header");
-    const menuToggle = document.querySelector(".menu-toggle");
-    const menuLinks = document.querySelectorAll("#primary-nav a");
-
-    function closeMenu() {
-      navGlass.classList.remove("is-open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    }
-
-    menuToggle.addEventListener("click", () => {
-      const isOpen = navGlass.classList.toggle("is-open");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-      if (isOpen) siteHeader.classList.remove("nav-hidden");
-    });
-
-    menuLinks.forEach((link) => {
-      link.addEventListener("click", closeMenu);
-    });
-
-    /* نوبار هنگام اسکرول به پایین نرم محو و مخفی می‌شود و هنگام اسکرول به بالا برمی‌گردد */
-    let lastScrollY = window.scrollY;
-    let scrollTicking = false;
-
-    function updateNavbarVisibility() {
-      const currentScrollY = window.scrollY;
-
-      if (navGlass.classList.contains("is-open")) {
-        siteHeader.classList.remove("nav-hidden");
-      } else if (currentScrollY > lastScrollY + 5 && currentScrollY > 140) {
-        siteHeader.classList.add("nav-hidden");
-      } else if (currentScrollY < lastScrollY - 5 || currentScrollY <= 140) {
-        siteHeader.classList.remove("nav-hidden");
-      }
-
-      lastScrollY = currentScrollY;
-      scrollTicking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!scrollTicking) {
-          window.requestAnimationFrame(updateNavbarVisibility);
-          scrollTicking = true;
-        }
-      },
-      { passive: true },
-    );
-
-    /* نور هلال: در هر تعامل، جهت حرکت به‌صورت تصادفی چپ‌به‌راست یا راست‌به‌چپ است */
-    const crescentLinks = document.querySelectorAll(".nav-links a.has-crescent");
-    const finePointer = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    function playCrescentLight(link, force = false) {
-      if (reducedMotion) return;
-      if (link.classList.contains("crescent-go") && !force) return;
-
-      link.classList.remove("crescent-go", "crescent-reverse");
-      void link.offsetWidth; // راه‌اندازی دوباره‌ی انیمیشن
-      link.classList.toggle("crescent-reverse", Math.random() < 0.5);
-      link.classList.add("crescent-go");
-    }
-
-    crescentLinks.forEach((link) => {
-      const lightPath = link.querySelector(".nav-crescent__light");
-
-      lightPath?.addEventListener("animationend", () => {
-        link.classList.remove("crescent-go", "crescent-reverse");
-      });
-
-      link.addEventListener("click", () => {
-        playCrescentLight(link, true);
-        crescentLinks.forEach((item) => {
-          item.classList.toggle("is-active", item === link);
-        });
-      });
-
-      link.addEventListener("focus", () => playCrescentLight(link));
-
-      if (finePointer) {
-        link.addEventListener("mouseenter", () => playCrescentLight(link));
-      }
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
-    });
-
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 920) closeMenu();
-    });
-  </script>
+  <script src="./assets/nav.js"></script>
+  <script src="./assets/fat-lady.js"></script>
 
   <script>
     /* خواندن گروه ذخیره‌شده به‌صورت محلی و اعمال تم گروه در کل پروژه */
@@ -456,100 +360,22 @@
   <script>
     /* افکت بانوی چاق: ۳ ثانیه ورود موجی، ۱ ثانیه ماندن، ۲ ثانیه خروج موجی */
     (function () {
-      var overlay = document.getElementById("fatLady");
-      var img = document.getElementById("fatLadyImg");
-      var displace = document.getElementById("fatLadyDisplace");
-      if (!overlay || !img) return;
-
-      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var ENTER = 3000;
-      var HOLD = 1000;
-      var EXIT = 2000;
-      var TOTAL = ENTER + HOLD + EXIT;
-      var playing = false;
-      var rafId = null;
-
-      function easeInOut(t) {
-        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      }
-
-      function applyFrame(elapsed) {
-        var opacity, scale, blur, disp, wobble;
-        if (elapsed < ENTER) {
-          var p = easeInOut(elapsed / ENTER);
-          opacity = p;
-          scale = 1.08 - 0.08 * p;
-          blur = 16 * (1 - p);
-          disp = 26 - 21 * p;
-          wobble = 1 - 0.6 * p;
-        } else if (elapsed < ENTER + HOLD) {
-          var holdP = (elapsed - ENTER) / HOLD;
-          opacity = 1;
-          scale = 1 + 0.015 * holdP;
-          blur = 0;
-          disp = 5 - 2 * holdP;
-          wobble = 0.25;
-        } else {
-          var exitP = easeInOut((elapsed - ENTER - HOLD) / EXIT);
-          opacity = 1 - exitP;
-          scale = 1.015 + 0.06 * exitP;
-          blur = 18 * exitP;
-          disp = 3 + 27 * exitP;
-          wobble = 0.4 + 0.6 * exitP;
-        }
-        var sway = Math.sin(elapsed / 420) * wobble;
-        var tilt = Math.cos(elapsed / 560) * wobble;
-        img.style.opacity = opacity.toFixed(3);
-        img.style.transform =
-          "scale(" + scale.toFixed(4) + ") rotate(" + (sway * 0.6).toFixed(3) + "deg) skewY(" + (tilt * 0.8).toFixed(3) + "deg)";
-        img.style.filter = "blur(" + blur.toFixed(2) + "px) url(#fatLadyWaveFilter)";
-        if (displace) displace.setAttribute("scale", disp.toFixed(1));
-      }
-
-      function cleanup() {
-        if (rafId !== null) cancelAnimationFrame(rafId);
-        rafId = null;
-        img.style.opacity = "";
-        img.style.transform = "";
-        img.style.filter = "";
-        if (displace) displace.setAttribute("scale", "0");
-        overlay.classList.remove("is-playing");
-        playing = false;
-      }
-
-      function playFatLady(onDone) {
-        if (reduced) {
-          if (onDone) onDone();
-          return false;
-        }
-        if (playing) return false;
-        playing = true;
-        overlay.classList.add("is-playing");
-        if (img.decode) img.decode().catch(function () {});
-        var start = performance.now();
-        function frame(now) {
-          var elapsed = now - start;
-          if (elapsed >= TOTAL) {
-            cleanup();
-            if (onDone) onDone();
-            return;
-          }
-          applyFrame(elapsed);
-          rafId = requestAnimationFrame(frame);
-        }
-        rafId = requestAnimationFrame(frame);
-        return true;
-      }
-
+      var controller = window.HogwartsFatLady && window.HogwartsFatLady.create({
+        enterMs: 3000,
+        holdMs: 1000,
+        exitMs: 2000,
+        skippable: false,
+      });
+      if (!controller) return;
       var FLAG = "hogwartsFatLadyPlayed";
-      var links = document.querySelectorAll('a[href$="my-house.html"]');
-      links.forEach(function (link) {
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelectorAll('a[href$="my-house.html"]').forEach(function (link) {
         if ((link.textContent || "").indexOf("گروه من") === -1) return;
         link.addEventListener("click", function (event) {
-          if (reduced || playing) return;
+          if (reduced || controller.isPlaying()) return;
           event.preventDefault();
           var href = link.getAttribute("href") || "./my-house.html";
-          playFatLady(function () {
+          controller.play(function () {
             try { window.sessionStorage.setItem(FLAG, "1"); } catch (e) {}
             window.location.href = href;
           });

@@ -3,10 +3,7 @@
  */
 
 import { hashString, todayKey } from "../store.js";
-import { getConfiguredChallenge } from "../admin-store.js";
 
-/* Kept only for compatibility with callers of the old helper. The hunt itself
-   is locked and no hunt controls are rendered. */
 const SNITCH_SPOTS = [
   { id: "library", label: "کتابخانه", icon: "📚" },
   { id: "watchhouse", label: "تماشاخانه", icon: "🎬" },
@@ -24,12 +21,11 @@ const escapeHtml = (value) => String(value ?? "")
   .replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;");
 
-/* ───────── مأموریت‌های روزانه ───────── */
 function renderQuests(root, store) {
   const quests = store.getQuests();
   const doneCount = quests.filter((q) => q.done).length;
   const daily = store.getDaily();
-  const challenge = getConfiguredChallenge(daily.date);
+  const challenge = typeof store.getChallenge === "function" ? store.getChallenge() : null;
   const readings = Array.isArray(daily.bookReadings) ? daily.bookReadings : [];
   const latestReading = readings[readings.length - 1];
 
@@ -89,7 +85,6 @@ function renderQuests(root, store) {
     </article>`;
 }
 
-/* ───────── شکار اسنیچ طلایی: قفل موقت ───────── */
 function renderSnitch(root) {
   root.innerHTML = '<div class="hub-locked" role="status"><span>به زودی</span></div>';
 }
@@ -106,16 +101,22 @@ export function init({ root, store, ui, snitchRoot }) {
       if (open) ui.openSocial(open.dataset.open, open.dataset.open === "chat" ? "global" : "");
     });
 
-    root.addEventListener("submit", (event) => {
+    root.addEventListener("submit", async (event) => {
       const form = event.target.closest("[data-book-form]");
       if (!form) return;
       event.preventDefault();
-      const result = store.recordBookReading({
-        title: form.elements.bookTitle.value,
-        sentence: form.elements.bookSentence.value,
-      });
-      if (!result) {
+      const title = form.elements.bookTitle.value.trim();
+      const sentence = form.elements.bookSentence.value.trim();
+      if (!title || !sentence) {
         ui.toast("اسم کتاب و یک جمله از آن را بنویس.", "📖");
+        return;
+      }
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      const result = await store.recordBookReading({ title, sentence });
+      if (btn) btn.disabled = false;
+      if (!result || result.error) {
+        ui.toast(result?.error || "ثبت کتاب انجام نشد.", "📖");
         return;
       }
       if (result.done) {
@@ -126,7 +127,7 @@ export function init({ root, store, ui, snitchRoot }) {
   }
 
   store.subscribe(({ type }) => {
-    if (["quest", "daily", "storageSync", "remoteSync", "house"].includes(type)) paint();
+    if (["quest", "daily", "remoteSync", "house"].includes(type)) paint();
   });
 
   paint();
