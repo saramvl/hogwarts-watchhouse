@@ -445,25 +445,69 @@ $("resultEnter").addEventListener("click", () => {
 
 /* ------------------------------ موسیقی ------------------------------ */
 
+/* موسیقی از لحظهٔ اولین لمس/کلیک کاربر شروع می‌شود (قانون مرورگرها برای پخش صدا)،
+   با حجم ۳۵٪ و ورود ملایم، و تا پایان آزمون و نمایش نتیجه ادامه می‌یابد.
+   روی iPhone خاصیت volume نادیده گرفته می‌شود، پس حجم با Web Audio (GainNode) اعمال می‌شود. */
 const MUSIC_VOLUME = 0.35;
+const MUSIC_FADE_IN_S = 4;
 const music = $("sortMusic");
-const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"];
+const soundHint = $("soundHint");
+const GESTURE_EVENTS = ["pointerup", "click", "touchend", "keydown"];
+let audioCtx = null;
+let gainNode = null;
+
+function setupAudioGraph() {
+  if (audioCtx || gainNode || !music) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) { music.volume = MUSIC_VOLUME; return; }
+  try {
+    audioCtx = new Ctx();
+    const source = audioCtx.createMediaElementSource(music);
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0;
+    source.connect(gainNode).connect(audioCtx.destination);
+  } catch {
+    audioCtx = null;
+    gainNode = null;
+    music.volume = MUSIC_VOLUME;
+  }
+}
+
+function fadeInMusic() {
+  if (!gainNode) return;
+  const now = audioCtx.currentTime;
+  gainNode.gain.cancelScheduledValues(now);
+  gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+  gainNode.gain.linearRampToValueAtTime(MUSIC_VOLUME, now + MUSIC_FADE_IN_S);
+}
 
 function playMusic() {
   if (!music || !music.paused) return;
+  setupAudioGraph();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => { /* نادیده */ });
   const attempt = music.play();
-  if (attempt && typeof attempt.catch === "function") attempt.catch(() => { /* مرورگر تا اولین تعامل کاربر پخش را نمی‌دهد */ });
+  if (attempt && typeof attempt.catch === "function") {
+    attempt.catch(() => { if (soundHint) soundHint.hidden = false; });
+  }
 }
 
 if (music) {
-  music.volume = MUSIC_VOLUME;
+  music.addEventListener("playing", () => {
+    fadeInMusic();
+    if (soundHint) soundHint.hidden = true;
+  });
+  music.addEventListener("pause", () => {
+    if (soundHint && document.visibilityState === "visible") soundHint.hidden = false;
+  });
+  /* هر لمس/کلیک (و بازگشت به تب) تا وقتی موسیقی پخش نشده، دوباره تلاش می‌کند */
+  GESTURE_EVENTS.forEach((type) => document.addEventListener(type, playMusic, true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") playMusic();
+  });
+  if (soundHint) soundHint.addEventListener("click", playMusic);
+  /* تلاش اولیه (در مرورگرهایی که اجازهٔ خودکار می‌دهند پخش می‌شود) */
   playMusic();
-  /* مرورگرها پخش صدا را تا اولین کلیک/لمس/کلید روی صفحه متوقف می‌کنند */
-  const unlock = () => {
-    playMusic();
-    UNLOCK_EVENTS.forEach((type) => document.removeEventListener(type, unlock, true));
-  };
-  UNLOCK_EVENTS.forEach((type) => document.addEventListener(type, unlock, true));
+  setTimeout(() => { if (soundHint && music.paused) soundHint.hidden = false; }, 1200);
 }
 
 /* ------------------------------ شروع ------------------------------ */
@@ -485,4 +529,4 @@ if (new URLSearchParams(location.search).get("start") === "1") {
 }
 
 /* برای ابزارهای دیباگ/بات */
-window.__sorting = { calculateResult, SORTING_CONFIG };
+window.__sorting = { calculateResult, SORTING_CONFIG, music: () => ({ paused: music.paused, gain: gainNode ? gainNode.gain.value : null, ctx: audioCtx ? audioCtx.state : null }) };
